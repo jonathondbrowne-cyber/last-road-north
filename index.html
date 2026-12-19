@@ -3224,8 +3224,8 @@ const Scene = (function () {
   const side = (dx) => Math.max(-1, Math.min(1, dx / PAN_STEPS)) * PAN_MAX;
   const muffle = (d) => (d <= 1 ? 5000 : Math.max(900, Math.round(5000 * Math.pow(0.78, d - 1)))); // farther off, duller (a lowpass, Hz)
   const WALL = 0.45, WALL_CUT = 650; // one behind a wall or a shut door: this share of the loudness, and no brighter than this (a lowpass, Hz)
-  // One of the dead is voiced at a time: the nearest awake one the page passes. Seconds from the start of one groan to the start of the next,
-  // picked at random in the range for how far it is. A groan lasts 1.0 to 1.8 s, so next to the party there are at least 1.7 s of quiet
+  // One of the dead is voiced at a time: the awake one the page passes that would be heard loudest (the nearest, unless it is behind a
+  // wall). Seconds from the start of one groan to the start of the next, picked at random in the range for how far it is. A groan lasts 1.0 to 1.8 s, so next to the party there are at least 1.7 s of quiet
   // between two (3.5 s at the soonest), and on average a groan about every 4.75 s (12 a minute); 2 or 3 steps off about every 6.5 s (9 a
   // minute); farther about every 9 s (7 a minute). Random within the range so it never sounds like a clock.
   const GAP = (d) => (d <= 1 ? [3.5, 6] : d <= 3 ? [5, 8] : [7, 11]);
@@ -3243,7 +3243,7 @@ const Scene = (function () {
 
   let key = null, deadOf = null, want = false, ac = null, master = null, bufs = null, broke = '', tries = 0, live = [], timer = null;
   let pan = true; // StereoPannerNode exists here
-  const mem = new WeakMap(); // one of the dead (the engine's own object) -> { awake, greet: when it last groaned on coming into hearing }
+  let mem = new WeakMap(); // one of the dead (the engine's own object) -> { awake, greet: when it last groaned on coming into hearing }
   let heard = new Set(); // the dead the last look passed
   // the one voice of the dead: when the last groan started, when the last sound of the dead ends, the share of the gap picked for the next,
   // a groan asked for soon (one just come into hearing), the last groan's variant; the sleeper breathing and when
@@ -3523,7 +3523,9 @@ const Scene = (function () {
       const lim = typeof ac.createDynamicsCompressor === 'function' ? ac.createDynamicsCompressor() : null;
       if (lim) { lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 4; lim.attack.value = 0.003; lim.release.value = 0.25; master.connect(lim); lim.connect(ac.destination); } else master.connect(ac.destination);
       pan = typeof ac.createStereoPanner === 'function';
-      bufs = {}; live = []; slot.end = -1e9; slot.soon = null; warm();
+      // a new context: its clock starts at 0, so every time kept on the old one's clock is forgotten (else the dead wait until the new
+      // clock passes the old one's last groan: 16 s of silence next to one awake after a context closed at 12 s)
+      bufs = {}; live = []; Object.assign(slot, { last: -1e9, end: -1e9, soon: null, bwho: null, blast: -1e9, bnext: 0 }); mem = new WeakMap(); heard = new Set(); warm();
       ac.onstatechange = () => safe(() => { if (ac && ac.state === 'running') run(); music(); });
     } catch (e) { const a = ac; ac = null; bufs = null; broke = 'failed'; safe(() => a.close().catch(() => {})); return null; }
     safe(musicMake); // the music's element is made here, on the tap that starts the sound, never before
@@ -3603,7 +3605,9 @@ const Scene = (function () {
     init(o) {
       safe(() => {
         key = o.key; deadOf = o.dead;
-        try { want = localStorage.getItem(key) === 'on'; } catch (e) { want = false; }
+        // on unless the player switched it off (Jon, 2026-12-19: "sounds is on by default and if the user wants they can turn it off").
+        // Phones start sound only after a tap, so a new player hears it from the first tap on anything (wake below).
+        try { want = localStorage.getItem(key) !== 'off'; } catch (e) { want = true; }
         if (!AC()) broke = 'none';
         if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
           document.addEventListener('visibilitychange', () => safe(() => { if (hidden()) { pause(); halt(); } else if (want && ac) { resume(); run(); } music(); }));
@@ -3659,7 +3663,7 @@ const Scene = (function () {
         else if (c.hurt) voice('hurt', { gain: 0.65 });
       });
     },
-    // every TICK ms while the sound is on: of the dead the page says can be heard, the nearest awake one groans now and then; with none awake,
+    // every TICK ms while the sound is on: of the dead the page says can be heard, the loudest awake one groans now and then; with none awake,
     // the nearest sleeper close by breathes now and then. Never two at once.
     tick() {
       if (!ready()) return;
@@ -3668,23 +3672,24 @@ const Scene = (function () {
         heard = new Set();
         if (!d || !d.z.length) { slot.soon = null; slot.bwho = null; return; }
         const all = d.z.map((z) => ({ z, ref: z.ref || z, d: Math.abs(z.x - d.x) + Math.abs(z.y - d.y), dx: z.x - d.x })).sort((p, q) => p.d - q.d || (p.z.wall ? 1 : 0) - (q.z.wall ? 1 : 0));
-        let fresh = null;
         for (const q of all) {
           heard.add(q.ref);
           let st = mem.get(q.ref); const isNew = !st || !was.has(q.ref), woke = !!st && !st.awake && q.z.awake;
           if (!st) { st = { awake: q.z.awake, greet: -1e9 }; mem.set(q.ref, st); }
-          st.awake = q.z.awake; q.st = st;
-          if (q.z.awake && (isNew || woke) && !fresh) fresh = q;
+          st.awake = q.z.awake; q.st = st; q.fresh = q.z.awake && (isNew || woke);
+          q.loud = level(q.d, true) * (q.z.wall ? WALL : 1); // how loud it would be heard: one behind a wall at 45%
         }
-        const one = all.find((q) => q.z.awake);
+        // the one voiced: the loudest awake one (the nearer of two as loud): one behind a wall nearer than one seen is voiced only if it would
+        // be heard louder (review of the rework, 2026-12-19: 1 step behind a wall, 0.405, against one seen 2 steps off, 0.495, is the one seen)
+        let one = null; for (const q of all) if (q.z.awake && (!one || q.loud > one.loud + 1e-9)) one = q;
         if (one) {
           slot.bwho = null;
-          // just woke or just came into hearing: it groans soon, once (the nearest such one; never over another sound of the dead)
-          if (fresh === one && now - one.st.greet > GREET_AGAIN) { one.st.greet = now; slot.soon = now + between(SOON, rnd()); }
+          // just woke or just came into hearing: it groans soon, once (never over another sound of the dead)
+          if (one.fresh && now - one.st.greet > GREET_AGAIN) { one.st.greet = now; slot.soon = now + between(SOON, rnd()); }
           const at = Math.max(slot.soon != null ? slot.soon : slot.last + between(GAP(one.d), slot.r), slot.end + HUSH);
           if (at > ahead) return;
           slot.g = (slot.g + 1 + Math.floor(rnd() * 3)) % 4; // never the same groan twice running
-          const v = voice('groan' + slot.g, { dead: true, at: Math.max(0, at - now), gain: level(one.d, true) * (one.z.wall ? WALL : 1), pan: side(one.dx), cut: one.z.wall ? Math.min(WALL_CUT, muffle(one.d)) : muffle(one.d), rate: 0.96 + rnd() * 0.08 }); // up to 4% faster or slower: the groans' 116 to 182 Hz stay within 110 to 190
+          const v = voice('groan' + slot.g, { dead: true, at: Math.max(0, at - now), gain: one.loud, pan: side(one.dx), cut: one.z.wall ? Math.min(WALL_CUT, muffle(one.d)) : muffle(one.d), rate: 0.96 + rnd() * 0.08 }); // up to 4% faster or slower: the groans' 116 to 182 Hz stay within 110 to 190
           if (v) { slot.last = v.start; slot.end = v.end; slot.soon = null; slot.r = rnd(); } else slot.soon = now + 0.3;
           return;
         }
