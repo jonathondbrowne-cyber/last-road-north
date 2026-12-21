@@ -4512,6 +4512,9 @@ const Scene = (function () {
   function packHtml() {
     if (maker) return makerHtml();
     const pc = E.packCost(buy);
+    // the preset whose amounts are in the car is lit: Balanced at the start (Jon, 2026-12-20: "should automatically be set to balanced but the
+    // user can choose different presets and manually adjust as well"). Changed by hand to amounts no preset has, none is lit and the heading says so
+    const preset = Object.keys(PRESETS).find((p) => Object.keys(C.ITEMS).every((k) => (buy[k] || 0) === (PRESETS[p][k] || 0)));
     const rows = Object.keys(C.ITEMS).map((k) => {
       const it = C.ITEMS[k], up = E.packCost({ ...buy, [k]: buy[k] + 1 }).ok;
       return `<div class="row"><span>${it.label} <span class="sub">${it.cost} pt · ${it.wt} wt each</span></span>${stepper('buy', k, buy[k], up, buy[k] > 0)}</div>`;
@@ -4536,8 +4539,8 @@ const Scene = (function () {
       <p class="sub"><b id="diffw" class="lvw">${diffWords(d)}</b> You are stranded at every stop on the way: hold a base, send people out for the part that gets you moving and the fuel for the next road, and leave before the herd behind you arrives after day ${E.lv(S).MAX_DAY}. Each road burns about 9 fuel.</p>
       <h3>Who is in the car: ${C.TEAM.min} to ${C.TEAM.max} people <span class="meter${picks.length < C.TEAM.min ? ' over' : ''}">(${picks.length} picked)</span></h3>
       <p class="sub"><b class="meter${tc.cost > C.TEAM.cap ? ' over' : ''}">Team ${tc.cost} / ${C.TEAM.cap} points:</b> a person is ${C.TEAM.person}, a skill ${C.SKILL_COST.gunner} (carries more, water runner and wall builder ${C.SKILL_COST.hauler}).</p>
-      <div class="stack">${perks}</div><hr><h3>What you carry</h3>
-      <div class="seg">${Object.keys(PRESETS).map((p) => `<button data-a="preset" data-k="${p}">${p}</button>`).join('')}</div>
+      <div class="stack">${perks}</div><hr><h3>What you carry${preset ? '' : ': your mix'}</h3>
+      <div class="seg">${Object.keys(PRESETS).map((p) => `<button data-a="preset" data-k="${p}" class="${p === preset ? 'on' : ''}" aria-pressed="${p === preset}">${p}</button>`).join('')}</div>
       <div class="stack">${rows}</div>
       <div class="row"><span class="meter${pc.cost > C.BUDGET ? ' over' : ''}">Points ${pc.cost} / ${C.BUDGET}</span><span class="meter${pc.wt > C.CAPACITY ? ' over' : ''}">Weight ${pc.wt} / ${C.CAPACITY}</span></div>
       <button class="go" data-a="pack" ${pc.ok && tc.ok ? '' : 'disabled'}>Start</button></div>`;
