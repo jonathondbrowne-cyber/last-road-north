@@ -4631,7 +4631,12 @@ const Scene = (function () {
     else if (a === 'hit' || a === 'shoot') { E.sweepAttack(S, Number(k), a === 'shoot' ? 'shoot' : 'melee'); top = afterDay(); }
     else if (a === 'wait') { E.sweepWait(S); top = afterDay(); }
     else if (a === 'out') { const sw = S.sweep; if (sw && !confirmOut && sw.key == null && !sw.haul.length && !E.sweepView(S, true).got && !Object.keys(sw.pack).some((q) => sw.pack[q] > 0)) { confirmOut = true; holdAll = true; } else { confirmOut = false; E.sweepLeave(S); top = afterDay() || true; } }
-    else if (a === 'new') { if (!confirmNew) { confirmNew = true; holdAll = true; } else { confirmNew = false; fresh(); top = true; } } // Abandon run asks for a second tap, as leaving a search with nothing does
+    else if (a === 'new') {
+      // Abandon run asks for a second tap, as leaving a search with nothing does. The end screen's Start a new run does not: the run is over, and
+      // its question showed nowhere (only Abandon run turns into "Tap again"), so the first tap changed nothing on the screen (2026-12-21)
+      if (S.phase === 'won' || S.phase === 'lost') { confirmNew = false; fresh(); top = true; holdAll = true; guardUntil = now() + 400; } // the car screen comes up under the finger: a quick second tap must not land on it
+      else if (!confirmNew) { confirmNew = true; holdAll = true; } else { confirmNew = false; fresh(); top = true; }
+    }
     // Look back, from the end screen: open it, open or close a row, jump to one of the 3 biggest drops, back to the end screen
     else if (a === 'lookback') { lbOpen(); holdAll = true; guardUntil = now() + 400; }
     else if (a === 'lbclose') { lb = null; holdAll = true; guardUntil = now() + 400; } // the end screen comes back under the finger: Start a new run must not take the second tap
