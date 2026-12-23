@@ -45,6 +45,9 @@ main { max-width: 620px; margin: 0 auto; padding: 16px 16px 48px; display: flex;
 #hud span { display: flex; flex-direction: column; align-items: center; line-height: 1.15; min-width: 0; }
 #hud b { font-weight: 600; font-size: 0.95rem; }
 #hud i { font-style: normal; font-size: 0.7rem; color: var(--dust); }
+/* the tanker's drums (jobs you choose, 2026-12-22) make one cell more: each cell as wide as its own words, smaller type on a narrow phone */
+#hud.on:has(.catchw) { grid-auto-columns: auto; justify-content: space-between; column-gap: 2px; padding-left: 5px; padding-right: 5px; }
+@media (max-width: 400px), (orientation: landscape) and (max-height: 500px) { #hud.on:has(.catchw) b { font-size: 0.86rem; } #hud.on:has(.catchw) i { font-size: 0.64rem; } }
 #hud .low b, #hud .low i { color: #e36b5c; }
 #hud .low { box-shadow: inset 0 -2px 0 #e36b5c; }
 /* while searching: the same bar, laid over the top row of the building map. That row is always a wall (no tile there answers a tap),
@@ -120,7 +123,7 @@ button.sm { padding: 3px 10px; font-size: 0.85rem; } /* the car screen's way bac
 .bcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 @media (orientation: landscape) and (max-height: 500px) {
   main:has(.panel.brief) { max-width: 940px; padding: 8px 12px 24px; }
-  .panel.brief { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); column-gap: 20px; row-gap: 8px; align-items: start; }
+  .panel.brief { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); column-gap: 20px; row-gap: 8px; align-items: start; }
   .panel.brief > .old { grid-column: 1 / -1; }
 }
 @media (orientation: landscape) and (max-height: 400px) {
@@ -134,6 +137,39 @@ button.sm { padding: 3px 10px; font-size: 0.85rem; } /* the car screen's way bac
   #app:has(.panel.brief .old) { gap: 8px; }
   .panel.brief:has(.old), .panel.brief:has(.old) .bcol { gap: 6px; }
 }
+/* Take the job and, smaller, Back to the board beside it (jobs you choose, 2026-12-22): one row, so the briefing is no taller for it */
+.acts { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; align-items: stretch; }
+.acts button.sm { text-align: center; }
+.acts button.go { white-space: nowrap; } /* Take the job keeps one line; Back to the board wraps first */
+/* the job board (jobs you choose, 2026-12-22): the world and what scrip is, then a card per job: the place's picture (its pixels kept
+   square, at one and a half times), the job's name, its country and its catch. Held upright a list; on a phone on its side a row */
+.panel.jobboard { gap: 8px; }
+.jobs { display: flex; flex-direction: column; gap: 5px; }
+button.job { display: grid; grid-template-columns: 58px minmax(0, 1fr); column-gap: 8px; row-gap: 0; align-items: center; padding: 4px 8px 4px 5px; line-height: 1.3; }
+button.job .pic { grid-row: 1 / span 3; display: flex; justify-content: center; align-items: center; }
+button.job img { width: 57px; height: auto; image-rendering: pixelated; display: block; }
+button.job .jt { font-weight: 600; }
+button.job .jw { font-size: 0.82rem; color: var(--dust); }
+button.job .jk { font-size: 0.82rem; color: var(--hazard); }
+@media (orientation: landscape) and (max-height: 500px) {
+  main:has(.panel.jobboard) { max-width: 940px; padding: 8px 12px 24px; }
+  .jobs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  button.job { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; padding: 6px 8px; }
+  button.job .pic { grid-row: auto; justify-content: flex-start; min-height: 57px; align-items: flex-end; }
+}
+@media (orientation: landscape) and (max-height: 400px) { #app:has(.panel.jobboard) { gap: 8px; } .panel.jobboard { padding: 10px 14px; } }
+@media (max-height: 740px) { main:has(.panel.jobboard) #pin { display: none; } }
+@media (max-width: 340px) { .panel.jobboard:has(p.old) .jobs { gap: 4px; } .panel.jobboard:has(p.old) button.job { padding-top: 2px; padding-bottom: 2px; } }
+@media (orientation: landscape) and (max-height: 400px) { button.job .jt { font-size: 0.94rem; line-height: 1.2; } button.job { line-height: 1.22; } .panel.jobboard:has(p.old) .bcol { gap: 4px; } }
+/* the briefing since jobs (2026-12-22) holds where the job is and its catch as well: its lines a little closer, the job's words a little
+   smaller, the two blocks on a phone on its side as wide as each other, and the map left off up to 860 px tall (390x800 included) */
+.panel.brief p, .panel.jobboard p { line-height: 1.35; }
+.panel.brief .bcol > p:not(.sub) { font-size: 0.95rem; }
+@media (max-height: 860px) { main:has(.panel.brief) #pin { display: none; } }
+@media (max-width: 340px) { .panel.brief, .panel.jobboard { padding: 10px 12px; } .panel.brief .bcol > p:not(.sub) { font-size: 0.88rem; } button.job { line-height: 1.22; } }
+main:has(.panel.brief), main:has(.panel.jobboard) { padding-bottom: 12px; } /* the footer under them is all that is left to scroll to */
+@media (max-height: 700px) { main:has(.panel.brief), main:has(.panel.jobboard) { padding-top: 10px; } #app:has(.panel.brief), #app:has(.panel.jobboard) { gap: 8px; } .panel.brief, .panel.brief .bcol, .panel.jobboard, .panel.jobboard .bcol { gap: 6px; } }
+@media (orientation: landscape) and (max-height: 400px) { .acts button { padding-top: 8px; padding-bottom: 8px; } }
 .seg button.on, button.on { background: var(--hazard); color: #1c1a17; border-color: var(--hazard); font-weight: 600; }
 button.on small { color: #4a3814; }
 .meter { font-variant-numeric: tabular-nums; }
@@ -308,6 +344,8 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
 // v0.9 "the contract" (2026-12-20): a walled compound hires the crew for one job up north. The trip is a few stops (3, 4 or 5 by how hard:
 // CFG.DIFF); every road ends at a stop for the night, and each stop asks for the piece the road ahead needs, or the job's item at the job stop.
 // You hold a base, send people out to sites to search and scavenge, survive the nights, then drive on, and home (or to the compound's outpost) to be paid.
+// Jobs you choose (2026-12-22): five jobs, each with its story, its country (the roads offered at every stop) and its catch (one rule); a run
+// marked s.job.v = 2 has them, and a run or save without the mark plays exactly as before.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Engine = factory();
@@ -392,13 +430,81 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
       { type: 'warehouse', cover: [2, 2], loot: [2, 3], bias: 'ammo', water: 0, danger: [1, 2] },
       { type: 'truck garage', cover: [1, 2], loot: [1, 3], bias: 'parts', water: 0, danger: [0, 2] },
     ],
+    // The roads. kind: the old road a road plays like, for the bots' choice of road (sim/planner.js), the water a base out it has when
+    // WATER.src does not name it, and Look back's words; each old road is its own kind. The three old roads are every run's roads before jobs
+    // (OLD_ROADS below); since jobs (2026-12-22) a run's country offers three roads at every stop (COUNTRIES), one of them its own new road.
+    // A new road's places are only kinds of place that already exist (SITES), its deck only events that already exist, and its night only a
+    // value an old road has (-1, 0, 0.8). Every number of the five new roads is a first setting, to be set by measurement.
     ROUTES: {
-      highway: { label: 'The highway', fuel: 9, wear: 1, events: 3, night: 0.8, danger: 0, blurb: 'Short and exposed: three stretches where trouble can find you. Leaves you among gas stations, garages and overpasses.',
+      highway: { kind: 'highway', label: 'The highway', fuel: 9, wear: 1, events: 3, night: 0.8, danger: 0, blurb: 'Short and exposed: three stretches where trouble can find you. Leaves you among gas stations, garages and overpasses.',
         deck: ['ambush', 'ambush', 'horde', 'horde', 'wreck', 'wreck', 'bridge', 'storm', 'stranger'], sites: { 'gas station': 4, 'truck garage': 2, overpass: 2, 'rest stop': 3, 'open field': 2, warehouse: 1 } },
-      backroads: { label: 'The back roads', fuel: 11, wear: 1.2, events: 1, night: -1.0, danger: 0, blurb: 'Long and rough on the car, but quiet. Leaves you among farms and rivers: food, water, calmer nights, few spare parts.',
+      backroads: { kind: 'backroads', label: 'The back roads', fuel: 11, wear: 1.2, events: 1, night: -1.0, danger: 0, blurb: 'Long and rough on the car, but quiet. Leaves you among farms and rivers: food, water, calmer nights, few spare parts.',
         deck: ['storm', 'bridge', 'bridge', 'stranger', 'stranger', 'store', 'wreck'], sites: { farmhouse: 4, 'open field': 3, 'river bend': 3, quarry: 2, 'rest stop': 1, 'truck garage': 1 } },
-      towns: { label: 'Through the towns', fuel: 9, wear: 1, events: 2, night: 0, danger: 1, blurb: 'Leaves you in built-up streets: medicine, ammo and parts behind every door, and the dead behind most of them.',
+      towns: { kind: 'towns', label: 'Through the towns', fuel: 9, wear: 1, events: 2, night: 0, danger: 1, blurb: 'Leaves you in built-up streets: medicine, ammo and parts behind every door, and the dead behind most of them.',
         deck: ['store', 'store', 'store', 'horde', 'ambush', 'stranger', 'wreck'], sites: { 'small town': 5, warehouse: 3, 'truck garage': 2, 'gas station': 1, overpass: 1 } },
+      // River country's road: river bends, farms and gas stations; bridges out and storms on the way; water at almost every base. Its kind is
+      // the highway's (the short road, at the highway's fuel): River country has no highway, and with the river road scored as back roads the
+      // bots had no short road to fall back on and won 15 to 20 points less there (walked, 300 games, Medium: 48% against 73%). Its night is the
+      // highway's, the open riverbank (balance, 2026-12-22: at 0, with its milder road events and its water, River country won 6 to 9 points
+      // more than the three old roads on Medium and Hard; docs/jobs-2026-12-22/balance.md)
+      riverroad: { kind: 'highway', label: 'The river road', fuel: 9, wear: 1.1, events: 2, night: 0.8, danger: 0, blurb: 'Along the river, with bridges out and storms on the way. Leaves you among river bends, farms and gas stations: water at almost every stop, food, some fuel.',
+        deck: ['bridge', 'bridge', 'bridge', 'storm', 'storm', 'stranger', 'store', 'wreck'], sites: { 'river bend': 4, farmhouse: 3, 'gas station': 2, 'rest stop': 2 } },
+      // Farm country's road: farmhouses and fields; slow and rough on the car, quiet nights, few parts
+      farmlanes: { kind: 'backroads', label: 'The farm lanes', fuel: 11, wear: 1.3, events: 1, night: -1.0, danger: 0, blurb: 'Slow, narrow and rough on the car, but quiet. Leaves you among farmhouses and fields: food, calmer nights, few spare parts.',
+        deck: ['storm', 'stranger', 'stranger', 'store', 'store', 'wreck', 'bridge'], sites: { farmhouse: 5, 'open field': 3, 'rest stop': 2, 'river bend': 1 } },
+      // the city's road: town streets and warehouses; dangerous places; ammo and medicine
+      citystreets: { kind: 'towns', label: 'The city streets', fuel: 8, wear: 1, events: 2, night: 0, danger: 1, blurb: 'Short, through streets blocked with wrecks. Leaves you among town streets and warehouses: medicine and ammo behind every door, and the dead behind most of them.',
+        deck: ['ambush', 'ambush', 'store', 'store', 'stranger', 'wreck'], sites: { 'small town': 5, warehouse: 4, 'truck garage': 1, 'gas station': 1 } },
+      // Scrap country's road: quarries, truck garages and overpasses; parts and scrap; little water
+      quarryroad: { kind: 'backroads', label: 'The quarry road', fuel: 10, wear: 1.2, events: 2, night: 0, danger: 0, blurb: 'Rough on the car, past wrecks and broken bridges. Leaves you among quarries, garages and overpasses: parts and scrap, little water.',
+        deck: ['wreck', 'wreck', 'bridge', 'bridge', 'storm', 'ambush', 'stranger'], sites: { quarry: 4, 'truck garage': 3, overpass: 3, 'open field': 1, warehouse: 1 } },
+      // the interstate's road: gas stations, truck garages, rest stops and overpasses; fuel; wrecks across the lanes
+      truckroute: { kind: 'highway', label: 'The truck route', fuel: 9, wear: 1, events: 3, night: 0.8, danger: 0, blurb: 'Wide and fast, with wrecks across the lanes: three stretches where trouble can find you. Leaves you among gas stations, truck garages and rest stops: fuel above all.',
+        deck: ['wreck', 'wreck', 'wreck', 'ambush', 'horde', 'horde', 'stranger', 'storm'], sites: { 'gas station': 4, 'truck garage': 3, 'rest stop': 3, overpass: 2, warehouse: 1 } },
+    },
+    // Jobs you choose (2026-12-22). Jon: "There should be different jobs you can choose. Each one can have different themes and terrain and
+    // challenges". Each job has a country (CONTRACTS[].country): its name, one sentence of words, and the three roads offered at every stop
+    // (the compound's own town keeps its gate; the roads out of it are the country's too). Each gives something back (water, food and quiet
+    // nights, ammo and medicine, parts and scrap, fuel), so the jobs are trade-offs.
+    // Each country's words (the briefing's "Where:") are true of what a crew drives there (review of jobs J2, walked, the hasty bot, Medium,
+    // 300 games a job): in Farm country, the city and Scrap country the bots take the highway at 81 to 89% of stops, so those words name
+    // the country's own road and what it leads to (the farm lanes: a place of food at every stop, none of parts; the city streets: medicine at
+    // 98% of stops, ammo at 92%; the quarry road: scrap at 99%, parts at 78%, water at 44% against the highway's 68%). River country's
+    // (the river road, 88% of stops: water at 94%, bridges out and storms the commonest trouble) and the interstate's (the highway, 86%, or
+    // the truck route: a place of fuel at 82 to 86% of stops, wrecks 0.44 and 0.69 a road) were already true and are as they were.
+    COUNTRIES: {
+      river: { name: 'River country', words: 'Farms and river bends along a wide river: water at almost every stop, and bridges out and storms on the roads.', roads: ['backroads', 'riverroad', 'towns'] },
+      farm: { name: 'Farm country', words: 'Flat farmland: the farm lanes lead to food at every stop, with quiet nights and few spare parts.', roads: ['backroads', 'farmlanes', 'highway'] },
+      city: { name: 'The city', words: 'Streets and warehouses: the city streets lead to ammo and medicine, and the dead behind most doors.', roads: ['towns', 'citystreets', 'highway'] },
+      scrap: { name: 'Scrap country', words: 'Quarries and truck garages: the quarry road leads to parts and scrap, with little water.', roads: ['highway', 'quarryroad', 'backroads'] },
+      interstate: { name: 'The interstate', words: 'The big highway north, with gas stations and truck garages along it: fuel at most stops, and wrecks across the lanes.', roads: ['highway', 'truckroute', 'towns'] },
+    },
+    // Each job's catch (CONTRACTS[].catch), one rule (2026-12-22):
+    //   deadline (the medicine chest): the fever ward holds out until day[level]; for each day after it the pay is perDay[level] scrip less.
+    //   sacks (the seed grain): once the seed is in the car, every road burns fuel more.
+    //   raiders (the radio code book): once the book is in the car, every road has one more stretch of trouble, and it is an ambush.
+    //   dead (the last crew's logbook): the breaker yard holds times the dead a place its size holds (the walked map and the rolled search);
+    //     what Scrap country gives back with it: the last crew's truck, found with the logbook, still holds truck.fuel fuel and truck.parts parts.
+    //   cargo (the tanker's fuel): it rides home in drums, fuel, that the car cannot run on; each time trouble (on: a breakdown, an ambush, a
+    //     horde, a storm, a bridge out) stops the car on the road with it in the car, spill fuel spills from them, and the pay is
+    //     perFuel[level] scrip less for each fuel spilled. (As first written a road
+    //     the car's own fuel could not cover burned drum fuel: the drums then let a crew leave every stop the morning after, and the tanker won
+    //     15 to 20 points more than the other jobs on Hard whatever its place and roads were; balance, 2026-12-22.)
+    // A catch that cuts the pay never takes it under half the fee (floor).
+    // Set by walked play (balance, 2026-12-22; docs/jobs-2026-12-22/balance.md, 8,000 games a job, level and bot): each job within 5 points of
+    // the five's mean and each level's mean within 3 of mission 813b2f4's, both bots. The sacks 1 (against none, 2 cost the seed grain 8 points on
+    // Hard and 5 to 7 on Medium; 1 costs 3 to 4 and 2 to 4); the dead one and a quarter times (at one and a half the yard was 5 to 6 points under the
+    // five's mean on Easy, where the job is the last stop) and the truck's fuel 4 (with 6 the yard was 4 to 5 points over 813b2f4 on Hard); the
+    // deadline's pay a day on Easy 30 (at 20 a bot that ignores it lost 7 to 10% of the fee a win; now 10 to 14%, and 11 to 17% on Medium and
+    // Hard); the drums' pay a fuel 23, 19 and 33 (13.6, 18 and 17.7% of the fee a win, both bots, 8,000 games a level: what 15, 12 and 20
+    // cut when every stop on the road spilled; review of jobs R1, docs/jobs-2026-12-22/README.md).
+    CATCH: {
+      deadline: { day: { easy: 6, medium: 8, hard: 10 }, perDay: { easy: 30, medium: 24, hard: 40 } },
+      sacks: { fuel: 1 },
+      raiders: { stretches: 1, event: 'ambush' },
+      dead: { times: 1.25, truck: { fuel: 4, parts: 2 } },
+      cargo: { fuel: 20, spill: 1, on: ['breakdown', 'ambush', 'horde', 'storm', 'bridge'], perFuel: { easy: 23, medium: 19, hard: 33 } },
+      floor: 0.5,
     },
     RUMORS: [
       { bias: 'fuel', type: 'stranded tanker', text: 'a fuel tanker left on the shoulder' },
@@ -438,19 +544,22 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
     // oneway, the briefing for one way (Easy), on to the compound's outpost up north, the item picked up on the way (the outpost is the
     // compound's, so it pays in scrip too); found, said when the item is brought out of its place, before "Now get it home.", naming no spot in
     // the place (the dice pick the container; the armory's and the yard's lost theirs: review of the story, F1); home, said at the
-    // compound's gate after a round trip won; outpost, said at the outpost's gate after a one-way run won
+    // compound's gate after a round trip won; outpost, said at the outpost's gate after a one-way run won.
+    // Jobs you choose (2026-12-22): country, the job's country (COUNTRIES), and catch, its one rule (CATCH). A run marked s.job.v = 2 has
+    // them; a run or save without the mark (from before jobs) plays as it always did, with no country and no catch. The fifth job, the
+    // tanker's fuel, is new; the other four keep every word.
     CONTRACTS: [
-      { id: 'clinic', place: 'field clinic', bias: 'meds', key: 'the medicine chest',
+      { id: 'clinic', place: 'field clinic', bias: 'meds', key: 'the medicine chest', country: 'river', catch: 'deadline',
         round: 'A fever is going through the compound and the medicine ran out last week. The army set up a field clinic up north before the roads closed. Bring back its medicine chest.',
         oneway: "A fever is going through the compound's outpost up north and its medicine ran out last week. The army set up a field clinic on the road there before the roads closed. Pick up its medicine chest on the way.",
         found: 'The chest is still sealed. Whoever packed it never came back for it.',
         home: 'The fever ward gets its first doses tonight.', outpost: 'The fever ward gets its first doses tonight.' },
-      { id: 'depot', place: 'grain depot', bias: 'food', key: 'the seed grain',
+      { id: 'depot', place: 'grain depot', bias: 'food', key: 'the seed grain', country: 'farm', catch: 'sacks',
         round: "The compound ate its seed over the winter. With no seed, there's no crop this spring. A grain depot up north still has its doors shut. Bring back the seed grain.",
         oneway: "The compound's outpost up north ate its seed over the winter. With no seed, there's no crop this spring. A grain depot on the road there still has its doors shut. Pick up the seed grain on the way.",
         found: 'The sacks are dry and the mice never got in.',
         home: 'The seed goes into the ground within the week.', outpost: 'The seed goes into the ground within the week.' },
-      { id: 'armory', place: 'police armory', bias: 'ammo', key: 'the radio code book',
+      { id: 'armory', place: 'police armory', bias: 'ammo', key: 'the radio code book', country: 'city', catch: 'raiders',
         round: "The compound's radio can hear the towns up north, but they talk in code. The police armory up north kept the code book. Bring it back.",
         oneway: "The radio at the compound's outpost can hear the towns up north, but they talk in code. The police armory on the road there kept the code book. Pick it up on the way.",
         // found named a place ("The code book is in the duty desk, under the radio log."), and the item comes out of whichever of the place's
@@ -459,13 +568,26 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
         home: 'By morning the radio room is talking to the towns up north.', outpost: 'By morning the radio room is talking to the towns up north.' },
       // nothing in the game says why the last crew never came back, so nothing asks the crew to find out (review of the contract, W6): their
       // logbook's last page is said when it is found
-      { id: 'yard', place: 'breaker yard', bias: 'parts', key: "the last crew's logbook",
+      { id: 'yard', place: 'breaker yard', bias: 'parts', key: "the last crew's logbook", country: 'scrap', catch: 'dead',
         round: "The compound's last crew went north to strip a breaker yard and never came back. Bring back their logbook.",
         oneway: "The last crew from the compound's outpost up north went to strip a breaker yard on the road there and never came back. Pick up their logbook on the way.",
         // found began "It's in the cab of their truck." (the item comes out of a car trunk or a toolbox: review of the story, F1)
         found: 'The last page reads: "Day 6. Yard full of them. Going in at first light."',
         home: 'The council reads the logbook that night and marks the yard on the map. No crew goes there again.',
         outpost: 'At the outpost they read the logbook that night and mark the yard on the map. No crew goes there again.' },
+      // the fifth job (2026-12-22, new words in the story's voice): the generator runs the wall lights and the well pump, and its fuel ran out.
+      // Its place is the stranded tanker, a rumor place with its own map piece and picture since before the contract.
+      // spot: its own place (balance, 2026-12-22): thin pickings of scrap around it (pickings 1 and scrap, where a rumor tanker has rich
+      // pickings of fuel); its fuel is the job's, in the drums. With a rumor tanker's rich pickings of fuel the job won 11 to 14 points more than
+      // mission 813b2f4 on Hard, the drums sealed: a lot full of fuel at the job's stop lets a crew leave the morning after the find. (Crawling,
+      // danger 3, measured near as well, but the page has no word past 'crawling', 2; docs/jobs-2026-12-22/balance.md)
+      // Its cargo is diesel (review of jobs J3): the generator burns it and the car's gas engine cannot, so the drums ride beside the car's own
+      // fuel and never fuel the car (the balance sealed them). It was "fuel", and the car "cannot run on it" gave no reason.
+      { id: 'tanker', place: 'stranded tanker', bias: 'fuel', key: "the tanker's diesel", country: 'interstate', catch: 'cargo', spot: { loot: 1, bias: 'scrap' },
+        round: "The compound's generator runs the wall lights and the well pump, and its diesel ran out this week. A tanker was left on the shoulder of the interstate up north. Bring back its diesel.",
+        oneway: "The generator at the compound's outpost up north runs its wall lights and its well pump, and its diesel ran out this week. A tanker was left on the shoulder of the interstate on the road there. Pick up its diesel on the way.",
+        found: 'The tank held through two winters. Every drum you brought is full.',
+        home: 'The wall lights come on that night, and the well pump runs again.', outpost: 'The wall lights come on that night, and the well pump runs again.' },
     ],
     // said after a lost run's last line, when it had a job (every run leaves from the compound's gate)
     LIGHT: 'At the compound, they keep a light on at the gate for a week.',
@@ -511,7 +633,8 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
     // tireDry more tired and nobody heals that night but by meds; from the second dry night in a row each person also loses hurtDry health.
     // rest: the old bonus of a base with water, folded in: any night with water, full rations take fatigue down 2 (1 without) and a hurt
     // person resting by a lit fire heals after 1 hour of light (2 without, unless there is a medic).
-    WATER: { src: { highway: [0.35, 0.35], backroads: [0.5, 0.35], towns: [0.25, 0.45] }, cans: 2, boilFuel: 1, tireDry: 2, hurtDry: 1, rest: true },
+    // The five new roads' odds (jobs, 2026-12-22) are first settings: the river road water at almost every base, the quarry road little.
+    WATER: { src: { highway: [0.35, 0.35], backroads: [0.5, 0.35], towns: [0.25, 0.45], riverroad: [0.75, 0.2], farmlanes: [0.5, 0.35], citystreets: [0.2, 0.45], quarryroad: [0.15, 0.3], truckroute: [0.3, 0.35] }, cans: 2, boilFuel: 1, tireDry: 2, hurtDry: 1, rest: true },
     HORDE: { herdRate: 1.0, base: 1.5, perDay: 0.32, perArea: 1.15, perHeat: 0.85, spread: 3.0, pBase: 0.4, pHeat: 0.08, pArea: 0.06 },
     DEF: { guard: 1.2, gunner: 2.6, ammo: 0.8, ammoPerGuard: 2, cover: 0.8, fortScrap: 0.8, fortBare: 0.3 },
     // A search rolled by dice (the bots' and Look back's replays; a person always walks). Walked searches never use these numbers. Rebuilt
@@ -572,6 +695,51 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
   // the level of a run: its key ('easy', 'medium', 'hard') and its numbers. A run or save from before levels (no s.diff) is medium.
   const diffOf = (s) => (s && Object.prototype.hasOwnProperty.call(CFG.DIFF, s.diff) ? s.diff : 'medium');
   const lv = (s) => CFG.DIFF[diffOf(s)];
+
+  // ---------- jobs you choose (2026-12-22) ----------
+  // Before jobs every run had these three roads at every stop, in this order, and drew its job from the first four. A run without the mark
+  // s.job.v (a save from before jobs, or newGame(seed, { unmarked: true })) still does, and has no country and no catch.
+  const OLD_ROADS = ['highway', 'backroads', 'towns'], OLD_JOBS = 4, JOB_MARK = 2;
+  const marked = (s) => !!(s && s.job && s.job.v === JOB_MARK && CFG.CONTRACTS[s.job.c]);
+  const jobOfRun = (s) => (marked(s) ? CFG.CONTRACTS[s.job.c] : null);
+  const countryOf = (s) => { const c = jobOfRun(s); return c ? CFG.COUNTRIES[c.country] : null; };
+  const roadsOf = (s) => { const k = countryOf(s); return k ? k.roads : OLD_ROADS; };
+  const catchId = (s) => { const c = jobOfRun(s); return c ? c.catch : null; };
+  const roadKind = (road) => (CFG.ROUTES[road] && CFG.ROUTES[road].kind) || road;
+  // the job's item is in the car: at the job's stop once it is found, and at every stop after it
+  const carrying = (s) => !!(s && s.job && s.area && (s.areaN > turnOf(s) || (s.areaN === turnOf(s) && s.area.found)));
+  // the tanker's drums: fuel left in them (none until the fuel is in the car)
+  const drumsLeft = (s) => (catchId(s) === 'cargo' && carrying(s) ? Math.max(0, CFG.CATCH.cargo.fuel - (s.job.burned || 0)) : 0);
+  // the breaker yard full of the dead: how many times the dead a place holds (the job's place at the job's stop only)
+  const deadTimes = (s, t) => (catchId(s) === 'dead' && t && t.landmark && s.area && CFG.OBSTACLES[s.area.obstacle] && CFG.OBSTACLES[s.area.obstacle].job ? CFG.CATCH.dead.times : 1);
+  // the job's own place: where it lies (MISSION.jobDist), how crawling it is (MISSION.jobDanger) and its pickings (3, as every rumor place has);
+  // on a run with the job mark, CONTRACTS[].spot sets the job's own (jobs you choose, 2026-12-22, set by walked play: docs/jobs-2026-12-22/balance.md)
+  const jobSpot = (s, jc) => Object.assign({ type: jc.place, bias: jc.bias, dist: CFG.MISSION.jobDist, danger: CFG.MISSION.jobDanger }, marked(s) && jc.spot ? jc.spot : {});
+  // counters for the bots' tables (a run with no mark never has them)
+  const cstat = (s, k, n) => { if (!s.stats.catch) s.stats.catch = {}; s.stats.catch[k] = (s.stats.catch[k] || 0) + (n == null ? 1 : n); };
+  const timesWord = (n) => ({ 1.25: 'one and a quarter times', 1.5: 'one and a half times', 2: 'twice', 3: 'three times' }[n] || `${n} times`); // in words: no '1.5' in a sentence
+  const payerOf = (trip) => (trip === 'oneway' ? 'the outpost' : 'the council');
+  // a catch's words, with the level's numbers: short (a few words, for the job's card) and rule (one sentence, for the briefing); said, the
+  // log's line when the catch starts to matter (the dawn after the deadline, the find, the arrival at the breaker yard), one line on a phone
+  // (review of jobs J1: 33 characters fit the log at 320 wide with the phone's own type; the lines of 60 to 183 took 2 to 6). The sacks' and
+  // the raiders' said is their short, the very line the page puts over the roads (the page does not put it there twice)
+  function catchWords(id, diff) {
+    const L = CFG.DIFF[diff] || CFG.DIFF.medium, d = Object.prototype.hasOwnProperty.call(CFG.DIFF, diff) ? diff : 'medium', K = CFG.CATCH, payer = payerOf(L.trip);
+    if (id === 'deadline') return { short: `A deadline: day ${K.deadline.day[d]}`, said: "The ward's deadline has passed.", rule: `The fever ward holds out until day ${K.deadline.day[d]}: for each day after that, ${payer} pays ${K.deadline.perDay[d]} scrip less, never under half the pay.` };
+    if (id === 'sacks') return { short: `Heavy sacks: ${K.sacks.fuel} more fuel a road`, said: `Heavy sacks: ${K.sacks.fuel} more fuel a road.`, rule: `Once the seed is in the car, every road burns ${K.sacks.fuel} more fuel.` };
+    if (id === 'raiders') return { short: 'Raiders: an ambush a road', said: 'Raiders: an ambush a road.', rule: 'Once the code book is in the car, every road has one more stretch of trouble, and it is an ambush.' };
+    if (id === 'dead') return { short: 'Full of the dead', said: 'The yard is full of the dead.', rule: `The breaker yard holds ${timesWord(K.dead.times)} as many of the dead as a place its size.` };
+    if (id === 'cargo') return { short: `Cargo: ${K.cargo.fuel} diesel in drums`, said: `The drums hold ${K.cargo.fuel} diesel.`, rule: `The diesel rides ${L.trip === 'oneway' ? 'to the outpost' : 'home'} in drums, ${K.cargo.fuel} of it, and the car's gas engine cannot burn it: each time trouble stops the car, ${K.cargo.spill} diesel spills, and ${payer} pays ${K.cargo.perFuel[d]} scrip less for each.` };
+    return { short: '', said: '', rule: '' };
+  }
+  // what the job board and the briefing show of a job (c: its index in CONTRACTS, or its id), at a level: no run needed
+  function jobInfo(c, diff) {
+    const J = typeof c === 'string' ? CFG.CONTRACTS.find((q) => q.id === c) : CFG.CONTRACTS[c];
+    if (!J) return null;
+    const K = CFG.COUNTRIES[J.country];
+    return { c: CFG.CONTRACTS.indexOf(J), id: J.id, name: J.key[0].toUpperCase() + J.key.slice(1), place: J.place, key: J.key,
+      country: { id: J.country, name: K.name, words: K.words, roads: K.roads.map((r) => CFG.ROUTES[r].label) }, catch: Object.assign({ id: J.catch }, catchWords(J.catch, diff)) };
+  }
 
   // ---------- helpers ----------
   function rnd(s) {
@@ -735,7 +903,7 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
     const R = CFG.ROUTES[road];
     const sites = [1, 1, 2, 2, 3, 3].map((d) => genSite(s, R, d));
     if (chance(s, 0.4)) sites[3] = { type: 'survivor camp', bias: 'food', dist: 2, known: true, work: 0, key: false, keyKnown: false, loot: 0, danger: 0, camp: { def: Math.round((2.5 + rnd(s) * 3.5 + n * 0.9) * 10) / 10, wealth: ri(s, 1, 3) } };
-    if (rumor) sites.push({ type: rumor.type, bias: rumor.bias, dist: rumor.dist || 3, known: true, landmark: true, work: 0, key: false, keyKnown: false, camp: null, loot: 3, danger: rumor.danger != null ? rumor.danger : Math.min(2, 1 + R.danger) });
+    if (rumor) sites.push({ type: rumor.type, bias: rumor.bias, dist: rumor.dist || 3, known: true, landmark: true, work: 0, key: false, keyKnown: false, camp: null, loot: rumor.loot != null ? rumor.loot : 3, danger: rumor.danger != null ? rumor.danger : Math.min(2, 1 + R.danger) });
     // same kind of place twice: tell them apart by where they lie (matches the map layout)
     sites.forEach((t, k) => {
       const ang = (k / sites.length) * 6.2832 + 0.55, dx = Math.cos(ang), dy = Math.sin(ang);
@@ -758,7 +926,8 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
 
   // ---------- water (2026-12-18) ----------
   const WSRC = ['clean', 'dirty', 'none'];
-  const srcRoll = (road, x) => { const p = CFG.WATER.src[road] || CFG.WATER.src.towns; return x < p[0] ? 'clean' : x < p[0] + p[1] ? 'dirty' : 'none'; };
+  // a road WATER.src does not name has its kind's odds (jobs, 2026-12-22)
+  const srcRoll = (road, x) => { const p = CFG.WATER.src[road] || CFG.WATER.src[roadKind(road)] || CFG.WATER.src.towns; return x < p[0] ? 'clean' : x < p[0] + p[1] ? 'dirty' : 'none'; };
   // An area's base water. An area saved before water was a daily need has only the old flag: water there is clean, no water is dirty
   // (a dirty base can be boiled with the fire from the first night, so an old save is never left with nothing it can do).
   const srcOf = (a) => (a && WSRC.includes(a.src) ? a.src : a && a.water ? 'clean' : 'dirty');
@@ -857,17 +1026,22 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
   // the stop where the job is: halfway on a round trip (Medium 2, Hard 3), the last stop one way (Easy 2). A run with no contract (an old
   // save, from before it) has no job stop.
   const turnOf = (s) => (s && s.job ? Math.ceil(lv(s).AREAS / 2) : Infinity);
+  // The roads out of a stop: one for each road the run's country offers (the three old roads for a run without the job mark), each with a
+  // rumor drawn from the five, one roll a road (setJob counts on that).
   function makeForks(s) {
     const rumors = CFG.RUMORS.slice();
-    return Object.keys(CFG.ROUTES).map((k) => ({ route: k, rumor: rumors.splice(Math.floor(rnd(s) * rumors.length), 1)[0] }));
+    return roadsOf(s).map((k) => ({ route: k, rumor: rumors.splice(Math.floor(rnd(s) * rumors.length), 1)[0] }));
   }
-  const legFuel = (s, road) => Math.max(1, CFG.ROUTES[road].fuel - (has(s, 'mechanic') ? 1 : 0));
-  // What it takes to get out of here.
+  // fuel a road burns: a mechanic saves 1; with the seed in the car (the catch 'sacks') every road burns CATCH.sacks.fuel more
+  const legFuel = (s, road) => Math.max(1, CFG.ROUTES[road].fuel - (has(s, 'mechanic') ? 1 : 0)) + (catchId(s) === 'sacks' && carrying(s) ? CFG.CATCH.sacks.fuel : 0);
+  // What it takes to get out of here. minFuel: the cheapest road this run's stops offer. fuelAfterAlt: the fuel there is for the road, after
+  // any hard-way fuel. The tanker's drums (the catch 'cargo') never count: the car cannot run on that fuel (balance, 2026-12-22: counted, the
+  // drums let a crew leave every stop the morning after, and won 15 to 20 points more on Hard; docs/jobs-2026-12-22/balance.md).
   function exitNeeds(s) {
     const a = s.area, O = CFG.OBSTACLES[a.obstacle];
     const altOk = !O.job && Object.keys(O.alt).every((k) => s.inv[k] >= O.alt[k]); // the job has no hard way
     const rested = a.days >= CFG.MISSION.minNights; // a night here first
-    const minFuel = Math.min(...Object.keys(CFG.ROUTES).map((r) => legFuel(s, r)));
+    const minFuel = Math.min(...roadsOf(s).map((r) => legFuel(s, r)));
     const fuelAfterAlt = s.inv.fuel - (a.found ? 0 : O.alt.fuel || 0);
     const fix = a.found || altOk;
     return { obstacle: O, found: a.found, altOk, alt: O.alt, fix, rested, carOk: s.car >= CFG.CAR_NEED, minFuel, fuelOk: fuelAfterAlt >= minFuel, fuelAfterAlt,
@@ -911,9 +1085,25 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
   const jobOf = (s) => CFG.CONTRACTS.find((c) => 'job_' + c.id === s.area.obstacle) || null;
   const foundWords = (s) => { const jc = CFG.OBSTACLES[s.area.obstacle].job ? jobOf(s) : null;
     return jc ? `${jc.found} Now get it ${lv(s).trip === 'oneway' ? 'to the outpost' : 'home'}.` : 'The road ahead is open.'; };
+  // Said after the find line when the job's item is brought out (a walked search) or found (a rolled one), on a run with the job mark: what
+  // the catch does from here, in its own line, where it starts to matter. The breaker yard's logbook comes with what the last crew's truck
+  // still holds (once).
+  function foundCatch(s) {
+    if (!marked(s) || !CFG.OBSTACLES[s.area.obstacle].job) return;
+    const id = catchId(s), K = CFG.CATCH;
+    if (id === 'sacks' || id === 'raiders' || id === 'cargo') say(s, catchWords(id, diffOf(s)).said, 'warn'); // CATCH words' said (one line)
+    else if (id === 'dead' && !s.job.truck) {
+      s.job.truck = true; // "Their truck": the last crew's, named in the find line just before (it was "In the last crew's truck", 2 lines)
+      const T = K.dead.truck; gain(s, { fuel: T.fuel, parts: T.parts }, 'Their truck'); cstat(s, 'truckFuel', T.fuel); cstat(s, 'truckParts', T.parts);
+    }
+  }
 
   // ---------- setup ----------
-  // opts: { diff: 'easy' | 'medium' | 'hard' } (a bare level name works too); anything else is medium
+  // opts: { diff: 'easy' | 'medium' | 'hard' } (a bare level name works too); anything else is medium. people: the player's own people.
+  // job (jobs you choose, 2026-12-22): a job's id (CONTRACTS[].id); with none, or one the game does not know, the run draws one of the five
+  // on the side stream, so the main dice fall the same whatever the job. Every new run is marked s.job.v = 2: it has its job's country and
+  // catch. unmarked: true makes the run mission 813b2f4 made, with no mark (one of the first four jobs, the three old roads, no catch), as a
+  // save from before jobs holds; the checks use it to prove such a run plays as it did.
   function newGame(seed, opts) {
     const s = {
       r: seed | 0 || 1, seed, diff: diffOf({ diff: typeof opts === 'string' ? opts : opts && opts.diff }), day: 1, block: 0, phase: 'pack', car: 70, heat: 0, daylight: CFG.BLOCKS,
@@ -923,7 +1113,9 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
       cans: CFG.WATER.cans, dry: 0, drink: null, // cans: days of water in the cans. dry: days in a row with no water. drink: water brought back today ({ day, how, k, who })
     };
     // the contract, drawn on the side stream so the main dice fall as before. paid: the salaries, counted when the car is loaded
-    s.job = { c: Math.floor(side(seed | 0, 77, 0, 500) * CFG.CONTRACTS.length) };
+    const o = opts && typeof opts === 'object' ? opts : {}, pickN = CFG.CONTRACTS.findIndex((c) => c.id === o.job);
+    if (o.unmarked) s.job = { c: Math.floor(side(seed | 0, 77, 0, 500) * OLD_JOBS) };
+    else s.job = { c: pickN >= 0 ? pickN : Math.floor(side(seed | 0, 77, 0, 500) * CFG.CONTRACTS.length), v: JOB_MARK };
     s.pool = CFG.ROSTER.map((p) => ({ name: p.name, role: p.role, hp: CFG.MAX_HP, fat: 0, bite: 0 }));
     setPeople(s, opts && typeof opts === 'object' ? opts.people : null);
     s.crew = s.pool.slice(0, CFG.CREW_SIZE);
@@ -934,6 +1126,19 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
   }
   // the level is picked on the first screen, before the car is loaded; once the run has started it stays what it was
   function setDiff(s, d) { if (s.phase === 'pack' && Object.prototype.hasOwnProperty.call(CFG.DIFF, d)) s.diff = d; return s; }
+  // The job is picked on the job board, before the car is loaded (jobs you choose, 2026-12-22): the same game as newGame(seed, { job: id })
+  // with the same level and people. Only the roads out of the first stop depend on the job (its country's), and they are made last in
+  // newGame, one roll each, with nothing rolled after them before the car is loaded: so the dice are put back to before them (each roll moves
+  // s.r on by the same step) and they are made again with the country's roads. A run without the mark gets it. Nothing happens once the car
+  // is loaded, or for an id the game does not know.
+  function setJob(s, id) {
+    const c = CFG.CONTRACTS.findIndex((q) => q.id === id);
+    if (!s || s.phase !== 'pack' || c < 0 || s.areaN !== 0 || !Array.isArray(s.forks)) return s;
+    s.r = (s.r - s.forks.length * 0x6d2b79f5) | 0;
+    s.job = { c, v: JOB_MARK };
+    s.forks = makeForks(s);
+    return s;
+  }
   function packCost(buy) {
     let cost = 0, wt = 0;
     for (const k of Object.keys(CFG.ITEMS)) {
@@ -1001,6 +1206,7 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
     if (s.phase !== 'area') return s;
     const n = exitNeeds(s), f = s.forks[i] || s.forks[0], R = CFG.ROUTES[f.route], fuel = legFuel(s, f.route);
     if (!n.fix || !n.rested || !n.carOk || n.fuelAfterAlt < fuel) return s;
+    const raid = catchId(s) === 'raiders' && carrying(s); // the code book in the car: raiders on this road (read before the stop is left behind)
     s.log = [];
     if (!n.found) { for (const k of Object.keys(n.alt)) s.inv[k] -= n.alt[k]; say(s, `You ${n.obstacle.hard} the hard way: ${hardCost(n.alt)} spent.`, 'warn'); }
     else if (n.obstacle.job) say(s, `With ${n.obstacle.key} in the car, ${lv(s).trip === 'oneway' ? 'you drive on to the outpost' : 'you turn for home'}.`, 'good');
@@ -1009,9 +1215,11 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
     const lying = s.gear.filter((g) => g.at);
     if (lying.length) { s.gear = s.gear.filter((g) => !g.at); gstat(s, 'lost', lying.length); say(s, `Left behind for good: ${nameList(theList(lying.map(pieceName)))}.`, 'bad'); }
     s.inv.fuel -= fuel;
+    if (catchId(s) === 'sacks' && carrying(s)) cstat(s, 'sacksFuel', CFG.CATCH.sacks.fuel);
     s.car = Math.max(5, s.car - Math.round(ri(s, 20, 34) * R.wear * (s.up.plating ? 0.5 : 1) * (has(s, 'driver') ? 0.7 : 1)));
     s.stats.daysByArea.push(s.area.days);
     s.leg = { road: f.route, rumor: f.rumor, left: Math.max(0, R.events - (has(s, 'driver') ? 1 : 0)) };
+    if (raid) s.leg.raid = CFG.CATCH.raiders.stretches; // one more stretch of trouble, an ambush (nextLeg)
     s.heat = 0; s.block = 0;
     say(s, `You drive ${R.label.toLowerCase()}: ${fuel} fuel burned.`);
     s.phase = 'road';
@@ -1022,6 +1230,8 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
     s.event = null;
     if (checkEnd(s)) return;
     const R = CFG.ROUTES[s.leg.road];
+    // the code book in the car (the catch 'raiders'): the road's first stretch of trouble is one more, and it is an ambush (no dice)
+    if (s.leg.raid > 0) { s.leg.raid--; cstat(s, 'raids'); return startEvent(s, CFG.CATCH.raiders.event); }
     while (s.leg.left > 0) {
       s.leg.left--;
       if (s.car <= 0 || chance(s, (100 - s.car) / CFG.MISSION.bdDiv)) return startEvent(s, 'breakdown');
@@ -1041,7 +1251,7 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
     }
     // the car is as the road left it (until the contract it always arrived broken). At the job stop the job's place takes the rumor's.
     const jc = s.areaN === turnOf(s) ? CFG.CONTRACTS[s.job.c] : null;
-    s.area = jc ? genArea(s, s.leg.road, s.areaN, { type: jc.place, bias: jc.bias, dist: CFG.MISSION.jobDist, danger: CFG.MISSION.jobDanger }, 'job_' + jc.id)
+    s.area = jc ? genArea(s, s.leg.road, s.areaN, jobSpot(s, jc), 'job_' + jc.id)
       : genArea(s, s.leg.road, s.areaN, s.leg.rumor);
     s.area.heat = Math.min(3, s.heat * 0.5);
     s.heat = 0;
@@ -1052,6 +1262,7 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
     const O = CFG.OBSTACLES[s.area.obstacle];
     say(s, `You pull off for the night at stop ${s.areaN + 1}: ${goal(s).where}.`);
     say(s, O.job ? `${O.text} Someone has to go in and bring it out: the job has no hard way.` : `${O.text} Find ${O.key} out here, or ${O.hard} the hard way (${hardCost(O.alt)}).`, 'warn');
+    if (O.job && catchId(s) === 'dead') say(s, catchWords('dead', diffOf(s)).said, 'warn'); // the catch, where it starts to matter (the rule's number is on the briefing)
     const why = stopWhy(s); if (why) say(s, why, 'warn');
     wstat(s, srcOf(s.area)); wstat(s, s.area.road + '_' + srcOf(s.area));
     say(s, waterNews(s), srcOf(s.area) === 'clean' ? 'info' : 'warn');
@@ -1180,7 +1391,18 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
       },
     },
   };
-  function startEvent(s, id) { s.stats.events++; s.phase = 'event'; s.event = { id, text: EVENTS[id].text }; say(s, EVENTS[id].text, 'warn'); }
+  // The tanker's drums (the catch 'cargo'): each time trouble stops the car on the road with the fuel in it, CATCH.cargo.spill fuel spills from
+  // them (while there is any), said in the same line as the trouble (balance, 2026-12-22). Trouble is the events in CATCH.cargo.on: a
+  // breakdown, an ambush, a horde, a storm, a bridge out. A roadside store, a wreck to strip and a lone traveller spill nothing: they are no
+  // trouble, and the car may drive on past them ("You do not stop."; review of jobs R1: they were a third of the spills)
+  function startEvent(s, id) {
+    s.stats.events++; s.phase = 'event'; s.event = { id, text: EVENTS[id].text };
+    const n = catchId(s) === 'cargo' && CFG.CATCH.cargo.on.includes(id) ? Math.min(CFG.CATCH.cargo.spill, drumsLeft(s)) : 0;
+    if (n) { s.job.burned = (s.job.burned || 0) + n; cstat(s, 'drumFuel', n); }
+    // the clause is short (review of jobs J1: " 1 fuel spills from the drums as the car stops." took 2 more lines on a horde's screen at 320 and
+    // 667 wide with the phone's own type); "trouble stops you" is on the briefing and the find line
+    say(s, EVENTS[id].text + (n ? ` ${n} diesel spills from the drums.` : ''), 'warn');
+  }
   function eventChoices(s) { return s.event ? EVENTS[s.event.id].choices(s) : []; }
   function choose(s, i) {
     if (s.phase !== 'event') return s;
@@ -1386,7 +1608,7 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
       }
       // a search rolled by dice (CFG.SCAV says what each number stands for)
       const C = CFG.SCAV, marked = !!(t.key && !a.found && t.keyKnown), guard = escort && team.length >= 2, mk = marked ? (safe ? C.markedTogether : C.markedAlone) : null;
-      const dead = ((OUTDOOR.includes(t.type) ? 2 * t.danger + 0.5 : 1 + 2 * t.danger) + (a.n >= 2 ? 1 : 0) + (t.dist === 3 ? SW.farDead : 0) + (SW.moreDead || 0)) * (t.map || t.work > 0 ? C.seen : 1);
+      const dead = ((OUTDOOR.includes(t.type) ? 2 * t.danger + 0.5 : 1 + 2 * t.danger) + (a.n >= 2 ? 1 : 0) + (t.dist === 3 ? SW.farDead : 0) + (SW.moreDead || 0)) * (t.map || t.work > 0 ? C.seen : 1) * deadTimes(s, t);
       // the rounds the party fires: shotsPer a dead, as many as the base holds over ammoFloor (LB4-2, LB4-4)
       const need = C.shotsPer * dead, can = Math.max(0, Math.min(need, s.inv.ammo - C.ammoFloor)), shots = Math.floor(can) + (rnd(s) < can - Math.floor(can) ? 1 : 0);
       const cover = need > 0 ? Math.min(1, shots / need) : 0, gunF = (1 - C.gunCut * cover) / (1 - C.gunCut * C.gunRef);
@@ -1404,6 +1626,7 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
           if (t.key && !a.found && chance(s, keyFindOf(a, m, t) * (m.hp === 1 ? C.weak : 1))) {
             a.found = true; t.keyKnown = true;
             say(s, `${m.name} finds ${CFG.OBSTACLES[a.obstacle].key} at the ${t.name}. ${foundWords(s)}`, 'good');
+            foundCatch(s);
           }
         }
         if (chance(s, C.travel * t.dist * (safe ? C.pair : 1.5))) wounds++;
@@ -1547,6 +1770,8 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
     a.heat = Math.round((a.heat + 0.5) * 10) / 10;
     if (s.day > lv(s).MAX_DAY) { s.phase = 'lost'; s.cause = 'overrun'; say(s, 'Too slow. The great herd comes through with you still out here.', 'bad'); if (s.job) say(s, CFG.LIGHT, 'info'); return s; }
     say(s, `Dawn, day ${s.day}. More of them drift in every night you stay.`);
+    // the medicine chest's deadline (the catch 'deadline'): said on the first day the ward is past it
+    if (catchId(s) === 'deadline' && s.day === CFG.CATCH.deadline.day[diffOf(s)] + 1) say(s, catchWords('deadline', diffOf(s)).said, 'warn');
     return s;
   }
 
@@ -1660,7 +1885,9 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
     const reach = (c) => Math.min(...N4.map(([dx, dy]) => { const v = walk(m, c.x + dx, c.y + dy) ? d[at(c.x + dx, c.y + dy)] : -1; return v < 0 ? 99 : v; }));
     // the missing part is never inside a locked cabinet
     if (t.key && cont.length) { const far = cont.filter((c) => !c.locked).sort((a, b) => reach(b) - reach(a)).slice(0, 3); pick(s, far).key = true; }
-    const nz = (lot ? t.danger * 2 + (chance(s, 0.5) ? 1 : 0) : 1 + t.danger * 2) + (areaN >= 2 ? 1 : 0) + (t.dist === 3 ? SW.farDead : 0) + (SW.moreDead || 0);
+    const nz0 = (lot ? t.danger * 2 + (chance(s, 0.5) ? 1 : 0) : 1 + t.danger * 2) + (areaN >= 2 ? 1 : 0) + (t.dist === 3 ? SW.farDead : 0) + (SW.moreDead || 0);
+    const nz = Math.round(nz0 * deadTimes(s, t)); // the breaker yard full of the dead (the catch 'dead'), at the job only
+    if (nz > nz0) cstat(s, 'moreDead', nz - nz0);
     for (let k = 0, tries = 0; k < nz && tries < 200; tries++) {
       const x = ri(s, 1, 9), y = ri(s, 1, 9);
       if (!walk(m, x, y) || d[at(x, y)] < 5 || (!lot && room[at(x, y)] === 0) || g[at(x, y)] === '+' || m.z.some((z) => z.x === x && z.y === y)) continue;
@@ -1773,7 +2000,7 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
       // the missing part only counts once someone walks out with it
       if (sw.key != null) { a.found = false; d.key = true; t.keyKnown = true; say(s, `${O.key[0].toUpperCase() + O.key.slice(1)} ${/^(a|an|the) /.test(O.key) ? 'is' : 'are'} in the pack where they fell at the ${t.name}.`, 'bad'); }
     } else {
-      if (sw.key != null) say(s, `${who} ${bring} back ${O.key} from the ${t.name}. ${foundWords(s)}`, 'good');
+      if (sw.key != null) { say(s, `${who} ${bring} back ${O.key} from the ${t.name}. ${foundWords(s)}`, 'good'); foundCatch(s); }
       const got = (sw.got || []).map((n) => s.gear.find((g) => g.n === n && !g.at && g.who != null && s.crew[g.who].hp > 0)).filter(Boolean);
       const had = s.drink; broughtWater(s, sw.k, swIdx(s)); const wb = !had && s.drink && waterNeeded(s); // water carried home from a place that has it
       if (!gain(s, sw.pack, `${who} at the ${t.name}`) && sw.key == null && !sw.haul.length && !got.length && !wb) say(s, `${who} ${bring} nothing back from the ${t.name}.`);
@@ -2171,7 +2398,39 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
 
   // the money (a score; no rule reads it): the level's fee, the salaries paid at Start, and what was made (won) or lost. A stranger taken on
   // the road costs nothing. A run with no contract (an old save) has none.
-  const payOf = (s) => (s && s.job ? { fee: lv(s).fee, paid: s.job.paid || 0, net: (s.phase === 'won' ? lv(s).fee : 0) - (s.job.paid || 0) } : null);
+  // Jobs you choose (2026-12-22): on a run with the job mark, cut is what the catch takes off the fee (the deadline's days late, the tanker's
+  // drum fuel burned; never more than CATCH.floor of the fee), got the fee less it; a run won is paid got. While the run is on, cut is what it
+  // would be if the run were won today.
+  function payOf(s) {
+    if (!s || !s.job) return null;
+    const fee = lv(s).fee, paid = s.job.paid || 0;
+    if (!marked(s)) return { fee, paid, net: (s.phase === 'won' ? fee : 0) - paid };
+    const cut = catchOf(s).cut, got = fee - cut;
+    return { fee, paid, net: (s.phase === 'won' ? got : 0) - paid, cut, got };
+  }
+  // The run's job, its country and its catch, as they stand now; null for a run without the job mark. For the page (the catch where it
+  // matters, the end screen's pay) and the bots' tables. carrying: the job's item is in the car. By catch: deadline { day, perDay, late };
+  // sacks { fuel: what each road burns more now }; raiders { ambush: stretches more on each road now }; dead { times }; cargo { drums (in
+  // all), left, burned, perFuel }. cut: scrip off the fee (as payOf); payLine: the end screen's words for it ('' when nothing is cut).
+  function catchOf(s) {
+    const jc = jobOfRun(s);
+    if (!jc) return null;
+    const d = diffOf(s), K = CFG.CATCH, fee = lv(s).fee, max = Math.floor(fee * (1 - K.floor)), payer = payerOf(lv(s).trip), on = carrying(s);
+    const out = Object.assign({ id: jc.catch, job: jc.id, country: jc.country, carrying: on }, catchWords(jc.catch, d), { cut: 0, payLine: '' });
+    if (jc.catch === 'deadline') {
+      const late = Math.max(0, s.day - K.deadline.day[d]);
+      Object.assign(out, { day: K.deadline.day[d], perDay: K.deadline.perDay[d], late, cut: Math.min(max, late * K.deadline.perDay[d]) });
+      if (out.cut) out.payLine = `${late} day${late > 1 ? 's' : ''} late: ${payer} paid ${out.cut} scrip less.`;
+    } else if (jc.catch === 'sacks') out.fuel = on ? K.sacks.fuel : 0;
+    else if (jc.catch === 'raiders') out.ambush = on ? K.raiders.stretches : 0;
+    else if (jc.catch === 'dead') out.times = K.dead.times;
+    else if (jc.catch === 'cargo') {
+      const burned = s.job.burned || 0;
+      Object.assign(out, { drums: K.cargo.fuel, left: drumsLeft(s), burned, spill: K.cargo.spill, perFuel: K.cargo.perFuel[d], cut: Math.min(max, burned * K.cargo.perFuel[d]) });
+      if (out.cut) out.payLine = `${burned} diesel spilled on the way: ${payer} paid ${out.cut} scrip less.`;
+    }
+    return out;
+  }
   // A run saved before money was scrip (2026-12-21) holds the salaries it paid at Start in dollars (s.job.paid, e.g. 59000, or 57000 for a crew
   // loaded when the mechanic was $5,500): put in scrip, divided by DOLLARS_A_SCRIP (every earlier price was a multiple of $500, so the scrip
   // is whole: 57000 is 114). The salaries are the only money a run keeps (the fee is the level's, worked out when shown). The page calls this
@@ -2184,7 +2443,7 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
     return s;
   }
 
-  return { CFG, WORDS, lv, diffOf, setDiff, newGame, turnOf, payOf, fromDollars, genMap, goal, stopWhy, packCost, pack, makePerson, personCost, teamCost, setPeople, skillsOf, skilled, exitNeeds, legFuel, leave, eventChoices, choose, endDay, preview, hoursAt, siteOf, alive, has, cond, keyFindOf, campWord, sweepTap, sweepAttack, sweepTake, sweepDrop, sweepWait, sweepLeave, sweepView, sweepLight, qty, KINDS,
+  return { CFG, WORDS, lv, diffOf, setDiff, setJob, jobInfo, catchOf, roadKind, countryOf, newGame, turnOf, payOf, fromDollars, genMap, goal, stopWhy, packCost, pack, makePerson, personCost, teamCost, setPeople, skillsOf, skilled, exitNeeds, legFuel, leave, eventChoices, choose, endDay, preview, hoursAt, siteOf, alive, has, cond, keyFindOf, campWord, sweepTap, sweepAttack, sweepTake, sweepDrop, sweepWait, sweepLeave, sweepView, sweepLight, qty, KINDS,
     sweepForce, sweepLamp, gearGive, gearStow, gearJob, benchRows, heldBy, inCar, teamGear, pieceName, pieceText, fallenAt, nameList, theList, medNow, useMed, treatBite, sortV8, isLot: (t) => OUTDOOR.includes(t.type),
     srcOf, waterAt, fetchFrom, drinkOf, cansOf, waterNeeded, waterNews, WATERW };
 });
@@ -2366,16 +2625,18 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
     return meds(s, plan);
   }
 
+  // A road is scored as its kind (jobs you choose, 2026-12-22: each new road plays like one of the three old roads, CFG.ROUTES[].kind), with
+  // its own fuel.
   function smartRoute(s) {
     const n = E.exitNeeds(s), low = shortOf(s);
     let best = -1, bestV = -1e9;
     s.forks.forEach((f, i) => {
       if (n.fuelAfterAlt < E.legFuel(s, f.route)) return;
       let v = 0;
-      const spare = n.fuelAfterAlt - E.legFuel(s, f.route);
-      if (f.route === 'towns') v += (low.meds ? 1.5 : 0) + (low.ammo ? 1.5 : 0) + (low.parts ? 1 : 0) - (E.alive(s).some((m) => m.hp === 1) ? 1.5 : 0);
-      if (f.route === 'backroads') v += (low.food ? 2.5 : 0) + (s.car > 75 ? 0.5 : -1) + (spare < 8 ? -1.5 : 0);
-      if (f.route === 'highway') v += (spare < 8 ? 2 : 0.5) + (s.inv.ammo >= 6 ? 0.5 : -0.5);
+      const spare = n.fuelAfterAlt - E.legFuel(s, f.route), kind = E.roadKind ? E.roadKind(f.route) : f.route;
+      if (kind === 'towns') v += (low.meds ? 1.5 : 0) + (low.ammo ? 1.5 : 0) + (low.parts ? 1 : 0) - (E.alive(s).some((m) => m.hp === 1) ? 1.5 : 0);
+      if (kind === 'backroads') v += (low.food ? 2.5 : 0) + (s.car > 75 ? 0.5 : -1) + (spare < 8 ? -1.5 : 0);
+      if (kind === 'highway') v += (spare < 8 ? 2 : 0.5) + (s.inv.ammo >= 6 ? 0.5 : -0.5);
       if (low[f.rumor.bias]) v += 1.5;
       if (v > bestV) { bestV = v; best = i; }
     });
@@ -2452,8 +2713,9 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
   // (review of the contract, R1, 2026-12-20), so the careful plan's replays at the job end otherwise. 6: the rolled search rebuilt to stand in
   // for a walked one party by party (2026-12-21, CFG.SCAV; Jon: "Look back stops rating a crew of six people with no skills higher than it
   // really plays"), so every replay ends otherwise. 7: a rolled search spends ammo and is hurt less with it (review of 2026-12-21, LB4-2 and
-  // LB4-4: the load's ammo counted for nothing in the replays).
-  const OV = 7;
+  // LB4-4: the load's ammo counted for nothing in the replays). 8: jobs you choose (2026-12-22): a run's country sets its roads, and each
+  // job's catch is a rule (the deadline, the heavy sacks, the raiders, the yard full of the dead, the tanker's drums), so replays end otherwise.
+  const OV = 8;
   // Replays per side and the gap under which two odds are "about the same", in points. Set from measured noise and speed (PRD, Look back).
   const RUNS = 200, SAME = 8;
 
@@ -2720,7 +2982,8 @@ footer .fb { display: flex; flex: 1 0 auto; justify-content: space-between; gap:
   const siteName = (s, k) => (s.area && s.area.sites[k] ? s.area.sites[k].name : 'a place');
   const jobWords = (s, j) => { const k = E.siteOf(j); if (k >= 0) { const t = s.area.sites[k]; return (t && t.camp ? 'raids the ' : 'searches the ') + siteName(s, k); } return JOB[j] || JOB.rest; };
   const benchLabel = (s, ref) => { if (!ref) return null; const U = C.UPGRADES[ref] || E.gearJob(s, ref); return U ? U.label.toLowerCase() : null; };
-  const ROADW = { highway: 'the highway', backroads: 'the back roads', towns: 'the road through the towns' };
+  const ROADW = { highway: 'the highway', backroads: 'the back roads', towns: 'the road through the towns', riverroad: 'the river road', farmlanes: 'the farm lanes',
+    citystreets: 'the city streets', quarryroad: 'the quarry road', truckroute: 'the truck route' }; // the last five: jobs you choose (2026-12-22)
   const roadLabel = (s, i) => (s.forks[i] ? ROADW[s.forks[i].route] || C.ROUTES[s.forks[i].route].label.toLowerCase() : 'a road');
   const opWords = (s, op) => {
     if (op[0] === 'give') { const g = s.gear.find((p) => p.n === op[2]); return g ? `${who(s, op[1])} takes the ${E.pieceName(g)}` : null; }
@@ -3250,9 +3513,13 @@ const Scene = (function () {
     wall(false);
   }
   const GROUND = { highway: [9, 10, 9, 13], backroads: [12, 10, 12, 15], towns: [8, 10, 8, 6] };
+  // the road an area is drawn as: one of the three old roads. The five roads of jobs you choose (2026-12-22: the river road, the farm lanes,
+  // the city streets, the quarry road, the truck route) are drawn as the old road they play like, their kind (Engine.roadKind), so each
+  // looks exactly as an approved road does (they fell to the highway's ground with the back roads' winding road before)
+  const lookOf = (road) => (typeof Engine !== 'undefined' && Engine.roadKind ? Engine.roadKind(road) : road);
   function wreck(x, y, q) { rect(x - 5, y - 2, 10, 4, P[q % 2 ? 19 : 17]); rect(x - 2, y - 4, 5, 2, P[q % 2 ? 19 : 17]); rect(x - 4, y + 1.5, 2, 1, P[0]); rect(x + 2, y + 1.5, 2, 1, P[0]); } // a wreck by the highway
   function areaArt(S) { // what only changes from one area to the next, or when a place is picked clean
-    const a = S.area, n = a.sites.length, bx = 214, by = 164, tones = GROUND[a.road] || GROUND.highway;
+    const a = S.area, n = a.sites.length, bx = 214, by = 164, road = lookOf(a.road), tones = GROUND[road] || GROUND.highway;
     rect(0, TOP - 4, VW, VH + 8, P[tones[0]]);
     // the ground: big flat-shaded triangles, as an old console drew a field
     for (let j = 0; j < 5; j++) for (let i = 0; i < 10; i++) {
@@ -3261,14 +3528,14 @@ const Scene = (function () {
       poly([x0, y0, x1, y1, x2, y2], P[tones[Math.floor(hash(i + j * 10 + a.n) * 4)]]);
       poly([x1, y1, x3, y3, x2, y2], P[tones[Math.floor(hash(i + j * 10 + a.n + 0.5) * 4)]]);
     }
-    if (a.road === 'highway') { line(-10, 240, 438, 96, P[3], 16); line(-10, 240, 438, 96, P[4], 12); ctx.setLineDash([8, 8]); line(-10, 240, 438, 96, P[17], 1.2); ctx.setLineDash([]); }
-    else if (a.road === 'towns') { for (let q = 0; q < 6; q++) line(q * 86, TOP, q * 86 - 40, H, P[4], 6); for (let q = 0; q < 3; q++) line(0, 104 + q * 58, VW, 96 + q * 58, P[4], 6); }
+    if (road === 'highway') { line(-10, 240, 438, 96, P[3], 16); line(-10, 240, 438, 96, P[4], 12); ctx.setLineDash([8, 8]); line(-10, 240, 438, 96, P[17], 1.2); ctx.setLineDash([]); }
+    else if (road === 'towns') { for (let q = 0; q < 6; q++) line(q * 86, TOP, q * 86 - 40, H, P[4], 6); for (let q = 0; q < 3; q++) line(0, 104 + q * 58, VW, 96 + q * 58, P[4], 6); }
     else { ctx.strokeStyle = P[6]; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-10, 110); ctx.bezierCurveTo(120, 90, 160, 250, 300, 226); ctx.bezierCurveTo(360, 216, 400, 236, 440, 240); ctx.stroke(); ctx.strokeStyle = P[10]; ctx.lineWidth = 1.2; ctx.stroke(); }
     const spots = a.sites.map((t, k) => sitePos(k, n, t.dist)).concat([[bx, by]]);
     const clear = (x, y, r) => spots.every(([sx, sy]) => Math.abs(sx - x) > r || Math.abs(sy - y) > r * 0.7);
     // junkers along the road and dead trees everywhere else
     for (let q = 0; q < 26; q++) { const x = hash(q * 3.3 + a.n * 9) * VW, y = TOP + 8 + hash(q * 5.1 + a.n * 7) * (VH - 8); if (clear(x, y, 30)) tree(x, y, 0.42 + hash(q) * 0.25, hash(q + 4)); }
-    for (let q = 0; q < 6; q++) { const f = hash(q * 2.7 + a.n), x = -10 + f * 448, y = 240 - f * 144 + (q % 2 ? -12 : 10); if (a.road === 'highway' && clear(x, y, 26)) wreck(x, y, q); }
+    for (let q = 0; q < 6; q++) { const f = hash(q * 2.7 + a.n), x = -10 + f * 448, y = 240 - f * 144 + (q % 2 ? -12 : 10); if (road === 'highway' && clear(x, y, 26)) wreck(x, y, q); }
     // the tracks out to each place
     a.sites.forEach((site, k) => { const [x, y] = sitePos(k, n, site.dist); line(bx, by, x, y, P[3], 3.2); line(bx, by, x, y, P[13], 1.6); });
     a.sites.forEach((site, k) => { const [x, y] = sitePos(k, n, site.dist); place(x, y, site, site.known && site.loot === 0 && !site.camp); });
@@ -3333,9 +3600,9 @@ const Scene = (function () {
       if (site.keyKnown && !a.found) { const pulse = 1 + (still ? 0 : Math.sin(t * 3) * 0.15); ctx.strokeStyle = '#e8a33d'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 15 * pulse, 0, 6.2832); ctx.stroke(); }
       if (site.known && site.danger) for (let q = 0; q < site.danger * 2; q++) circ(x - 14 + q * 8 + (still ? 0 : Math.sin(t * 0.8 + q + kk) * 2), y - 13 + (still ? 0 : Math.cos(t * 0.7 + q) * 1.5), 2, '#6f8f5a');
       (here[kk] || []).forEach((m, q) => { const px = x + 18 + (q % 2) * 9, py = y - 3 + Math.floor(q / 2) * 9 + (still ? 0 : Math.sin(t * 2 + q) * 0.8); circ(px, py, 4, '#14110e'); circ(px, py, 3, ROLE[m.role] || NOROLE); });
-      const ny = NY ? NY[kk] : y > by || y - 13 < TOP + 12 ? y + 22 : y - 12;
-      ctx.strokeStyle = 'rgba(16,14,12,0.85)'; ctx.lineWidth = 2.6; ctx.strokeText(site.name || site.type, x, ny);
-      ctx.fillStyle = spent ? '#8a8476' : '#d8d1bf'; ctx.fillText(site.name || site.type, x, ny);
+      const ny = NY ? NY[kk] : y > by || y - 13 < TOP + 12 ? y + 22 : y - 12, nm = site.name || site.type, lw = (ctx.measureText(nm) || {}).width || nm.length * 5.1, lx = labelX(x, lw); // the width labelsClear's tw gives
+      ctx.strokeStyle = 'rgba(16,14,12,0.85)'; ctx.lineWidth = 2.6; ctx.strokeText(nm, lx, ny);
+      ctx.fillStyle = spent ? '#8a8476' : '#d8d1bf'; ctx.fillText(nm, lx, ny);
     });
     (here[-1] || []).forEach((m, q, all) => { const idx = S.crew.indexOf(m), w = watch.includes(idx); const px = bx - 14 - Math.max(0, all.length - 4) * 4.5 + q * 9, py = by + 14; /* past four the row grows both ways: centred as four are, inside the base's ring */ circ(px, py, 4, '#14110e'); circ(px, py, 3, ROLE[m.role] || NOROLE); if (w) { ctx.strokeStyle = '#e9e2d0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(px, py, 5.5, 0, 6.2832); ctx.stroke(); } });
     ctx.font = '10px "Special Elite", monospace'; ctx.strokeStyle = 'rgba(16,14,12,0.85)'; ctx.lineWidth = 2.6; ctx.strokeText('BASE', bx, by - 22); ctx.fillStyle = '#e9e2d0'; ctx.fillText('BASE', bx, by - 22);
@@ -3815,13 +4082,17 @@ const Scene = (function () {
   // Where each place's name goes in the new look: under its model for a place below the base, over it for one above (from the model's
   // real top and foot), inside the map, and clear of the names already placed and of BASE (then main's own two places for it). The places
   // with the fewest places for their name go first. In the drawing space's units: the baseline of each name.
+  // A place's name, centred under or over it, kept whole inside the visible window: the places at the edges (the job's place is always the
+  // farthest out, at the right; 'stranded tanker' was cut to 'stranded tanke' with the phone's own type, review of jobs J5) slide in. w: the
+  // name's width; 2 more each side for the dark edge drawn round it (lineWidth 2.6).
+  const labelX = (x, w) => Math.max(w / 2 + 2, Math.min(VW - w / 2 - 2, x));
   function labelsClear(a, n, by) {
     const tw = (s) => { const m = typeof ctx.measureText === 'function' && ctx.measureText(s); return (m && m.width) || s.length * 5.1; };
     const box = (x, ny, w) => [x - w / 2 - 1.5, ny - 8.5, x + w / 2 + 1.5, ny + 3];
     const fits = (ny) => ny - 8.5 >= TOP + 1 && ny + 3 <= H - 1;
     const over = (p, q) => Math.max(0, Math.min(p[2], q[2]) - Math.max(p[0], q[0])) * Math.max(0, Math.min(p[3], q[3]) - Math.max(p[1], q[1]));
     const L = a.sites.map((site, k) => {
-      const [x, y] = sitePos(k, n, site.dist), g = placeGeom(site, x, y), w = tw(site.name || site.type), low = y > by || y - 13 < TOP + 12;
+      const [x0, y] = sitePos(k, n, site.dist), g = placeGeom(site, x0, y), w = tw(site.name || site.type), x = labelX(x0, w), low = y > by || y - 13 < TOP + 12;
       if (!g) return { k, x, w, c: [low ? y + 22 : y - 12] };
       const below = g.bot / KA + TOP + 12.3, above = g.top / KA + TOP - 3;
       const c = (y > by ? [below, above] : [above, below]).concat(low ? [y + 22, y - 12] : [y - 12, y + 22]).filter(fits);
@@ -3850,24 +4121,24 @@ const Scene = (function () {
   }
   function mvAreaArt(S) {
     px();
-    const a = S.area, n = a.sites.length, bx = 214, by = 164, W2 = LO.w, H2 = LO.h, kk = LO.k, oy = -TOP * kk;
+    const a = S.area, n = a.sites.length, bx = 214, by = 164, W2 = LO.w, H2 = LO.h, kk = LO.k, oy = -TOP * kk, road = lookOf(a.road);
     ctx.fillStyle = pat('a_ground'); ctx.fillRect(0, 0, W2, H2);
     const ap = pat('f_asphalt'), path = (fn) => { ctx.beginPath(); fn((x, y) => ctx.moveTo(...lo(x, y)), (x, y) => ctx.lineTo(...lo(x, y))); };
-    const road = (w) => { // dark shoulders, then the asphalt (a little darker than on the lots)
+    const asphalt = (w) => { // dark shoulders, then the asphalt (a little darker than on the lots)
       ctx.lineWidth = w + 2; ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.stroke();
       ctx.lineWidth = w; ctx.strokeStyle = ap || P[4]; ctx.stroke(); if (ap) { ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.stroke(); }
     };
-    if (a.road === 'highway') { path((m, l) => { m(-10, 240); l(438, 96); }); road(11); }
-    else if (a.road === 'towns') {
-      path((m, l) => { for (let q = 0; q < 6; q++) { m(q * 86, TOP); l(q * 86 - 40, H); } for (let q = 0; q < 3; q++) { m(0, 104 + q * 58); l(VW, 96 + q * 58); } }); road(5);
+    if (road === 'highway') { path((m, l) => { m(-10, 240); l(438, 96); }); asphalt(11); }
+    else if (road === 'towns') {
+      path((m, l) => { for (let q = 0; q < 6; q++) { m(q * 86, TOP); l(q * 86 - 40, H); } for (let q = 0; q < 3; q++) { m(0, 104 + q * 58); l(VW, 96 + q * 58); } }); asphalt(5);
     } else {
       ctx.beginPath(); ctx.moveTo(...lo(-10, 110)); ctx.bezierCurveTo(...lo(120, 90), ...lo(160, 250), ...lo(300, 226)); ctx.bezierCurveTo(...lo(360, 216), ...lo(400, 236), ...lo(440, 240));
-      road(6); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(56,56,24,0.6)'; ctx.stroke();
+      asphalt(6); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(56,56,24,0.6)'; ctx.stroke();
     }
     ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(92,78,44,0.45)'; // the tracks out to each place
     a.sites.forEach((site, k) => { const [x, y] = sitePos(k, n, site.dist); path((m, l) => { m(bx, by); l(x, y); }); ctx.stroke(); });
     // the light, and the base's bare dirt
-    const A = AL || (AL = new Float32Array(W2 * H2)), [fx, fy] = lo(bx, by), [gx, gy] = lo(bx, by + 3), rx = 33 * KA * 1.1, ry = 20 * KA * 1.1, tn = TINT[a.road] || TINT.highway;
+    const A = AL || (AL = new Float32Array(W2 * H2)), [fx, fy] = lo(bx, by), [gx, gy] = lo(bx, by + 3), rx = 33 * KA * 1.1, ry = 20 * KA * 1.1, tn = TINT[road] || TINT.highway;
     const img = ctx.getImageData(0, 0, W2, H2), d = img.data;
     for (let y = 0, p = 0; y < H2; y++) for (let x = 0; x < W2; x++, p++) {
       const X = x + 0.5, Y = y + 0.5, dx = X - fx, dy = Y - fy, e = Math.hypot((X - W2 / 2) / W2, (Y - H2 / 2) / H2) / 0.62;
@@ -3877,7 +4148,7 @@ const Scene = (function () {
       d[i] = d[i] * tn[0] * l * (1 - 0.5 * ge) + 35 * l * ge; d[i + 1] = d[i + 1] * tn[1] * l * (1 - 0.5 * ge) + 30 * l * ge; d[i + 2] = d[i + 2] * tn[2] * l * (1 - 0.5 * ge) + 18 * l * ge;
     }
     ctx.putImageData(img, 0, 0);
-    if (a.road === 'highway') { // its worn paint, pale over the dark: a broken line down the middle and a faint one along each edge
+    if (road === 'highway') { // its worn paint, pale over the dark: a broken line down the middle and a faint one along each edge
       const [x0, y0] = lo(-10, 240), [x1, y1] = lo(438, 96), L0 = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L0, ny = (x1 - x0) / L0;
       const paint = (o, c, dash) => { ctx.setLineDash(dash); ctx.lineWidth = 1; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(x0 + nx * o, y0 + ny * o); ctx.lineTo(x1 + nx * o, y1 + ny * o); ctx.stroke(); ctx.setLineDash([]); };
       paint(0, 'rgba(150,140,80,0.55)', [5, 6]); paint(4.5, 'rgba(150,140,80,0.2)', []); paint(-4.5, 'rgba(150,140,80,0.2)', []);
@@ -3885,7 +4156,7 @@ const Scene = (function () {
     const spots = a.sites.map((t, k) => sitePos(k, n, t.dist)).concat([[bx, by]]);
     const clear = (x, y, r) => spots.every(([sx, sy]) => Math.abs(sx - x) > r || Math.abs(sy - y) > r * 0.7);
     for (let q = 0; q < 26; q++) { const x = hash(q * 3.3 + a.n * 9) * VW, y = TOP + 8 + hash(q * 5.1 + a.n * 7) * (VH - 8); if (clear(x, y, 30)) mvTree(x, y, 0.42 + hash(q) * 0.25, hash(q + 4)); }
-    if (a.road === 'highway') for (let q = 0; q < 6; q++) {
+    if (road === 'highway') for (let q = 0; q < 6; q++) {
       const f = hash(q * 2.7 + a.n), x = -10 + f * 448, y = 240 - f * 144 + (q % 2 ? -12 : 10);
       if (clear(x, y, 26)) { const [jx, jy] = lo(x, y + 2); if (!stand('a_junker', jx, jy, alAt(jx, jy) * 1.25, { flip: !!(q % 2), shadow: 0.4 })) old(() => wreck(x, y, q), kk, oy); }
     }
@@ -4001,7 +4272,9 @@ const Scene = (function () {
     if (ph === 'area') areaScene(S, st.plan, t, st.pv);
     else headerScene(S, t, load, ph, id, st.areas || 4); // st.areas: roads to the city in this run, where the page gives it (levels); 4 before levels
   }
-  return { init, draw, refresh };
+  // placePic: a kind of place's picture (the same one the area map draws it with), as a data URI, for the job board's cards (jobs you choose,
+  // 2026-12-22); '' for a kind with none. The pictures are not changed: the cards show the ones here.
+  return { init, draw, refresh, placePic: (type) => (Object.prototype.hasOwnProperty.call(PLACE, type) && ART['mv/pl_' + PLACE[type]]) || '' };
 })();
 
 </script>
@@ -4607,7 +4880,10 @@ const Scene = (function () {
   };
   // brief: the briefing is up (the story, 2026-12-21): the first screen of a new run, before Load the car; kept in the run's save, so a reload
   // shows it again. A run saved at the car by an earlier page has no such mark and opens at the car, its crew and load kept.
-  let brief = false, briefWas = false;
+  // board (jobs you choose, 2026-12-22; Jon: "There should be different jobs you can choose"): with brief, the job board is up, the first
+  // screen of a new run, before any job's briefing. Saved as brief: 'board' (brief: true is a briefing, as an earlier page saved it), so a
+  // reload comes back to the board or to the briefing it was on.
+  let brief = false, board = false, briefWas = false;
   let S, buy, plan, sel = null, pv = null, picks = [0, 1, 2, 3], oldRun = false, confirmRoad = null, did = [], review = false, after = null, sheetHtml = '', alertsMin = 0; // sel: the person whose choices are open. did: meds just used, { i, kind }: their buttons stay in place, switched off, so a second tap lands on nothing. review: the sheet that comes before the day starts. after: where to put the page once it is drawn
 
   const lastDiff = () => { try { return localStorage.getItem(DKEY); } catch (e) { return null; } }; // the engine makes anything it does not know Medium
@@ -4678,10 +4954,11 @@ const Scene = (function () {
   // the switch, in words, in the footer beside Abandon run; aria-pressed for a screen reader
   const sndBtn = () => { const can = SND.can(); return `<button data-a="sound" aria-pressed="${can && SND.on()}"${can ? '' : ' disabled'}>${SND.label()}</button>`; };
   let sndAt = -1e9;
-  function fresh() { S = E.newGame((Date.now() % 2147483647) | 0, { diff: lastDiff(), people }); buy = { ...PRESETS.Balanced }; plan = null; sel = null; picks = [0, 1, 2, 3]; back = []; brief = true; lbStop(); lbSafe(() => LBR.start(S)); }
+  // a new run opens on the job board (jobs you choose, 2026-12-22): its job is drawn by the seed until one is picked there (E.setJob)
+  function fresh() { S = E.newGame((Date.now() % 2147483647) | 0, { diff: lastDiff(), people }); buy = { ...PRESETS.Balanced }; plan = null; sel = null; picks = [0, 1, 2, 3]; back = []; brief = true; board = true; lbStop(); lbSafe(() => LBR.start(S)); }
   function save() {
     // money: 'scrip' marks a save written since money was scrip (2026-12-21), so load() never divides its salaries again
-    const d = JSON.stringify({ S, buy, plan, picks, lb: LBR.rec ? LBR.rec.rows.length : 0, back: S.phase === 'pack' && back.length ? back : undefined, brief: S.phase === 'pack' && brief ? true : undefined, money: 'scrip' }); // lb: how many choices Look back had kept, to tell on a reload if storage lost some
+    const d = JSON.stringify({ S, buy, plan, picks, lb: LBR.rec ? LBR.rec.rows.length : 0, back: S.phase === 'pack' && back.length ? back : undefined, brief: S.phase === 'pack' && brief ? (board ? 'board' : true) : undefined, money: 'scrip' }); // lb: how many choices Look back had kept, to tell on a reload if storage lost some
     try { localStorage.setItem(KEY, d); } catch (e) {
       if (!lbFull(e)) { if (LBR.rec && !LBR.rec.lost) LBR.rec.lost = { why: 'blocked', at: LBR.rec.rows.length }; return; } // storage blocked: nothing can be kept
       // storage is full: Look back's copies go before the game's own save does (they stay in the page while it is open)
@@ -4692,7 +4969,7 @@ const Scene = (function () {
     try {
       const d = JSON.parse(localStorage.getItem(KEY));
       if (d && d.S && Array.isArray(d.S.crew) && d.S.inv && Array.isArray(d.S.pool) && d.S.up && Array.isArray(d.S.gear) && d.S.area && Array.isArray(d.S.area.sites) && (d.S.phase !== 'sweep' || (d.S.sweep && d.S.pending && Array.isArray(d.S.sweep.haul)))) { S = d.S; for (const m of [...S.pool, ...S.crew]) if (m && !m.own && m.name === 'Julian') m.name = 'Julien'; /* the named person's old spelling; a person you made called Julian keeps the name */ buy = d.buy || { ...PRESETS.Balanced }; plan = d.plan || null; picks = Array.isArray(d.picks) ? d.picks : [0, 1, 2, 3];
-        brief = S.phase === 'pack' && d.brief === true;
+        brief = S.phase === 'pack' && (d.brief === true || d.brief === 'board'); board = brief && d.brief === 'board';
         back = S.phase === 'pack' && Array.isArray(d.back) ? d.back.filter((b) => b && typeof b.name === 'string' && Array.isArray(b.on)).map((b) => ({ name: b.name, on: b.on.filter((k) => Object.prototype.hasOwnProperty.call(C.SKILL_COST, k)) })).filter((b) => b.on.length) : [];
         if (plan && Array.isArray(plan.lastWatch)) { if (!Array.isArray(S.lastWatch)) S.lastWatch = plan.lastWatch.slice(); delete plan.lastWatch; } // saved before last night's watch moved into the run
         // the contract (2026-12-20): kept when it names one of CFG.CONTRACTS. A run saved before it has none and plays on as a run to the city.
@@ -4777,7 +5054,10 @@ const Scene = (function () {
     const extra = S.phase === 'pack' ? '' : Object.keys(S.up).map((u) => `<span class="chip" style="border-color:#4d6140;color:var(--moss)">${C.UPGRADES[u].label}</span>`).join('') + (car.length ? `<span class="chip kit">In the car: ${esc(car.map(E.pieceName).join(', '))}</span>` : '');
     // the briefing: the title alone (its words say the trip, the days and the level; no road is travelled yet), to keep it on one phone screen
     if (S.phase === 'pack' && brief) return '<div class="top"><h1>Last road north</h1></div>';
-    return `<div class="top"><h1>Last road north</h1><span class="sub">Day ${Math.min(S.day, L.MAX_DAY)} of ${L.MAX_DAY} · ${S.phase === 'won' ? G.end : G.where} · ${cap1(E.diffOf(S))}</span></div>
+    // the medicine chest's catch (jobs you choose, 2026-12-22): the deadline beside the day count while the run is on ("deadline day 8",
+    // from day 9 "1 day late"); the end screen says what it cost
+    const K = S.phase === 'won' || S.phase === 'lost' ? null : E.catchOf(S), dl = K && K.id === 'deadline' ? `<span class="catchw">${K.late ? ` · ${K.late} day${K.late > 1 ? 's' : ''} late` : ` · deadline day ${K.day}`}</span>` : '';
+    return `<div class="top"><h1>Last road north</h1><span class="sub">Day ${Math.min(S.day, L.MAX_DAY)} of ${L.MAX_DAY}${dl} · ${S.phase === 'won' ? G.end : G.where} · ${cap1(E.diffOf(S))}</span></div>
       <div class="road" role="img" aria-label="${S.areaN} of ${L.AREAS} roads travelled"><i style="width:${(S.areaN / L.AREAS) * 100}%"></i></div>
       ${extra ? `<div class="chips">${extra}</div>` : ''}
       ${crew}`;
@@ -4789,7 +5069,10 @@ const Scene = (function () {
     if (S.phase === 'sweep') return sweepHud();
     const inv = S.inv, n = E.alive(S).length, arrive = Math.max(0, C.ARRIVE_LIGHT + (E.has(S, 'driver') ? 1 : 0) - (S.block || 0));
     const cell = (k, v, low, say) => `<span${low ? ' class="low"' : ''}${say ? ` title="${say}"` : ''}><b>${v}</b><i>${k}</i></span>`;
-    return cell('food', inv.food, inv.food < n * 2) + cell('fuel', inv.fuel, inv.fuel < 9) + cell('ammo', inv.ammo) + cell('meds', inv.meds) + cell('parts', inv.parts) + cell('scrap', inv.scrap)
+    // the tanker's diesel (jobs you choose, 2026-12-22): once it is in the car, the diesel left in its drums, after the base's own supplies,
+    // "20 diesel" as "30 fuel" (review of jobs J4: it was "20 drums", a count of drums it is not); a screen reader hears "20 diesel in the drums"
+    const K = E.catchOf(S), drums = K && K.id === 'cargo' && K.carrying ? `<span class="catchw" title="diesel in the drums for the ${E.lv(S).trip === 'oneway' ? 'outpost' : 'compound'}"><b>${K.left}</b><i>diesel<em class="vh"> in the drums</em></i></span>` : '';
+    return cell('food', inv.food, inv.food < n * 2) + cell('fuel', inv.fuel, inv.fuel < 9) + drums + cell('ammo', inv.ammo) + cell('meds', inv.meds) + cell('parts', inv.parts) + cell('scrap', inv.scrap)
       + cell('car', S.car + '%', S.car < C.CAR_NEED) + (S.phase === 'area' ? cell('light', S.daylight + 'h', S.daylight === 0, 'hours of light left today')
         : S.phase === 'event' && S.areaN < E.lv(S).AREAS - 1 ? cell('light', arrive + 'h', arrive === 0, 'hours of light when you get there') : '');
   }
@@ -4842,18 +5125,41 @@ const Scene = (function () {
   // could not be carried over. This is a new one.", three lines, and Take the job lay 26 px under the screen there (the briefing under it is
   // plainly a new run, so "This is a new one." went)
   const OLDRUN = '<p class="sub old"><b class="f2">The game has changed, so your last run could not be carried over.</b></p>';
+  // what scrip is (the story, 2026-12-21): on the job board since jobs (2026-12-22), the screen before every briefing, so a briefing has room
+  // for where the job is and its catch
+  const SCRIP = 'Inside the walls scrip buys food, fuel, ammo and a bed; outside, it is paper.';
+  // The job board (jobs you choose, 2026-12-22; docs/jobs-2026-12-22/SPEC.md): the first screen of a new run. The world, what scrip is, and a
+  // card per job in CFG.CONTRACTS' order: the job place's picture (the one the area map draws it with, Scene.placePic), the job's name, its
+  // country and its catch in a few words (E.jobInfo, with the level's numbers). A card opens that job's briefing (E.setJob picks the job).
+  // The old-run note is said here, on the first screen of the new run. The whole board is on the screen with no scrolling at 390x800,
+  // 360x640, 320x640, 844x390 and 667x375 with the phone's own type and the web fonts (tools/jobs-check.cjs); on a phone on its side the
+  // cards stand in a row.
+  function boardHtml() {
+    const d = E.diffOf(S);
+    const card = (jc, c) => { const J = E.jobInfo(c, d), pic = lbSafe(() => Scene.placePic(jc.place)) || '';
+      return `<button class="job" data-a="job" data-k="${J.id}"><span class="pic">${pic ? `<img src="${pic}" alt="">` : ''}</span><span class="jt">${esc(J.name)}<span class="vh">. </span></span><span class="jw">${esc(J.country.name)}<span class="vh">. </span></span><span class="jk">${esc(J.catch.short)}</span></button>`; };
+    return `<div class="panel jobboard">${oldRun ? OLDRUN : ''}<div class="bcol"><h2 id="boardh" tabindex="-1">Pick a job</h2>
+      <p class="sub">${esc(WORLD)}</p><p class="sub">${esc(SCRIP)}</p></div>
+      <div class="jobs">${C.CONTRACTS.map(card).join('')}</div></div>`;
+  }
+  // The briefing of the job picked on the board (jobs you choose, 2026-12-22): its name, its words (round trip or one way), "Where:" (its
+  // country in a sentence), "The catch:" (the rule, with this level's numbers: they change with How hard), How hard, the level's words and
+  // the pay, Take the job and a smaller Back to the board beside it. A run an earlier page saved on its briefing (no job mark: no country, no
+  // catch) keeps the briefing it had: the world first and what scrip is after the pay.
   function briefHtml() {
-    const d = E.diffOf(S), L = E.lv(S), jc = S.job ? C.CONTRACTS[S.job.c] : null, one = L.trip === 'oneway';
-    const pay = jc ? ` ${one ? 'The outpost' : "The compound's council"} pays ${scrip(L.fee)} when the job is done. You pay the salaries, up to ${one ? 'a' : 'its'} cap of ${scrip(C.TEAM.cap)}, and keep what is left. Inside the walls scrip buys food, fuel, ammo and a bed; outside, it is paper.` : '';
-    return `<div class="panel brief">${oldRun ? OLDRUN : ''}<div class="bcol">
-      <p class="sub">${esc(WORLD)}</p>${jc ? `
-      <p>${esc(one ? jc.oneway : jc.round)}</p>` : ''}</div><div class="bcol">
+    const d = E.diffOf(S), L = E.lv(S), jc = S.job ? C.CONTRACTS[S.job.c] : null, one = L.trip === 'oneway', K = E.catchOf(S), J = jc ? E.jobInfo(S.job.c, d) : null;
+    const pay = jc ? ` ${one ? 'The outpost' : "The compound's council"} pays ${scrip(L.fee)} when the job is done. You pay the salaries, up to ${one ? 'a' : 'its'} cap of ${scrip(C.TEAM.cap)}, and keep what is left.${K ? '' : ' ' + SCRIP}` : '';
+    return `<div class="panel brief"><div class="bcol">
+      ${J ? `<h2 id="briefh" tabindex="-1">${esc(J.name)}</h2>` : ''}${K ? '' : `<p class="sub">${esc(WORLD)}</p>`}${jc ? `
+      <p>${esc(one ? jc.oneway : jc.round)}</p>` : ''}${K ? `
+      <p class="sub"><b class="lvw">Where:</b> ${esc(J.country.name)}. ${esc(J.country.words)}</p>` : ''}</div><div class="bcol">${K ? `
+      <p class="sub"><b class="lvw">The catch:</b> ${esc(K.rule)}</p>` : ''}
       <div class="row"><span id="diffh">How hard</span><span class="seg lv" role="group" aria-labelledby="diffh">${Object.keys(C.DIFF).map((k) => `<button data-a="diff" data-k="${k}" class="${k === d ? 'on' : ''}" aria-pressed="${k === d}" aria-describedby="diffw-${k}">${cap1(k)}</button>`).join('')}</span>${Object.keys(C.DIFF).map((k) => `<span id="diffw-${k}" hidden>${diffWords(k)}</span>`).join('')}</div>
       <p class="sub"><b id="diffw" class="lvw">${diffWords(d)}</b>${pay}</p>
-      <button class="go" data-a="accept">${jc ? 'Take the job' : 'Load the car'}</button></div></div>`;
+      <div class="acts"><button class="go" data-a="accept">${jc ? 'Take the job' : 'Load the car'}</button><button class="sm" data-a="board">Back to the board</button></div></div></div>`;
   }
   function packHtml() {
-    if (brief) return briefHtml();
+    if (brief) return board ? boardHtml() : briefHtml();
     if (maker) return makerHtml();
     const pc = E.packCost(buy);
     // the preset whose amounts are in the car is lit: Balanced at the start (Jon, 2026-12-20: "should automatically be set to balanced but the
@@ -4903,7 +5209,7 @@ const Scene = (function () {
     // the screen before this one; a small button in the heading's row goes back to it (to change the level), and the car screen is shorter.
     // The first line ends with the draft's "Who you are" (CREW, review of the story F2) when the run has a job.
     const jc = S.job ? C.CONTRACTS[S.job.c] : null, pay = picks.length >= C.TEAM.min ? E.payOf(S) : null;
-    return `<div class="panel"><div class="row"><h2>Load the car</h2><button class="sm" data-a="brief" aria-label="${jc ? 'Back to the job and how hard' : 'Back to how hard'}">${jc ? 'Back to the job' : 'How hard'}</button></div>
+    return `<div class="panel"><div class="row"><h2 id="carh" tabindex="-1">Load the car</h2><button class="sm" data-a="brief" aria-label="${jc ? 'Back to the job and how hard' : 'Back to how hard'}">${jc ? 'Back to the job' : 'How hard'}</button></div>
       <p class="sub">Each road${jc ? '' : ' to the city'} burns about 9 fuel and ends at a stop for the night. Out after day ${E.lv(S).MAX_DAY}, the herd gets you.${jc ? ' ' + esc(CREW) : ''}</p>
       <h3>Who is in the car: ${C.TEAM.min} to ${C.TEAM.max} people <span class="meter${picks.length < C.TEAM.min ? ' over' : ''}">(${picks.length} picked)</span></h3>
       <p class="sub"><b class="meter${tc.cost > C.TEAM.cap || short ? ' over' : ''}">Salaries ${amt(tc.cost)} of ${scrip(C.TEAM.cap)}${tc.cost > C.TEAM.cap ? '' : `, ${amt(C.TEAM.cap - tc.cost)} left`}:</b> ${tc.cost > C.TEAM.cap ? '<b class="f2">over the cap, so Start is off. Take someone out.</b>' : short ? `<b class="f2">${shortWords}</b>` : `a person ${scrip(C.TEAM.person)} plus each skill.${need ? ` Start is off until ${C.TEAM.min} are picked.` : ''}${pay ? ` Paid if done: ${scrip(pay.fee)}, you keep ${scrip(pay.fee - tc.cost)}.` : ''}`}</p>
@@ -4961,15 +5267,31 @@ const Scene = (function () {
       : `Find ${O.key}.${kinds.length ? ' Likeliest: ' + kinds.join(', ') + '.' : ''} <span class="sub">${n.altOk ? `Not found yet. You can ${O.hard} instead` : `Or ${O.hard}`}: ${costText(n.alt)}${n.altOk ? '' : ' (you cannot yet)'}.</span>`;
     const itemMark = n.found ? mark(true) : n.altOk ? '<span class="mk alt" title="not found; you can pay instead">○</span>' : mark(false);
     const needFuel = n.minFuel + (n.found ? 0 : n.alt.fuel || 0);
+    // the catch over the roads (jobs you choose, 2026-12-22). The catch's words on the page are in class catchw (tools/jobs-check.cjs counts
+    // the lines they add)
+    const KC = E.catchOf(S), carry = !!(KC && KC.carrying);
     let roads = '';
     const behind = leftBehind();
     if (n.fix && n.rested && n.carOk) {
       const short = (b) => ({ fuel: S.inv.fuel < 18, meds: S.inv.meds === 0, ammo: S.inv.ammo < 5, food: S.inv.food < E.alive(S).length * 3, parts: S.inv.parts === 0 }[b]);
       const last = S.areaN === E.lv(S).AREAS - 1, kind = E.goal(S).kind; // the road from here ends at home, the outpost, or (a run from before the contract) the city
       const toJob = S.job && S.areaN === E.turnOf(S) - 1 ? C.CONTRACTS[S.job.c] : null; // every road from here leads to the job's stop
-      roads = `<h3>${last ? (kind === 'round' ? 'The last road, home' : kind === 'oneway' ? 'The last road, to the outpost' : 'The last road, to the city gates') : 'Roads out of here'}</h3>${last ? '' : `<p class="sub">${E.cansOf(S) >= 1 ? `The cans hold ${E.cansOf(S)} day${E.cansOf(S) > 1 ? 's' : ''} of water.` : 'The cans are empty: at a base with no water, nobody has water the first night unless someone can fetch it before dark.'}</p>`}<div class="stack">${S.forks.map((f, i) => { const R = C.ROUTES[f.route], fuel = E.legFuel(S, f.route), can = n.fuelAfterAlt >= fuel;
+      // the sacks, the raiders and the tanker's drums (jobs you choose, 2026-12-22), once the seed, the code book or the tanker's diesel is in
+      // the car: one line over the roads. The sacks and the raiders: the card's words ("Heavy sacks: 1 more fuel a road." each road's fuel
+      // counts them, E.legFuel; "Raiders: an ambush a road." each road's card counts its stretch). The drums, while they hold diesel: "Trouble
+      // spills 1 diesel from the drums." (each time trouble stops the car on the road, CATCH.cargo.spill diesel spills, and the pay is less for
+      // each: the briefing says so). The car's gas engine cannot burn the drums' diesel (balance, 2026-12-22), so no road's fuel counts them.
+      // Not on the screen whose log says the find's catch line (KC.said: the sacks' and the raiders' is this very line; review of jobs J1,
+      // the catch's one line on a screen)
+      const saidHere = !!KC && !!KC.said && S.log.some((l) => l.text === KC.said);
+      const raiders = saidHere ? '' : carry && (KC.id === 'raiders' || KC.id === 'sacks') ? `<p class="sub catchw">${esc(KC.short)}.</p>`
+        : carry && KC.id === 'cargo' && KC.left > 0 ? `<p class="sub catchw">Trouble spills ${Math.min(KC.spill, KC.left)} diesel from the drums.</p>` : '';
+      // each road's stretches of trouble: with the code book in the car, the raiders' one more (an ambush, the road's first; review of jobs
+      // J6), as each road's fuel counts the sacks
+      const more = carry && KC.id === 'raiders' ? KC.ambush || 0 : 0;
+      roads = `<h3>${last ? (kind === 'round' ? 'The last road, home' : kind === 'oneway' ? 'The last road, to the outpost' : 'The last road, to the city gates') : 'Roads out of here'}</h3>${last ? '' : `<p class="sub">${E.cansOf(S) >= 1 ? `The cans hold ${E.cansOf(S)} day${E.cansOf(S) > 1 ? 's' : ''} of water.` : 'The cans are empty: at a base with no water, nobody has water the first night unless someone can fetch it before dark.'}</p>`}${raiders}<div class="stack">${S.forks.map((f, i) => { const R = C.ROUTES[f.route], fuel = E.legFuel(S, f.route), can = n.fuelAfterAlt >= fuel, ev = R.events + more;
         return `<div class="place"><div class="t">${R.label}</div><p class="sub">${last ? R.blurb.split('. Leaves')[0].split(' Leaves')[0] : R.blurb}</p>
-        <div class="traits"><span class="${can ? '' : 'b'}">${fuel} fuel</span><span class="${R.events > 2 ? 'w' : R.events < 2 ? 'g' : ''}">${R.events} stretch${R.events > 1 ? 'es' : ''} of trouble</span>${last ? '' : `<span class="${R.night > 0 ? 'w' : R.night < 0 ? 'g' : ''}">${R.night > 0 ? 'harder nights there' : R.night < 0 ? 'quieter nights there' : R.danger ? 'dangerous sites there' : 'usual nights there'}</span>`}${R.wear > 1 ? '<span class="w">rough on the car</span>' : ''}${last ? '' : waterOdds(f.route)}</div>
+        <div class="traits"><span class="${can ? '' : 'b'}">${fuel} fuel</span><span class="${ev > 2 ? 'w' : ev < 2 ? 'g' : ''}">${ev} stretch${ev > 1 ? 'es' : ''} of trouble</span>${last ? '' : `<span class="${R.night > 0 ? 'w' : R.night < 0 ? 'g' : ''}">${R.night > 0 ? 'harder nights there' : R.night < 0 ? 'quieter nights there' : R.danger ? 'dangerous sites there' : 'usual nights there'}</span>`}${R.wear > 1 ? '<span class="w">rough on the car</span>' : ''}${last ? '' : waterOdds(f.route)}</div>
         ${last ? '' : toJob ? `<p class="sub">This road leads to the job: the ${toJob.place}.</p>` : `<p class="sub">Word is there is ${f.rumor.text} out that way${short(f.rumor.bias) ? `. <b class="f2">You are short on ${f.rumor.bias}.</b>` : '.'}</p>`}
         <button class="go" data-a="leave" data-k="${i}" ${can ? '' : 'disabled'}>${can ? (confirmRoad === i ? 'Tap again: leave it behind and go' : n.found ? 'Leave by this road' : 'Pay the hard way and leave') : 'Not enough fuel'}${can && behind.length ? `<small>Leaves behind for good: ${esc(E.nameList(behind))}.</small>` : ''}</button></div>`; }).join('')}</div>`;
     }
@@ -5011,12 +5333,17 @@ const Scene = (function () {
   // A place in words, as the old site cards had it: how far, what is there, how dangerous, how long the light lasts there
   function siteFacts(t, k) {
     const a = S.area, O = C.OBSTACLES[a.obstacle], f = [E.WORDS.dist[t.dist]], fallen = E.fallenAt(S, k);
+    // the last crew's logbook's catch (2026-12-22): the breaker yard at the job is "overrun", in the place of its danger word ("crawling")
+    // and no longer than it, so the box is no longer for it (review of jobs J1: it was "full of the dead" after the danger word, and with
+    // the arrival's line the yard's screen was 2 to 4 lines longer; the card and the arrival's line say "full of the dead")
+    const dead = t.landmark && O.job && (E.catchOf(S) || {}).id === 'dead' ? '<span class="b catchw">overrun</span>' : '';
     if (t.camp) f.push(`<span class="w">${E.campWord(t.camp.def)}</span>`);
-    else if (t.known) f.push(`<span class="${t.loot >= 2 ? 'g' : ''}">${E.WORDS.loot[t.loot]}${t.loot ? ' (' + t.bias + ')' : ''}</span>`, `<span class="${t.danger === 2 ? 'b' : t.danger === 1 ? 'w' : 'g'}">${E.WORDS.danger[t.danger]}</span>`);
+    else if (t.known) f.push(`<span class="${t.loot >= 2 ? 'g' : ''}">${E.WORDS.loot[t.loot]}${t.loot ? ' (' + t.bias + ')' : ''}</span>`, dead || `<span class="${t.danger === 2 ? 'b' : t.danger === 1 ? 'w' : 'g'}">${E.WORDS.danger[t.danger]}</span>`);
     else f.push('not scouted');
     if (t.locked) f.push(`<span class="w">${t.locked} locked cabinet${t.locked > 1 ? 's' : ''}</span>`);
     if (!a.found && t.keyKnown) f.push(`<span class="w">${O.job ? 'holds' : 'could have'} ${O.key}</span>`); // the job's item is known to be there
     if (t.landmark) f.push(O.job ? '<span class="g">the job</span>' : '<span class="g">the rumor</span>');
+    if (dead && !t.known) f.push(dead);
     if (fallen && fallen.dead) f.push('<span class="b">your dead and their gear</span>');
     if (E.waterAt(S, k)) f.push('<span class="g">water there</span>');
     return f.join(' · ');
@@ -5274,7 +5601,13 @@ const Scene = (function () {
     // the money (a score): the fee if the job is done, against the salaries paid at the start. In small type with the result in bold. A loss's
     // line is one line at every size; a win's takes two where the screen is narrow (three sums do not fit), and the Look back button's words
     // below take one line less there than bfe74e8's did.
-    const money = !pay ? '' : `<p class="sub">${won ? `Paid ${scrip(pay.fee)}, salaries ${amt(pay.paid)}: <b class="lvw">${pay.net >= 0 ? `made ${amt(pay.net)}` : `lost ${amt(-pay.net)}`}</b>` : `No pay: <b class="lvw">${scrip(pay.paid)} in salaries lost</b>`}</p>`;
+    // Jobs you choose (2026-12-22): a won run with the job mark is paid what the job got (E.payOf: the fee less what the catch took off it, the
+    // deadline's days late or the drum fuel spilled), and what the catch took off is said in brackets after it ("Paid 192 scrip (48 less for
+    // 2 days late), ..."; "(57 less for 3 diesel spilled)"):
+    // the engine's own pay line ("2 days late: the council paid 48 scrip less.") after "made N" took the money line to three lines on a phone
+    const K = E.catchOf(S), paidNow = pay && pay.got != null ? pay.got : pay && pay.fee;
+    const why = K && pay && pay.cut > 0 ? (K.id === 'deadline' ? `${K.late} day${K.late > 1 ? 's' : ''} late` : K.id === 'cargo' ? `${K.burned} diesel spilled` : '') : '';
+    const money = !pay ? '' : `<p class="sub">${won ? `Paid ${scrip(paidNow)}${why ? `<span class="catchw"> (${pay.cut} less for ${why})</span>` : ''}, salaries ${amt(pay.paid)}: <b class="lvw">${pay.net >= 0 ? `made ${amt(pay.net)}` : `lost ${amt(-pay.net)}`}</b>` : `No pay: <b class="lvw">${scrip(pay.paid)} in salaries lost</b>`}</p>`;
     return `<div class="panel"><h2>${won ? G.winHead : 'The road got you.'}</h2>
       <p>${won ? `${n} of ${S.crew.length} made it, in ${S.day} days.` : lostLine}</p>
       ${money}<p class="sub">Supply runs ${S.stats.trips} · raids ${S.stats.raids} (${S.stats.raidWins} won) · night attacks ${S.stats.attacks} (${S.stats.breaches} broke through)</p>
@@ -5466,7 +5799,7 @@ const Scene = (function () {
   }
   function render() {
     lbSafe(() => LBR.see(S)); // Look back: this morning's copy, the search being walked, the end
-    if (S.phase !== 'pack') { maker = null; brief = false; }
+    if (S.phase !== 'pack') { maker = null; brief = false; board = false; }
     if (S.phase !== 'area') { pv = null; sel = null; review = false; } else { if (!plan) { plan = defaultPlan(); sel = null; } tidyMeds(); }
     if (lb && S.phase !== 'won' && S.phase !== 'lost') lb = null;
     sheetHtml = '';
@@ -5503,7 +5836,7 @@ const Scene = (function () {
     else if (lbOn()) ns += '|lb' + (lb.sel == null ? '' : lb.sel) + (lbAllDone() ? '|done' : '');
     if (confirmNew) ns += '|new';
     if (S.phase === 'pack' && maker) ns += '|maker' + (confirmDel ? 'd' : '');
-    if (S.phase === 'pack' && brief) ns += '|brief'; // Take the job and the car's first buttons are not the same tap
+    if (S.phase === 'pack' && brief) ns += board ? '|board' : '|brief'; // Take the job and the car's first buttons are not the same tap; nor a card and what lies under it on its briefing
     if (ns !== sig) { sig = ns; guardUntil = Math.max(guardUntil, now() + 400); }
   }
   const screenKey = () => [S.phase, S.day, S.areaN, S.sweep ? S.sweep.k + ':' + S.sweep.team.join('.') : ''].join('|');
@@ -5614,8 +5947,12 @@ const Scene = (function () {
     const snd0 = sndSafe(sndSnap), sndAim = snd0 && (a === 'hit' || a === 'shoot') ? sndSafe(() => { const z = S.area.sites[S.sweep.k].map.z[Number(k)]; return z ? z.x - S.sweep.x : null; }) : null; // how far to the side the one hit or shot at stands
     if (a === 'buy') { const next = { ...buy, [k]: Math.max(0, buy[k] + Number(b.dataset.d)) }; if (Number(b.dataset.d) < 0 || E.packCost(next).ok) buy = next; }
     else if (a === 'preset') buy = { ...PRESETS[k] };
-    else if (a === 'accept') { if (S.phase === 'pack') { brief = false; top = true; } } // the briefing's Take the job: Load the car
-    else if (a === 'brief') { if (S.phase === 'pack') { brief = true; maker = null; top = true; } } // back to the briefing from the car (to change the level)
+    else if (a === 'accept') { if (S.phase === 'pack') { brief = false; board = false; top = true; } } // the briefing's Take the job: Load the car
+    else if (a === 'brief') { if (S.phase === 'pack') { brief = true; board = false; maker = null; top = true; } } // back to the briefing from the car (to change the level)
+    // the job board (2026-12-22): a card picks its job (the same game as a new run of that job, E.setJob) and opens its briefing; Back to the
+    // board. Each new screen comes up under the finger, so the spot is held for a second (a quick second tap must not land on it)
+    else if (a === 'job') { if (S.phase === 'pack' && brief && board) { E.setJob(S, k); board = false; top = true; holdAll = true; } }
+    else if (a === 'board') { if (S.phase === 'pack') { brief = true; board = true; maker = null; top = true; holdAll = true; } }
     else if (a === 'diff') { E.setDiff(S, k); if (S.diff === k) try { localStorage.setItem(DKEY, k); } catch (e) {} } // remembered for the next new run too
     else if (a === 'pick') { const i = Number(k); if (picks.includes(i)) picks = picks.filter((x) => x !== i); else if (S.pool[i] && picks.length < C.TEAM.max && E.teamCost(S, picks).cost + E.personCost(S.pool[i]) <= C.TEAM.cap) picks.push(i); S.crew = picks.map((x) => S.pool[x]); }
     else if (a === 'make') { if (people.length < C.TEAM.people) maker = { i: null, name: '', skills: [] }; top = true; }
@@ -5723,9 +6060,16 @@ const Scene = (function () {
     else if ((a === 'lbclose' || a === 'esc-lb') && !lbOn()) el = q('#app [data-a="lookback"]');
     else if ((a === 'close' || a === 'esc') && S.phase === 'area' && !review) el = q('#app [data-a="review"]');
     else if ((a === 'edit' || a === 'esc-row') && S.phase === 'area') el = q(`#app .crew [data-a="sel"][data-k="${k}"]`);
-    // a new run, from the end screen or from Abandon run: the briefing's level already picked (review of 2026-12-21, F2). The first button
-    // there is Easy, so a second Enter half a second later switched the new run to Easy and remembered it; on the level picked it changes nothing
-    else if (a === 'new' && brief) el = q('#app [data-a="diff"][aria-pressed="true"]') || q('#app [data-a="accept"]');
+    // a new run, from the end screen or from Abandon run: the job board's heading (jobs you choose, 2026-12-22), where a second Enter half a
+    // second later does nothing. On the briefing (since 2026-12-21) it was the level already picked (review of 2026-12-21, F2): the first
+    // button there is Easy, so a second Enter switched the new run to Easy and remembered it. The same for each step after: a card opens its
+    // briefing with the focus on its heading (its first button is Easy), Back to the board and Take the job put it on the heading of the
+    // screen they open (the board's first button is a card, the car's is Back to the job), and Back to the job on the briefing's
+    else if (a === 'new' && brief) el = board ? q('#boardh') : q('#briefh') || q('#app [data-a="diff"][aria-pressed="true"]') || q('#app [data-a="accept"]');
+    else if (a === 'job' && brief && !board) el = q('#briefh') || q('#app [data-a="diff"][aria-pressed="true"]');
+    else if (a === 'board' && brief && board) el = q('#boardh');
+    else if (a === 'brief' && brief && !board) el = q('#briefh') || q('#app [data-a="diff"][aria-pressed="true"]');
+    else if (a === 'accept' && S.phase === 'pack' && !brief) el = q('#carh');
     if (!el && b) {
       const box = review || lbOn() ? q('#sheet') : q('#app'), all = box ? [...box.querySelectorAll('[data-a]')].filter((e) => !e.disabled) : [];
       const row = c && c.row ? all.find((e) => keyOf(e) === c.row) : null, mate = row ? row.closest('.man') : null;
