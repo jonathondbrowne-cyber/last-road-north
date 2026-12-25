@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last road north: less reading</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* One column for a phone. The game's own palette and type, dark only. Each pair keeps both screens at one scale, so the length shows. */
+:root {
+  --ground: #1c1a17; --panel: #27241f; --line: #3d382f; --bone: #e9e2d0; --dust: #b0a792; --hazard: #e8a33d;
+  --display: 'Special Elite', 'Courier New', monospace; --body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ground); color: var(--bone); font: 400 17px/1.5 var(--body); }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; display: flex; flex-direction: column; gap: 44px; }
+header, section { display: flex; flex-direction: column; gap: 14px; }
+h1, h2, h3 { margin: 0; font-weight: 400; text-wrap: balance; }
+h1 { font: 400 1.9rem/1.2 var(--display); }
+h2 { font: 400 1.4rem/1.25 var(--display); padding-top: 18px; border-top: 1px solid var(--line); }
+h3 { font: 600 1.12rem/1.3 var(--body); padding-top: 14px; }
+p { margin: 0; max-width: 62ch; }
+.soft { color: var(--dust); }
+.go { font: 600 1rem/1.2 var(--body); background: var(--hazard); color: #1c1a17; border-radius: 7px; padding: 14px 18px; min-height: 46px; text-decoration: none; display: inline-block; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; max-width: 700px; }
+.three { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; max-width: 700px; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+figcaption { order: -1; font-size: 0.98rem; line-height: 1.35; }
+figcaption b { display: block; font-weight: 600; }
+figcaption span { color: var(--dust); font-variant-numeric: tabular-nums; }
+.pic { display: block; padding: 0; margin: 0; width: 100%; background: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; cursor: zoom-in; }
+.pic img { width: 100%; height: auto; display: block; }
+.new .pic { border-color: var(--hazard); }
+.pic:focus-visible, .go:focus-visible, #big button:focus-visible { outline: 3px solid var(--bone); outline-offset: 2px; }
+table { border-collapse: collapse; width: 100%; max-width: 560px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--dust); font-size: 0.96rem; }
+td + td, th + th { text-align: right; white-space: nowrap; }
+td:last-child { font-weight: 600; color: var(--hazard); }
+ul { margin: 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 8px; max-width: 62ch; }
+dialog { border: 0; padding: 0; margin: 0 auto; background: var(--ground); max-width: 480px; width: 100%; height: 100dvh; max-height: none; overflow-y: auto; }
+dialog::backdrop { background: rgba(0,0,0,0.8); }
+#big img { width: 100%; height: auto; display: block; }
+#big form { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; background: var(--ground); border-bottom: 1px solid var(--line); }
+#big button { font: 600 1rem/1.2 var(--body); color: #1c1a17; background: var(--hazard); border: 0; border-radius: 7px; min-height: 44px; padding: 10px 18px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Less reading</h1>
+    <p>I tried three versions and picked <b>picture cards</b>, which put the reading into images. On the longest screens, about half the words are gone, and every rule is still one tap away.</p>
+    <p><a class="go" href="trial/">Play the trial</a></p>
+    <p class="soft">This is a rough trial. The main game hasn't changed, and the trial never touches your run there. The finished version is being built now.</p>
+  </header>
+
+  <section>
+    <h2>Before and after</h2>
+    <p class="soft">Both pictures show the same moment in the same game. Tap one to see it full size.</p>
+
+    <h3>Load the car</h3>
+    <div class="pair"><figure class="old"><button type="button" class="pic" data-name="Load the car, now" aria-label="Load the car, now: open full size"><img src="img/car-now.webp" width="780" height="5276" alt="Load the car, now"></button><figcaption><b>Now</b><span>449 words</span></figcaption></figure><figure class="new"><button type="button" class="pic" data-name="Load the car, picture cards" aria-label="Load the car, picture cards: open full size"><img src="img/car-cards.webp" width="780" height="3692" alt="Load the car, picture cards"></button><figcaption><b>Picture cards</b><span>209 words</span></figcaption></figure></div>
+    <h3>A stop</h3>
+    <div class="pair"><figure class="old"><button type="button" class="pic" data-name="A stop, now" aria-label="A stop, now: open full size"><img src="img/stop-now.webp" width="780" height="5048" alt="A stop, now" loading=lazy></button><figcaption><b>Now</b><span>505 words</span></figcaption></figure><figure class="new"><button type="button" class="pic" data-name="A stop, picture cards" aria-label="A stop, picture cards: open full size"><img src="img/stop-cards.webp" width="780" height="3790" alt="A stop, picture cards" loading=lazy></button><figcaption><b>Picture cards</b><span>254 words</span></figcaption></figure></div>
+    <h3>A search</h3>
+    <div class="pair"><figure class="old"><button type="button" class="pic" data-name="A search, now" aria-label="A search, now: open full size"><img src="img/search-now.webp" width="780" height="3166" alt="A search, now" loading=lazy></button><figcaption><b>Now</b><span>449 words</span></figcaption></figure><figure class="new"><button type="button" class="pic" data-name="A search, picture cards" aria-label="A search, picture cards: open full size"><img src="img/search-cards.webp" width="780" height="1756" alt="A search, picture cards" loading=lazy></button><figcaption><b>Picture cards</b><span>119 words</span></figcaption></figure></div>
+    <h3>Trouble on the road</h3>
+    <div class="pair"><figure class="old"><button type="button" class="pic" data-name="Trouble on the road, now" aria-label="Trouble on the road, now: open full size"><img src="img/road-now.webp" width="780" height="2424" alt="Trouble on the road, now" loading=lazy></button><figcaption><b>Now</b><span>143 words</span></figcaption></figure><figure class="new"><button type="button" class="pic" data-name="Trouble on the road, picture cards" aria-label="Trouble on the road, picture cards: open full size"><img src="img/road-cards.webp" width="780" height="1910" alt="Trouble on the road, picture cards" loading=lazy></button><figcaption><b>Picture cards</b><span>94 words</span></figcaption></figure></div>
+    <h3>The job</h3>
+    <div class="pair"><figure class="old"><button type="button" class="pic" data-name="The job, now" aria-label="The job, now: open full size"><img src="img/briefing-now.webp" width="780" height="1600" alt="The job, now" loading=lazy></button><figcaption><b>Now</b><span>132 words</span></figcaption></figure><figure class="new"><button type="button" class="pic" data-name="The job, picture cards" aria-label="The job, picture cards: open full size"><img src="img/briefing-cards.webp" width="780" height="1600" alt="The job, picture cards" loading=lazy></button><figcaption><b>Picture cards</b><span>91 words</span></figcaption></figure></div>
+    <h3>The home base</h3>
+    <div class="pair"><figure class="old"><button type="button" class="pic" data-name="The home base, now" aria-label="The home base, now: open full size"><img src="img/compound-now.webp" width="780" height="1600" alt="The home base, now" loading=lazy></button><figcaption><b>Now</b><span>90 words</span></figcaption></figure><figure class="new"><button type="button" class="pic" data-name="The home base, picture cards" aria-label="The home base, picture cards: open full size"><img src="img/compound-cards.webp" width="780" height="1600" alt="The home base, picture cards" loading=lazy></button><figcaption><b>Picture cards</b><span>47 words</span></figcaption></figure></div>
+  </section>
+
+  <section>
+    <h2>Words on each screen</h2>
+    <table>
+      <thead><tr><th>Screen</th><th>Now</th><th>Trial</th></tr></thead>
+      <tbody><tr><td>Load the car</td><td>449</td><td>209</td></tr><tr><td>A stop, first day</td><td>505</td><td>254</td></tr><tr><td>A search</td><td>449</td><td>119</td></tr><tr><td>A fight in a search</td><td>503</td><td>169</td></tr><tr><td>Trouble on the road</td><td>143</td><td>94</td></tr><tr><td>The job</td><td>132</td><td>91</td></tr><tr><td>The home base</td><td>90</td><td>47</td></tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Where the rest went</h2>
+    <p>Nothing important is behind a tap. Costs, odds, dangers and warnings all stay on the screen.</p>
+    <ul>
+      <li><b>How planning works</b> is a button beside "Who does what today".</li>
+      <li><b>What each person does</b> opens from their card when you load the car.</li>
+      <li><b>What each job and place means</b> opens from buttons on the plan.</li>
+      <li><b>The full news of the night</b> opens at the top of each stop.</li>
+      <li><b>How a search works</b> shows a picture of each mark beside what it means.</li>
+    </ul>
+    <p>I listed every sentence in the game first, so each one can be checked off. A few lines that said the same thing twice are gone.</p>
+  </section>
+
+  <section>
+    <h2>The other two</h2>
+    <p>I'm using the best part of each in the finished version.</p>
+    <h3>Short line first</h3>
+    <p>Every block of text becomes one short line. It had the clearest words, but it's still a page of text with few pictures. I'm keeping its wording.</p>
+    <div class="three"><figure class="old"><button type="button" class="pic" data-name="A stop" aria-label="A stop: open full size"><img src="img/stop-lines.webp" width="780" height="3594" alt="A stop" loading=lazy></button><figcaption><b>A stop</b><span>257 words</span></figcaption></figure> <figure class="old"><button type="button" class="pic" data-name="A search" aria-label="A search: open full size"><img src="img/search-lines.webp" width="780" height="1704" alt="A search" loading=lazy></button><figcaption><b>A search</b><span>110 words</span></figcaption></figure></div>
+    <h3>The field book</h3>
+    <p>All the rules move into one paper book. It was the quickest to start playing, but some rules took too many taps to find. I'm keeping its small paper tips, which show up the first time you need them.</p>
+    <div class="three"><figure class="old"><button type="button" class="pic" data-name="Load the car" aria-label="Load the car: open full size"><img src="img/car-book.webp" width="780" height="3044" alt="Load the car" loading=lazy></button><figcaption><b>Load the car</b><span>178 words</span></figcaption></figure> <figure class="old"><button type="button" class="pic" data-name="A search" aria-label="A search: open full size"><img src="img/search-book.webp" width="780" height="1600" alt="A search" loading=lazy></button><figcaption><b>A search</b><span>104 words</span></figcaption></figure></div>
+  </section>
+
+  <section>
+    <h2>What the finished version fixes</h2>
+    <ul>
+      <li>New players get a short paper tip the first time they plan a day, search or fight. The trial has none.</li>
+      <li>The Shoot button says a shot is loud. The trial leaves that out.</li>
+      <li>Buttons say what they open. In the trial, many just say "More".</li>
+      <li>The goals row is the one that's live now. The trial has an early stand-in.</li>
+    </ul>
+  </section>
+</main>
+<dialog id="big" aria-labelledby="bigname"><form method="dialog"><span id="bigname"></span><button>Close</button></form><img alt=""></dialog>
+<script>
+const big = document.getElementById('big'), pic = big.querySelector('img'), name = document.getElementById('bigname');
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.pic'); if (!b) return;
+  const i = b.querySelector('img'); pic.src = i.src; pic.alt = i.alt; name.textContent = b.dataset.name; big.showModal(); big.scrollTop = 0;
+});
+big.addEventListener('click', (e) => { if (e.target === big) big.close(); });
+</script>
+</body>
+</html>
