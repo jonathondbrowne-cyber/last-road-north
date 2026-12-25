@@ -30,7 +30,11 @@ main { max-width: 620px; margin: 0 auto; padding: 16px 16px 48px; display: flex;
 #scene.tall { aspect-ratio: 1 / 1; cursor: pointer; touch-action: manipulation; }
 #pin:has(#scene.tall) { width: min(100%, 62vh); align-self: center; }
 @media (orientation: landscape) and (max-height: 760px) {
-  main:has(#scene.tall) { display: grid; grid-template-columns: min(94vh, 46vw) minmax(0, 1fr); align-items: start; max-width: none; padding: 6px 10px 24px; }
+  /* 100vh - 34px: the line under the map that names what is looked for (#goals.look) fits under it on a phone on its side. The page's foot is
+     6 px of main's and 18 of #app's (24 of main's before): at the page's end the pinned block is held inside main's padding, and with 24 its top
+     was pushed 12 px off the screen at 844x390 */
+  main:has(#scene.tall) { display: grid; grid-template-columns: min(94vh, 100vh - 34px, 46vw) minmax(0, 1fr); align-items: start; max-width: none; padding: 6px 10px; }
+  main:has(#scene.tall) #app { padding-bottom: 18px; }
   main:has(#scene.tall) #pin { top: 6px; align-self: start; width: auto; }
   /* sideways, wherever the supplies show (the day plan, the road, the end): the map and the supplies on the left, the rest beside them, so both stay in view */
   main:has(#hud.on) { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 12px; align-items: start; max-width: none; padding: 6px 10px 24px; }
@@ -50,6 +54,46 @@ main { max-width: 620px; margin: 0 auto; padding: 16px 16px 48px; display: flex;
 @media (max-width: 400px), (orientation: landscape) and (max-height: 500px) { #hud.on:has(.catchw) b { font-size: 0.86rem; } #hud.on:has(.catchw) i { font-size: 0.64rem; } }
 #hud .low b, #hud .low i { color: #e36b5c; }
 #hud .low { box-shadow: inset 0 -2px 0 #e36b5c; }
+/* the goals (2026-12-24; Jon: "the objectives when stopped should be at the top at the page, fixed in place so that you know if you
+   accomplished it or not"): a second row of the same bar, so the list "Before you drive on" at the foot of the page is seen from anywhere on
+   it. One entry for each of the list's rows, a mark and a word (goalRows, which the list is drawn from too). A tap opens the list's own rows
+   (.gbox) over the page, under the strip; on a phone on its side beside it, over the page's column, where they fit whole. */
+#goals { display: none; }
+#goals.on, #goals.look { display: block; }
+#hud.on:has(+ #goals.on) { border-radius: 6px 6px 0 0; }
+button.gl { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; margin-top: -1px; padding: 0 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 0 0 6px 6px; font-size: 0.85rem; line-height: 1; }
+button.gl::before { content: ""; position: absolute; inset: -15px 0 0; } /* 44 px for a finger: the strip and the foot of the supplies over it, which do nothing on a tap */
+.gl .gr { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 6px; padding: 3px 0; overflow: hidden; white-space: nowrap; }
+.gl .g { flex: none; color: var(--bone); }
+.gl .g.ok { color: var(--dust); } .gl .g.ready { color: var(--bone); font-weight: 600; } .gl .g.go { color: var(--dust); }
+.gm { display: inline-block; font-style: normal; font-weight: 700; margin-right: 3px; }
+.ok > .gm { color: var(--moss); } .no > .gm { color: #e36b5c; } .alt > .gm { color: var(--hazard); }
+.gl .ch { flex: none; border: 5px solid transparent; border-bottom-width: 0; border-top-color: var(--dust); }
+.gl[aria-expanded="true"] .ch { border-bottom-width: 5px; border-top-width: 0; border-bottom-color: var(--dust); }
+.gl[aria-expanded="true"] { border-color: #575042; border-radius: 0; }
+.gbox { position: absolute; z-index: 1; left: 0; right: 0; top: calc(100% - 1px); max-height: calc(100vh - var(--pinh, 0px) - 12px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding: 10px; background: #211f1b; border: 1px solid #575042; border-radius: 0 0 6px 6px; box-shadow: 0 8px 18px rgba(0,0,0,0.6); }
+.gbox > * { flex: none; }
+.gbox button { min-height: 44px; margin-top: 4px; text-align: center; }
+@media (orientation: landscape) and (max-height: 760px) {
+  .gbox { top: 0; border-radius: 6px; right: auto; left: calc(100% + 12px); width: calc(100% / 1.05); max-height: calc(100vh - 12px); } /* the page's column: 1fr beside the map's 1.05fr, 12px between */
+  .gl[aria-expanded="true"] { border-radius: 0 0 6px 6px; }
+  .gl .ch, .gl[aria-expanded="true"] .ch { border: 5px solid transparent; border-right-width: 0; border-left-color: var(--dust); }
+  .gl[aria-expanded="true"] .ch { border-right-width: 5px; border-left-width: 0; border-right-color: var(--dust); }
+}
+/* while searching: one line under the map, what is looked for or that the party has it (seekWords). The room for it comes out of the empty
+   space round the map (the page's top, the gap under the map and the panel's own top), so nothing in the panel starts lower than it did */
+#goals.look .gr { display: flex; align-items: center; height: 20px; margin-top: 2px; padding: 0 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: 0.82rem; line-height: 1; white-space: pre; overflow: hidden; }
+#goals.look .gr b { font-weight: 600; } #goals.look .gr .ld { color: var(--hazard); }
+#goals.look .gr.have .ld { color: var(--bone); } #goals.look .gr.away { color: var(--dust); }
+@media (orientation: portrait), (min-height: 761px) {
+  main:has(#goals.look) { padding-top: 8px; gap: 3px; }
+  main:has(#goals.look) .panel.sweep { padding-top: 5px; }
+  /* a stop: the strip's 29 px come out of the empty space at the page's top too (over the map, under the pinned block, and between the title,
+     the day line and the road travelled), so the page is no longer for it and no scroll to a box is longer */
+  main:has(#goals.on) { padding-top: 8px; gap: 7px; }
+  main:has(#goals.on) .top, main:has(#goals.on) .top.wdl > .tw { row-gap: 4px; }
+  main:has(#goals.on) .road { margin-top: -6px; }
+}
 /* while searching: the same bar, laid over the top row of the building map. That row is always a wall (no tile there answers a tap),
    so the bar is one tile high at most and covers no tile that does. It adds no height. Sizes follow the map's width (cqw). */
 #pin:has(#scene.tall) { container-type: inline-size; }
@@ -442,7 +486,7 @@ footer .fb.jk [data-a="new"] { margin-left: auto; } footer .fb.jk [data-a="new"]
 </head>
 <body>
 <main>
-<div id="pin"><canvas id="scene" role="img" aria-label="A map: the area around your base, or the inside of the place your party is searching"></canvas><div id="hud" role="group" aria-label="What the party holds"></div></div>
+<div id="pin"><canvas id="scene" role="img" aria-label="A map: the area around your base, or the inside of the place your party is searching"></canvas><div id="hud" role="group" aria-label="What the party holds"></div><div id="goals"></div></div>
 <div id="app"></div>
 </main>
 <div id="sheet"></div>
@@ -6504,9 +6548,11 @@ const Scene = (function () {
     const p = C.WATER.src[road], pc = (x) => Math.round(x * 100) + '%', none = 1 - p[0] - p[1];
     return `<span class="${p[0] >= 0.4 ? 'g' : none >= 0.4 ? 'w' : ''}">water: ${pc(p[0])} clean, ${pc(p[1])} dirty, ${pc(none)} none</span>`;
   }
-  function exitHtml(n) {
+  // What it takes to drive on, a row for each: the list "Before you drive on" (exitHtml) and the strip pinned under the supplies (goalsHtml)
+  // are both drawn from these, so the two can never disagree. st: 'ok' met, 'no' not met, 'alt' not found but there is enough to pay the hard
+  // way; full: the row's words on the list; w: the strip's words, the longest first (the strip takes the first set that fits, drawGoals).
+  function goalRows(n) {
     const a = S.area, O = n.obstacle, kinds = [...new Set(a.sites.filter((t) => !t.camp && O.likely.includes(t.type)).map((t) => t.type))];
-    const mark = (ok) => `<span class="mk ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'}</span>`;
     // at the job (2026-12-20): the item is in one place, marked, with no hard way; elsewhere the piece the road ahead needs, or its hard way.
     // The hard way is named by what it does and what it costs, "Or break through: 6 scrap, 4 ammo (you cannot yet)." ("the hard way" is left to
     // the log and the road's button): with "Or break through the hard way" the first stop's row took a line more than bfe74e8's "Or pay the hard
@@ -6518,14 +6564,30 @@ const Scene = (function () {
     const jt = O.job ? a.sites.find((t) => t.landmark) : null, far = !!jt && E.hoursAt(S, jt) <= 0;
     const item = n.found ? `You have ${O.key}.` : O.job ? `Bring ${O.key} out. <span class="sub">${far ? 'Far out: it can be reached from tomorrow. ' : ''}The job has no hard way.</span>`
       : `Find ${O.key}.${kinds.length ? ' Likeliest: ' + kinds.join(', ') + '.' : ''} <span class="sub">${n.altOk ? `Not found yet. You can ${O.hard} instead` : `Or ${O.hard}`}: ${costText(n.alt)}${n.altOk ? '' : ' (you cannot yet)'}.</span>`;
-    const itemMark = n.found ? mark(true) : n.altOk ? '<span class="mk alt" title="not found; you can pay instead">○</span>' : mark(false);
-    const needFuel = n.minFuel + (n.found ? 0 : n.alt.fuel || 0);
+    const needFuel = n.minFuel + (n.found ? 0 : n.alt.fuel || 0), nm = bareKey(O.key), Nm = cap1(nm), sh = KEYSHORT[O.key] || Nm, all = (t) => [t, t, t, t, t, t];
+    return [
+      ...(n.rested ? [] : [{ k: 'night', st: 'no', full: 'Stay a night here first.', w: ['Stay a night', 'Stay a night', 'Night', 'Stay a night', 'Night', 'Night'] }]),
+      { k: 'item', st: n.found ? 'ok' : n.altOk ? 'alt' : 'no', full: item, w: n.found ? [`${Nm} found`, `${Nm} found`, `${sh} found`, `${Nm} found`, `${sh} found`, `${sh} found`]
+        : n.altOk ? [`Find ${O.key} or pay ${costText(n.alt)}`, `${Nm} or pay`, `${Nm} or pay`, `${Nm} or pay`, `${Nm} or pay`, `${sh} or pay`] : [`Find ${O.key}`, Nm, Nm, Nm, Nm, sh] },
+      { k: 'car', st: n.carOk ? 'ok' : 'no', full: `Car running: at least ${C.CAR_NEED}%. <span class="sub">Now ${S.car}%.</span>`, w: n.carOk ? all('Car') : [`Car ${S.car}%, needs ${C.CAR_NEED}%`, `Car needs ${C.CAR_NEED}%`, `Car needs ${C.CAR_NEED}%`, 'Car', 'Car', 'Car'] },
+      { k: 'fuel', st: n.fuelOk ? 'ok' : 'no', full: `Fuel for the road: ${needFuel}. <span class="sub">You have ${S.inv.fuel}.</span>`, w: n.fuelOk ? all('Fuel') : [`Fuel ${S.inv.fuel}, needs ${needFuel}`, `Fuel needs ${needFuel}`, `Fuel needs ${needFuel}`, 'Fuel', 'Fuel', 'Fuel'] },
+    ];
+  }
+  const GMARK = { ok: '✓', no: '✗', alt: '○' };
+  const goalList = (rows) => rows.map((g) => `<div class="need"><span class="mk ${g.st}"${g.st === 'alt' ? ' title="not found; you can pay instead"' : ''}>${GMARK[g.st]}</span><span>${g.full}</span></div>`).join('');
+  // the item's name without its article, and one word for it where a phone is too narrow for the name beside the other goals
+  const bareKey = (k) => k.replace(/^(a|an|the) /, '');
+  const KEYSHORT = { 'bolt cutters': 'Cutters', 'a cutting torch': 'Torch', 'a tow chain': 'Chain', 'a winch cable': 'Cable', 'a road map': 'Map', 'the medicine chest': 'Medicine', 'the seed grain': 'Seed',
+    'the radio code book': 'Code book', "the last crew's logbook": 'Logbook', "the tanker's diesel": 'Diesel' };
+  const roadsOut = (n) => n.fix && n.rested && n.carOk; // the roads are on the page (exitHtml), under the list
+  function exitHtml(n) {
+    const a = S.area;
     // the catch over the roads (jobs you choose, 2026-12-22). The catch's words on the page are in class catchw (tools/jobs-check.cjs counts
     // the lines they add)
     const KC = E.catchOf(S), carry = !!(KC && KC.carrying);
     let roads = '';
     const behind = leftBehind();
-    if (n.fix && n.rested && n.carOk) {
+    if (roadsOut(n)) {
       const short = (b) => ({ fuel: S.inv.fuel < 18, meds: S.inv.meds === 0, ammo: S.inv.ammo < 5, food: S.inv.food < E.alive(S).length * 3, parts: S.inv.parts === 0 }[b]);
       const last = S.areaN === E.lv(S).AREAS - 1, kind = E.goal(S).kind; // the road from here ends at home, the outpost, or (a run from before the contract) the city
       const toJob = S.job && S.areaN === E.turnOf(S) - 1 ? C.CONTRACTS[S.job.c] : null; // every road from here leads to the job's stop
@@ -6542,7 +6604,7 @@ const Scene = (function () {
       // each road's stretches of trouble: with the code book in the car, the raiders' one more (an ambush, the road's first; review of jobs
       // J6), as each road's fuel counts the sacks
       const more = carry && KC.id === 'raiders' ? KC.ambush || 0 : 0;
-      roads = `<h3>${last ? (kind === 'round' ? 'The last road, home' : kind === 'oneway' ? 'The last road, to the outpost' : 'The last road, to the city gates') : 'Roads out of here'}</h3>${last ? '' : `<p class="sub">${E.cansOf(S) >= 1 ? `The cans hold ${E.cansOf(S)} day${E.cansOf(S) > 1 ? 's' : ''} of water.` : 'The cans are empty: at a base with no water, nobody has water the first night unless someone can fetch it before dark.'}</p>`}${raiders}<div class="stack">${S.forks.map((f, i) => { const R = C.ROUTES[f.route], fuel = E.legFuel(S, f.route), can = n.fuelAfterAlt >= fuel, ev = R.events + more;
+      roads = `<h3 id="roadsh" tabindex="-1">${last ? (kind === 'round' ? 'The last road, home' : kind === 'oneway' ? 'The last road, to the outpost' : 'The last road, to the city gates') : 'Roads out of here'}</h3>${last ? '' : `<p class="sub">${E.cansOf(S) >= 1 ? `The cans hold ${E.cansOf(S)} day${E.cansOf(S) > 1 ? 's' : ''} of water.` : 'The cans are empty: at a base with no water, nobody has water the first night unless someone can fetch it before dark.'}</p>`}${raiders}<div class="stack">${S.forks.map((f, i) => { const R = C.ROUTES[f.route], fuel = E.legFuel(S, f.route), can = n.fuelAfterAlt >= fuel, ev = R.events + more;
         // on the last road a card says only what the road is like (its first sentence): where it leaves you does not matter, the road ends at
         // home or the outpost. The towns' words are all where it leaves you ("Leaves you in built-up streets: ..."), so their card there has
         // none (review of roads worth taking, R-P3: the whole of them showed under "The last road, home")
@@ -6553,10 +6615,7 @@ const Scene = (function () {
         <button class="go" data-a="leave" data-k="${i}" ${can ? '' : 'disabled'}>${can ? (confirmRoad === i ? 'Tap again: leave it behind and go' : n.found ? 'Leave by this road' : 'Pay the hard way and leave') : 'Not enough fuel'}${can && behind.length ? `<small>Leaves behind for good: ${esc(E.nameList(behind))}.</small>` : ''}</button></div>`; }).join('')}</div>`;
     }
     return `<div class="needs"><h3>Before you drive on</h3>
-      ${n.rested ? '' : `<div class="need">${mark(false)}<span>Stay a night here first.</span></div>`}
-      <div class="need">${itemMark}<span>${item}</span></div>
-      <div class="need">${mark(n.carOk)}<span>Car running: at least ${C.CAR_NEED}%. <span class="sub">Now ${S.car}%.</span></span></div>
-      <div class="need">${mark(n.fuelOk)}<span>Fuel for the road: ${needFuel}. <span class="sub">You have ${S.inv.fuel}.</span></span></div></div>${roads}`;
+      ${goalList(goalRows(n))}</div>${roads}`;
   }
 
   // an order for tonight stands only while there is something to treat
@@ -6764,6 +6823,19 @@ const Scene = (function () {
     </div></div>`;
   }
 
+  // While searching: what is looked for here, or that the party has it. full: the panel's sentence (sweepHtml); w: the same in short for the
+  // line pinned under the map, [the first words, the item, the rest], the longest first (drawGoals takes the first that fits); st: 'have'
+  // carried or found before, 'away' at the job, in a place that does not hold it, 'look' anywhere else.
+  function seekWords() {
+    const a = S.area, sw = S.sweep, t = a.sites[sw.k], O = C.OBSTACLES[a.obstacle], key = O.key, nm = bareKey(key), it = nm === key ? 'them' : 'it', Sh = KEYSHORT[key] || cap1(nm), sh = 'the ' + Sh.toLowerCase();
+    if (a.found && sw.key != null) return { st: 'have', full: `You are carrying ${key}. It only counts once you walk out.`, w: [['You are carrying', key, `: walk out with ${it}`], ['Carrying', key, `: walk out with ${it}`], ['Carrying', key, ': walk out'], ['Carrying', sh, ': walk out']] };
+    if (a.found) return { st: 'have', full: `You already have ${key}.`, w: [['You already have', key, ''], ['Found:', nm, '']] };
+    const deep = 'Things like that are kept deep inside, far from the door.';
+    if (t.keyKnown) return { st: 'look', full: `<b class="f2">This place ${O.job ? 'holds' : 'could hold'} ${key}.</b> ${deep}`, w: [['Look for:', key, `. This place ${O.job ? 'holds' : 'could hold'} ${it}`], ['Look for:', key, O.job ? ', it is here' : ', could be here'], ['Look for:', key, O.job ? ' (here)' : ' (maybe here)'], ['Look for:', key, '']] };
+    if (O.job) { const place = (a.sites.find((q) => q.key) || { name: O.likely[0] }).name;
+      return { st: 'away', full: `${esc(cap1(key))} is in the ${esc(place)}, not here.`, w: [['Not here:', key, ` is in the ${place}`], ['Not here:', sh, ` is in the ${place}`], ['', Sh, ` is in the ${place}`]] }; }
+    return { st: 'look', full: `Still looking for ${key}. ${deep}`, w: [['Look for:', key, '']] };
+  }
   function sweepHtml() {
     const v = E.sweepView(S), sw = v.sw, t = v.site, K = C.SWEEP, a = S.area, O = C.OBSTACLES[a.obstacle];
     const dark = sw.time === 0, left = dark ? K.OVER - sw.over : sw.time, s1 = (n) => (n === 1 ? '' : 's');
@@ -6840,7 +6912,7 @@ const Scene = (function () {
       ${v.held.length ? `<div class="stack">${v.held.map((g) => `<p class="sub kitrow"><b>${esc(cap1(g.name))}</b> (${esc(g.who)}). ${esc(g.text)}</p>`).join('')}</div>` : ''}
       <p class="sub">You only keep what you walk out with.</p>
       ${older ? `<h3>Earlier</h3><div class="log">${older}</div>` : ''}
-      <hr><p class="sub">${a.found ? (sw.key != null ? `You are carrying ${O.key}. It only counts once you walk out.` : `You already have ${O.key}.`) : t.keyKnown ? `<b class="f2">This place ${O.job ? 'holds' : 'could hold'} ${O.key}.</b> Things like that are kept deep inside, far from the door.` : O.job ? `${esc(cap1(O.key))} is in the ${esc((a.sites.find((q) => q.key) || { name: O.likely[0] }).name)}, not here.` : `Still looking for ${O.key}. Things like that are kept deep inside, far from the door.`}</p>
+      <hr><p class="sub">${seekWords().full}</p>
       <p class="sub">${a.found ? '' : O.job ? 'The job has no hard way. ' : `Without ${O.key} the hard way costs ${costText(need.alt)}${need.altOk ? ', which you have at the base' : ', which you do not have yet'}. `}The road on needs ${need.minFuel} fuel.</p>
       <p class="sub">${sw.tick === 0 ? '' : how + ' '}On the map: along the bottom, each person's health in three squares; ? means not opened yet, an orange dot means things are still inside, a red ! means movement heard behind that door, a padlock means a locked cabinet, a pack with a pale cross marks where your dead fell, with a gold outline if it holds what this stop needs.${v.lampLit ? ' The pale start of the line under the light is the lantern\'s light.' : ''} Arrow keys also walk.</p>
       <p class="sub">A step costs one move of light. A search costs one to three; two or more people search faster. Sleepers wake if you stay in their room or next to them (outdoors: within 3 steps), or make noise. ${v.hatchet ? 'With the hatchet a blow by hand makes no noise.' : 'A blow by hand can wake sleepers 3 steps off.'} ${v.rifle ? 'With the .22 rifle a shot is heard 3 tiles away and adds nothing to the night.' : 'A shot is loud: ' + loudShot + '.'} The awake ones are slow: they do not move every turn. Rounds you find here cannot be fired until they are home. "To spare" on Shoot counts the rounds tonight's watch is not counting on${v.reserve ? ` (it counts on ${v.reserve} of your ${S.inv.ammo})` : ''}; you can fire the watch's rounds too, and the watch then has fewer. Holding still: one that walks up to you does not strike before your next move. A cabinet with a padlock opens for a party holding a pry bar, or for a round through the lock. Stand on a pack to take what your dead carried. A med for someone in the party comes from the stock at the base and takes ${C.SWEEP.medMoves} moves, so the dead get theirs; meds you find here cannot be used until they are home.</p></div>`;
@@ -7053,6 +7125,35 @@ const Scene = (function () {
   }
   if (typeof ResizeObserver === 'function') { const h0 = document.getElementById('hud'); if (h0) new ResizeObserver(() => fitHud()).observe(h0); }
   if (document.fonts && typeof document.fonts.addEventListener === 'function') document.fonts.addEventListener('loadingdone', () => fitHud());
+  // The goals pinned under the supplies (see #goals in the styles). At a stop: a strip, one entry for each row of "Before you drive on", with
+  // that row's mark, or, when nothing is left to do, that the car can go; a tap opens the rows as the list has them, and a second tap closes
+  // them. In a search: one line, what is looked for (seekWords). lv: which set of words, the longest first; the strip takes the first that fits.
+  let goalsOpen = false, goalsN = 0;
+  function goalsHtml(lv) {
+    if (S.phase === 'sweep') { const q = seekWords(), [ld, tx, rest] = q.w[Math.min(lv, q.w.length - 1)]; goalsN = q.w.length;
+      return `<p class="gr ${q.st}">${q.st === 'have' ? '<span class="ok"><i class="gm" aria-hidden="true">✓</i></span>' : ''}${ld ? `<span class="ld">${ld} </span>` : ''}<b>${esc(tx)}</b>${esc(rest)}</p>`; }
+    const n = E.exitNeeds(S), rows = goalRows(n), said = { ok: 'done', no: 'not yet', alt: 'not found, but you can pay' };
+    // nothing left to do: it says so in place of the rows (they stay for a screen reader), and that the roads are a tap away
+    const ready = !n.ok ? null : n.found ? [['Ready to drive on', 'See the roads']] : [[`You can drive on if you pay ${costText(n.alt)}`, 'See the roads'], [`You can drive on if you pay ${costText(n.alt)}`, ''], ['You can drive on if you pay', 'See the roads'], ['You can drive on if you pay', '']]; goalsN = 6;
+    const entry = (g) => `<span class="g ${g.st}${ready ? ' vh' : ''}" data-g="${g.k}"><i class="gm" aria-hidden="true">${GMARK[g.st]}</i>${esc(g.w[lv])}<span class="vh">: ${said[g.st]}. </span></span>`;
+    const box = goalsOpen ? `<div class="gbox" id="gbox" role="region" aria-label="Before you drive on"><h3>Before you drive on</h3>${goalList(rows)}${roadsOut(n) ? '<button class="go" data-a="goroads">Go to the roads</button>' : ''}</div>` : '';
+    return `<button class="gl" data-a="goals" aria-expanded="${goalsOpen}"${goalsOpen ? ' aria-controls="gbox"' : ''}><span class="vh">Before you drive on. </span><span class="gr">${ready ? `<span class="g ready ${n.found ? 'ok' : 'alt'}"><i class="gm" aria-hidden="true">${n.found ? '✓' : '○'}</i>${esc(ready[Math.min(lv, ready.length - 1)][0])}<span class="vh">. </span></span>${ready[Math.min(lv, ready.length - 1)][1] ? `<span class="g go">${ready[Math.min(lv, ready.length - 1)][1]}<span class="vh">. </span></span>` : ''}` : ''}${rows.map(entry).join('')}</span><span class="ch" aria-hidden="true"></span></button>${box}`;
+  }
+  function drawGoals() {
+    const el = document.getElementById('goals'); if (!el) return;
+    const on = S.phase === 'area', look = S.phase === 'sweep' && !!S.sweep;
+    if (!on) goalsOpen = false;
+    if (el.classList && el.classList.toggle) { el.classList.toggle('on', on); el.classList.toggle('look', look); }
+    if (!on && !look) { el.innerHTML = ''; return; }
+    el.innerHTML = goalsHtml(0);
+    for (let lv = 1; lv < goalsN && typeof el.querySelector === 'function'; lv++) { const r = el.querySelector('.gr'); if (!r || !(r.scrollWidth > r.clientWidth)) break; el.innerHTML = goalsHtml(lv); }
+  }
+  // the words are measured again when the strip's width changes (the phone turned, the search map taking its shape) and when a font arrives;
+  // the strip's button keeps the focus if it had it
+  let goalsW = 0;
+  const fitGoals = () => { const el = document.getElementById('goals'), had = el && typeof el.contains === 'function' && el.contains(document.activeElement) ? document.activeElement.dataset.a : null; if (S) drawGoals(); if (had) { const b = el.querySelector(`[data-a="${had}"]`); if (b) b.focus({ preventScroll: true }); } };
+  if (typeof ResizeObserver === 'function') { const g0 = document.getElementById('goals'); if (g0) new ResizeObserver(() => { const w = Math.round(g0.clientWidth); if (w !== goalsW) { goalsW = w; fitGoals(); } }).observe(g0); }
+  if (document.fonts && typeof document.fonts.addEventListener === 'function') document.fonts.addEventListener('loadingdone', () => fitGoals());
   function pinPad() {
     const pin = document.getElementById('pin'), st = document.documentElement && document.documentElement.style;
     if (pin && st && typeof st.setProperty === 'function') st.setProperty('--pinh', (pin.offsetHeight + 8) + 'px');
@@ -7080,8 +7181,11 @@ const Scene = (function () {
     document.getElementById('app').innerHTML = (S.phase === 'sweep' ? '' : header() + (S.phase === 'pack' || S.phase === 'area' ? '' : logHtml())) + body + (S.phase === 'event' ? crewCards() : '') +
       `<footer><span class="note">Prototype. Rules will change.</span>${S.phase === 'pack' || S.phase === 'won' || S.phase === 'lost' ? `<span class="fb one">${sndSafe(sndBtn) || ''}${jk}</span>` : `<span class="fb${jk ? ' jk' : ''}">${sndSafe(sndBtn) || ''}${jk}<button data-a="new">${confirmNew ? 'Tap again to abandon' : 'Abandon run'}</button></span>`}</footer>`;
     if (document.documentElement && document.documentElement.classList && document.documentElement.classList.toggle) document.documentElement.classList.toggle('lock', up);
-    const sheet = document.getElementById('sheet'), app = document.getElementById('app');
+    const sheet = document.getElementById('sheet'), app = document.getElementById('app'), goals = document.getElementById('goals');
     drawHud();
+    if (review) goalsOpen = false;
+    drawGoals();
+    if (goals) goals.inert = up; // as #app, below: nothing behind the sheet can be reached
     if (sheet) sheet.innerHTML = up ? sheetHtml : '';
     if (app) app.inert = up; // nothing behind the sheet can be reached, by finger or by keyboard
     // while the review is open its warnings box never shrinks: a warning that goes away leaves room, so the controls under it stay where they are
@@ -7136,7 +7240,7 @@ const Scene = (function () {
   // buttons that are one group: if the one tapped is gone, the first of the group is held in place
   const GROUP = { give: '[data-a="give"],[data-a="stow"]', stow: '[data-a="give"],[data-a="stow"]' };
   // on/off buttons: the same one tapped again this soon is the first tap landing twice
-  const TWICE = { sel: 450, build: 700, treat: 700, heal: 700, lbrow: 450 };
+  const TWICE = { sel: 450, build: 700, treat: 700, heal: 700, lbrow: 450, goals: 450 };
   // a person put in a box goes to the end of its names, so the names already there stay where they are; staying in the same box changes nothing
   function put(i, j) { if (plan.jobs[i] === j) return; plan.jobs[i] = j; plan.order = (plan.order || []).filter((q) => q !== i).concat(i); }
   // where each name and box was before the last redraw: for a moment after it, a name or box is only tapped where it was before
@@ -7210,10 +7314,12 @@ const Scene = (function () {
     if (TWICE[b.dataset.a]) { const key2 = keyOf(b); if (ev.isTrusted === true && key2 === lastKey && now() < lastAt + TWICE[b.dataset.a]) return; lastKey = key2; lastAt = now(); }
     stopWalk();
     const a = b.dataset.a, k = b.dataset.k, wasSweep = S.phase === 'sweep';
+    const newTop = a === 'new' && b.getBoundingClientRect ? b.getBoundingClientRect().top : null; // where Abandon run stood when it was tapped
     if (a !== 'out') confirmOut = false;
     if (a !== 'new') confirmNew = false;
     if (a !== 'mdel') confirmDel = false;
     if (a !== 'leave') confirmRoad = null;
+    if (a !== 'goals') goalsOpen = false; // the goals' rows lie over the page: any other tap on it closes them
     if (shop) { if (a !== 'own') shop.ask = null; shop.full = false; } // the store: any other tap takes "Tap again to buy" back; the full line lasts until the next tap
     if (a !== 'bunk') bunkAsk = false; bunkFull = false; // the bunkhouse's bunks row, the same
     // (a button whose name changes, such as a swap after the swap or a used med, is found as the first of its kind on the person's card or bar, or else the card is held)
@@ -7287,6 +7393,11 @@ const Scene = (function () {
     else if (a === 'wzone') { if (sel != null && S.crew[sel] && S.crew[sel].hp > 0) { toggle(plan.watch, sel); plan.ammo = 99; sel = null; guardUntil = now() + 400; } } // the watch gets all the ammo it can use again
     else if (a === 'review') { review = true; sel = null; guardUntil = now() + 400; holdAll = true; }
     else if (a === 'close') { review = false; guardUntil = now() + 300; }
+    // the goals pinned under the supplies (2026-12-24): a tap opens the list's rows over the page and a second one closes them, and the page
+    // stays where it is. Go to the roads (in them, once the roads are out) brings the roads' heading up under the pinned block; the roads'
+    // buttons come up under the finger, so the spot is held for a second
+    else if (a === 'goals') { if (S.phase === 'area') goalsOpen = !goalsOpen; }
+    else if (a === 'goroads') { after = { roads: true }; holdAll = true; guardUntil = now() + 400; }
     else if (a === 'edit') { review = false; sel = Number(k); guardUntil = now() + 400; after = { pick: Number(k) }; }
     else if (a === 'fire') plan.fire = k === 'on';
     else if (a === 'rations') plan.rations = k;
@@ -7329,6 +7440,10 @@ const Scene = (function () {
         const at = hr && rr.bottom - hr.top <= innerHeight - 8 - floor ? hr.top : rr.top; // the words saying who is picked, with the card, when both fit under the map
         if (at < floor || rr.bottom > innerHeight - 8) window.scrollBy(0, at - floor); }
     }
+    else if (after && after.roads && typeof document.querySelector === 'function') {
+      const r = document.getElementById('roadsh'), c = document.getElementById('pin');
+      if (r && c) { const rr = r.getBoundingClientRect(), cr = c.getBoundingClientRect(); window.scrollBy(0, rr.top - (rr.left < cr.right ? cr.height : 0) - 10); }
+    }
     // anything else tapped on the plan or the review stays under the finger, whatever came or went above it
     else if (anc && S.phase === 'area' && typeof document.querySelectorAll === 'function') {
       const box = anc.sheet ? document.querySelector('.rv') : document.getElementById('app'), all = box ? [...box.querySelectorAll('[data-a]')] : [];
@@ -7343,7 +7458,11 @@ const Scene = (function () {
       if (el && rv) { const at = el.getBoundingClientRect().top, dy = a === 'lbrow' ? (lbAt == null ? 0 : at - lbAt) : at - rv.getBoundingClientRect().top - 8; if (Math.abs(dy) > 0.5) rv.scrollTop += dy; if (a === 'lbjump' && el.focus) el.focus({ preventScroll: true }); }
     }
     moved = before && S.phase === 'area' ? { at: now(), spots: before, who: placed, sy: window.scrollY } : null;
-    if (top || (wasSweep && S.phase === 'sweep')) window.scrollTo(0, 0);
+    // Abandon run's first tap only asks: "Tap again to abandon" stays under the finger. In a search the page went back to the map, as after
+    // every move there, and the question was off the screen (Jon, 2026-12-24: "Yeah fix it")
+    const asks = a === 'new' && confirmNew && newTop != null && typeof document.querySelector === 'function' ? document.querySelector('footer [data-a="new"]') : null;
+    if (asks) { const dy = asks.getBoundingClientRect().top - newTop; if (Math.abs(dy) > 0.5) window.scrollBy(0, dy); }
+    else if (top || (wasSweep && S.phase === 'sweep')) window.scrollTo(0, 0);
     // a press from the keyboard keeps its place: the same button gets the focus back after the redraw
     if (ev.detail === 0) refocus(a, k, b, fctx);
     // the spot just tapped: unless the same button is still there, any other button near it is held off there for a second
@@ -7366,6 +7485,8 @@ const Scene = (function () {
     else if (a === 'lbjump' && lbOn()) el = q('#lbr-' + k);
     else if ((a === 'lbclose' || a === 'esc-lb') && !lbOn()) el = q('#app [data-a="lookback"]');
     else if ((a === 'close' || a === 'esc') && S.phase === 'area' && !review) el = q('#app [data-a="review"]');
+    else if ((a === 'goals' || a === 'esc-goals') && S.phase === 'area') el = q('#goals [data-a="goals"]');
+    else if (a === 'goroads' && S.phase === 'area') el = q('#roadsh');
     else if ((a === 'edit' || a === 'esc-row') && S.phase === 'area') el = q(`#app .crew [data-a="sel"][data-k="${k}"]`);
     // a new run, from the end screen or from Abandon run: the job board's heading (jobs you choose, 2026-12-22), where a second Enter half a
     // second later does nothing. On the briefing (since 2026-12-21) it was the level already picked (review of 2026-12-21, F2): the first
@@ -7414,6 +7535,7 @@ const Scene = (function () {
     // a box is a div that holds name buttons, so Enter and Space press it here
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.matches && ev.target.matches('.zone[data-a]')) { ev.preventDefault(); ev.target.click(); return; }
     if (ev.key === 'Escape' && lbOn()) { lb = null; render(); refocus('esc-lb', '', null); return; }
+    if (ev.key === 'Escape' && S.phase === 'area' && goalsOpen) { goalsOpen = false; render(); refocus('esc-goals', '', null); return; }
     if (ev.key === 'Escape' && S.phase === 'area' && (review || sel != null)) { const row = sel, was = review; if (review) review = false; else sel = null; render(); refocus(was ? 'esc' : 'esc-row', String(row), null); return; }
     const st = STEP[ev.key] || STEP[String(ev.key).toLowerCase()];
     if (S.phase === 'sweep' && S.sweep && st && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); if (!ev.repeat) walkTo(S.sweep.x + st[0], S.sweep.y + st[1]); } // one press, one step: a held key does not run
