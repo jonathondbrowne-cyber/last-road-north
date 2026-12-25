@@ -58,6 +58,8 @@ main { max-width: 620px; margin: 0 auto; padding: 16px 16px 48px; display: flex;
    accomplished it or not"): a second row of the same bar, so the list "Before you drive on" at the foot of the page is seen from anywhere on
    it. One entry for each of the list's rows, a mark and a word (goalRows, which the list is drawn from too). A tap opens the list's own rows
    (.gbox) over the page, under the strip; on a phone on its side beside it, over the page's column, where they fit whole. */
+/* the line that says a newer page is on the site (2026-12-25): over everything, in the flow, never in a search */
+#fresh { grid-column: 1 / -1; display: flex; gap: 8px; } #fresh[hidden] { display: none; } #fresh button { min-height: 44px; } #fresh .go { flex: 1; }
 #goals { display: none; }
 #goals.on, #goals.look { display: block; }
 #hud.on:has(+ #goals.on) { border-radius: 6px 6px 0 0; }
@@ -486,6 +488,7 @@ footer .fb.jk [data-a="new"] { margin-left: auto; } footer .fb.jk [data-a="new"]
 </head>
 <body>
 <main>
+<div id="fresh" role="status" hidden><button class="go" type="button">New version ready. Tap to load it.</button><button type="button">Later</button></div>
 <div id="pin"><canvas id="scene" role="img" aria-label="A map: the area around your base, or the inside of the place your party is searching"></canvas><div id="hud" role="group" aria-label="What the party holds"></div><div id="goals"></div></div>
 <div id="app"></div>
 </main>
@@ -5225,7 +5228,7 @@ const Scene = (function () {
 //   few resonances, noise is filtered, and every sound starts and ends softly;
 // - one of the dead is heard at a time, a single groan now and then (a moan through a throat, not a buzz falling into the bass);
 // - a footstep on every second move, a third as loud; a door is a latch and a short wooden creak;
-// - music files beside the page (music.mp3, music-road.mp3, music-danger.mp3), if they are there, play quietly under the rest, one for each part of the game, and dip while a groan plays.
+// - music files beside the page (SONGS), if they are there, play quietly under the rest, one after another, and dip while a groan plays.
 // No game rules in here: the page says what happened (cue) and where the dead are (the getter given to init), and this file decides what that
 // sounds like. Off until the player taps the button (phones only start sound after a tap), remembered under its own key. Nothing in here may
 // stop the game: every way in is caught, and with no Web Audio, a context that will not start, or any error, the game plays on in silence.
@@ -5258,16 +5261,14 @@ const Scene = (function () {
   // BREATH_FIRST s, then one every BREATH_GAP s (never sooner than 9 s after the last)
   const BREATH_STEPS = 2, BREATH_FIRST = [1.5, 3], BREATH_GAP = [9, 13];
   const STEP = 0.03, STEP_EVERY = 2; // a footstep on every second move of the party, about a third as loud as it was through a phone's speaker (see the PRD)
-  // The music: a file beside the page, played in a loop through the same chain (so the volume works on an iPhone, which ignores an audio
+  // The music: files beside the page, played in turn through the same chain (so the volume works on an iPhone, which ignores an audio
   // element's own volume), at MUSIC of the master. A groan next to the party is played at 0.9: the music sits about 11 dB under it, and dips
   // to DIP of its level while a groan plays (down in DIP_IN s, held DIP_HOLD s, back up in DIP_OUT s), so the dead stay easy to hear.
   const MUSIC_URL = '../music.mp3', MUSIC = 0.25, DIP = 0.5, DIP_IN = 0.15, DIP_HOLD = 1.4, DIP_OUT = 0.6;
-  // Three songs, one for each part of the game (Jon's, 2026-12-25; the page says which with scene()): home (the compound, the job, the car, and
-  // back home at the end), road (a stop, trouble on the road), danger (a search, and a run that is lost). They were measured within 0.7 dB of
-  // each other in loudness, so all three play at MUSIC. The next one is asked for only when its part of the game comes up, the one before plays on
-  // until it can be heard, and they cross over CROSS s; each goes on from where it stopped. A song whose file is missing: music.mp3 plays there.
-  // The road's song ends at full loudness with no fade of its own: its last TAIL s go down and it comes back up as it starts again.
-  const songUrl = (n) => MUSIC_URL.replace(/music\.mp3$/, n === 'home' ? 'music.mp3' : `music-${n}.mp3`), SONGS = ['home', 'road', 'danger'], CROSS = 2, TAIL = { road: 2 };
+  // Three songs (Jon's, 2026-12-25), on rotation: each plays to its end, then the next, whatever is on the screen. A visit starts with the song
+  // after the one last started on this phone, so a short visit is not always the first song. They were measured within 0.7 dB of each other in
+  // loudness, so all play at MUSIC. The Long Road ends at full loudness with no fade of its own: its last TAIL s are taken down.
+  const SONGS = ['', '-road', '-danger'].map((n) => MUSIC_URL.replace('.mp3', n + '.mp3')), TAIL = { 1: 2 };
 
   let key = null, deadOf = null, want = false, ac = null, master = null, bufs = null, broke = '', tries = 0, live = [], timer = null;
   let pan = true; // StereoPannerNode exists here
@@ -5277,7 +5278,8 @@ const Scene = (function () {
   // a groan asked for soon (one just come into hearing), the last groan's variant; the sleeper breathing and when
   const slot = { last: -1e9, end: -1e9, r: 0.5, soon: null, g: -1, bwho: null, blast: -1e9, bnext: 0 };
   let moves = 0; // the party's moves heard so far (a footstep on every second one)
-  let songs = {}, song = null, scene = 'home', duck = []; // the songs made so far, the one heard (or fading in), the part of the game, and the points of the music's level as last set
+  let turnOf = -1; // the song playing or next to play (its place in SONGS); -1: not looked up yet
+  let mus = null, duck = []; // the music, and the points of its level as last set
   let seed = 9; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const between = (g, u) => g[0] + (g[1] - g[0]) * u;
   const safe = (f, d) => { try { return f(); } catch (e) { return d; } };
@@ -5619,7 +5621,7 @@ const Scene = (function () {
       bufs = {}; live = []; Object.assign(slot, { last: -1e9, end: -1e9, soon: null, bwho: null, blast: -1e9, bnext: 0 }); mem = new WeakMap(); heard = new Set(); warm();
       ac.onstatechange = () => safe(() => { if (ac && ac.state === 'running') run(); music(); });
     } catch (e) { const a = ac; ac = null; bufs = null; broke = 'failed'; safe(() => a.close().catch(() => {})); return null; }
-    duck = []; // the music's elements are made after this, on the tap that starts the sound, never before
+    safe(musicMake); // the music's element is made here, on the tap that starts the sound, never before
     return ac;
   }
   function resume() { if (ac && ac.state !== 'running' && ac.state !== 'closed' && typeof ac.resume === 'function') safe(() => { const p = ac.resume(); if (p && typeof p.catch === 'function') p.catch(() => {}); }); }
@@ -5629,72 +5631,65 @@ const Scene = (function () {
   const ready = () => want && !!ac && ac.state === 'running' && !!bufs && !hidden();
 
   // ---------- the music: optional files beside the page ----------
-  // A song is made the first time its part of the game comes up with the sound on. preload none: nothing is fetched until it is played. A missing
-  // file (404), one the browser cannot play, or any error ends that song for this page, quietly: the error event says so once, and it is never
-  // asked for again.
-  function songMake(n) {
-    const was = songs[n]; if (was && (was.dead || was.ctx === ac)) return was; // one element per context (an element can feed only one); none again after an error
-    if (!ac || typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof ac.createMediaElementSource !== 'function') return null;
-    if (was) safe(() => was.el.pause()); // the element of a context the browser closed
-    const m = { n, ctx: ac, el: null, g: null, f: null, dead: false, fade: [0, 0, 0, 0], tail: false, stop: null }; songs[n] = m;
+  // Made on the first tap that starts the sound. preload none: nothing is fetched until it is played, and a song only when its turn comes. One
+  // element plays them all, its file changed at each end: a phone lets an element that a tap started go on without another tap. A song whose
+  // file is missing (404), that the browser cannot play, or any error is passed over for the rest of the visit, quietly: the error event says so
+  // once, and it is never asked for again. With none left the music ends for this page.
+  const gone = new Set();
+  const nextSong = (i) => { for (let k = 1; k <= SONGS.length; k++) { const j = (i + k) % SONGS.length; if (!gone.has(j)) return j; } return -1; };
+  function songSet(m, i) {
+    turnOf = i; m.tail = false; const t = ac.currentTime; m.f.gain.cancelScheduledValues(t); m.f.gain.setValueAtTime(1, t);
+    m.el.src = SONGS[i];
+  }
+  function songOver(m, bad) {
+    if (m !== mus || m.dead) return; if (bad) gone.add(turnOf);
+    const i = nextSong(turnOf); if (i < 0) { musicDead(m); return; }
+    safe(() => { songSet(m, i); music(); });
+  }
+  function songTail(m) {
+    const T = TAIL[turnOf], d = m.el.duration, t = m.el.currentTime; if (!T || m.tail || !(d > T * 3) || d - t > T || m.ctx !== ac) return;
+    m.tail = true; const now = ac.currentTime; m.f.gain.setValueAtTime(1, now); m.f.gain.linearRampToValueAtTime(0, now + Math.max(0.05, d - t - 0.05));
+  }
+  function musicMake() {
+    if (mus && (mus.dead || mus.ctx === ac)) return; // one element per context (an element can feed only one); none again after an error
+    if (!ac || typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof ac.createMediaElementSource !== 'function') return;
+    if (mus) safe(() => mus.el.pause()); // the element of a context the browser closed
+    const m = { ctx: ac, el: null, g: null, f: null, dead: false, tail: false };
     try {
+      if (turnOf < 0) { let last = NaN; try { last = parseInt(localStorage.getItem(key + '-song'), 10); } catch (e) {} turnOf = last >= 0 && last < SONGS.length ? nextSong(last) : 0; }
       const el = document.createElement('audio');
-      el.preload = 'none'; el.loop = true;
-      el.addEventListener('error', () => songDead(m));
-      el.addEventListener('playing', () => safe(() => cross(m)));
-      if (TAIL[n]) el.addEventListener('timeupdate', () => safe(() => tail(m)));
-      // the element -> g, the music's level, which a groan dips -> f, how far this song is faded in (0 to 1) -> the master
+      el.preload = 'none';
+      el.addEventListener('error', () => songOver(m, true));
+      el.addEventListener('ended', () => songOver(m, false));
+      el.addEventListener('timeupdate', () => safe(() => songTail(m)));
+      el.addEventListener('playing', () => { if (m === mus) try { localStorage.setItem(key + '-song', String(turnOf)); } catch (e) {} });
+      // the element -> g, the music's level, which a groan dips -> f, down at the end of a song that has no fade -> the master
       const src = ac.createMediaElementSource(el), g = ac.createGain(), f = ac.createGain();
-      g.gain.value = MUSIC; f.gain.value = 0; src.connect(g); g.connect(f); f.connect(master);
-      m.el = el; m.g = g; m.f = f; m.src = src; duckSet(m);
-      el.src = songUrl(n);
-    } catch (e) { m.dead = true; }
-    return m;
+      g.gain.value = MUSIC; src.connect(g); g.connect(f); f.connect(master);
+      m.el = el; m.g = g; m.f = f; m.src = src; mus = m; duck = [];
+      songSet(m, turnOf);
+    } catch (e) { m.dead = true; mus = m; }
   }
-  function songDead(m) { if (m.dead) return; m.dead = true; safe(() => m.el.pause()); safe(() => m.src.disconnect()); safe(() => m.g.disconnect()); safe(() => m.f.disconnect()); if (song === m) song = null; music(); }
-  const songOk = (m) => !!m && !m.dead && !!m.el && m.ctx === ac;
-  // the song this part of the game wants: its own, or music.mp3 where its file is missing
-  function songNow() { const m = songMake(scene); return songOk(m) ? m : scene === 'home' || !m || !m.dead ? null : ((h) => (songOk(h) ? h : null))(songMake('home')); }
-  // how far a song is faded in at t, and a fade to `to` over sec, from wherever it is
-  const fadeAt = (m, t) => { const [t0, v0, t1, v1] = m.fade; return t >= t1 ? v1 : t <= t0 ? v0 : v0 + ((v1 - v0) * (t - t0)) / (t1 - t0); };
-  function fadeTo(m, to, sec) { const t = ac.currentTime, v = fadeAt(m, t), p = m.f.gain; m.fade = [t, v, t + sec, to]; p.cancelScheduledValues(t); p.setValueAtTime(v, t); p.linearRampToValueAtTime(to, t + sec); }
-  // m can be heard now: it comes up and the one before goes down, then stops where it is (the first song of a visit comes up at once)
-  function cross(m) {
-    if (!songOk(m) || song === m || songNow() !== m) return;
-    const old = song; song = m; m.tail = false;
-    if (m.stop != null) { clearTimeout(m.stop); m.stop = null; }
-    fadeTo(m, 1, songOk(old) ? CROSS : 0.05);
-    if (songOk(old)) { fadeTo(old, 0, CROSS); if (old.stop != null) clearTimeout(old.stop); old.stop = setTimeout(() => { old.stop = null; if (song !== old) safe(() => old.el.pause()); }, CROSS * 1000 + 100); }
-  }
-  function tail(m) {
-    if (song !== m || !songOk(m)) return; const d = m.el.duration, t = m.el.currentTime, T = TAIL[m.n]; if (!(d > T * 3)) return;
-    if (!m.tail && d - t <= T) { m.tail = true; fadeTo(m, 0, Math.max(0.05, d - t - 0.05)); } else if (m.tail && t < d / 2) { m.tail = false; fadeTo(m, 1, 0.8); }
-  }
+  function musicDead(m) { if (m.dead) return; m.dead = true; safe(() => m.el.pause()); safe(() => m.src.disconnect()); safe(() => m.g.disconnect()); safe(() => m.f.disconnect()); }
   // the music plays only while the sound is on and the tab is shown
   function music() {
-    const on = want && !!ac && ac.state !== 'closed' && !hidden() && !broke, m = on ? songNow() : null;
-    // every other song stops, but for the one heard until the next can be, and one still going down
-    for (const n of SONGS) { const q = songs[n]; if (q && q.el && !q.el.paused && q !== m && !(on && songOk(q) && (q === song || q.stop != null))) safe(() => q.el.pause()); }
-    if (!m) return;
+    const m = mus; if (!m || m.dead || !m.el || m.ctx !== ac) return;
+    const on = want && !!ac && ac.state !== 'closed' && !hidden() && !broke;
     safe(() => {
-      if (m.el.paused) { const p = m.el.play(); if (p && typeof p.catch === 'function') p.catch(() => {}); } // refused (no tap yet): the next tap tries again
-      else if (song !== m) cross(m); // still playing as it went down: it comes back up
+      if (on && m.el.paused) { const p = m.el.play(); if (p && typeof p.catch === 'function') p.catch(() => {}); } // refused (no tap yet): the next tap tries again
+      else if (!on && !m.el.paused) m.el.pause();
     });
   }
   const duckAt = (t) => { if (!duck.length) return MUSIC; if (t <= duck[0][0]) return duck[0][1]; for (let i = 1; i < duck.length; i++) if (t <= duck[i][0]) { const [t0, v0] = duck[i - 1], [t1, v1] = duck[i]; return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0 || 1); } return duck[duck.length - 1][1]; };
-  // the music's level set on a song's g: the dip in progress, if there is one
-  function duckSet(m) {
-    const p = m.g.gain, now = ac.currentTime, cur = duckAt(now);
-    p.cancelScheduledValues(now); p.setValueAtTime(cur, now);
-    for (const [t, v] of duck) if (t > now) p.linearRampToValueAtTime(v, t);
-  }
   // a groan starts at `when`: the music goes down to half by then (or in DIP_IN s), stays there DIP_HOLD s, and comes back in DIP_OUT s
   function dip(when) {
-    const all = SONGS.map((n) => songs[n]).filter(songOk); if (!all.length) return;
+    const m = mus; if (!m || m.dead || !m.g || m.ctx !== ac) return;
     safe(() => {
-      const now = ac.currentTime, t0 = Math.max(now + DIP_IN, when), lo = MUSIC * DIP, cur = duckAt(now);
-      duck = [[now, cur], [t0 - DIP_IN, cur], [t0, lo], [t0 + DIP_HOLD, lo], [t0 + DIP_HOLD + DIP_OUT, MUSIC]];
-      for (const m of all) duckSet(m);
+      const p = m.g.gain, now = ac.currentTime, t0 = Math.max(now + DIP_IN, when), lo = MUSIC * DIP, cur = duckAt(now);
+      const pts = [[now, cur], [t0 - DIP_IN, cur], [t0, lo], [t0 + DIP_HOLD, lo], [t0 + DIP_HOLD + DIP_OUT, MUSIC]];
+      p.cancelScheduledValues(now); p.setValueAtTime(cur, now);
+      for (const [t, v] of pts.slice(1)) p.linearRampToValueAtTime(v, t);
+      duck = pts;
     });
   }
 
@@ -5719,7 +5714,6 @@ const Scene = (function () {
     return v;
   }
   const pick = (base, n) => base + Math.floor(rnd() * n);
-  const musicWord = () => { const all = SONGS.map((n) => songs[n]).filter(Boolean); return !all.length ? 'none' : all.every((m) => m.dead) ? 'failed' : all.some((m) => !m.dead && m.el && !m.el.paused) ? 'playing' : 'paused'; };
 
   const api = {
     // key: where the switch is remembered; dead(): null, or { x, y, z: [{ ref, x, y, awake, wall }] } for the dead to be heard while searching
@@ -5847,9 +5841,6 @@ const Scene = (function () {
         return !!v;
       }, false);
     },
-    // the part of the game on the screen: 'home', 'road' or 'danger' (anything else is home). Its song comes up; before the first tap, or with
-    // the sound off, only remembered
-    scene(n) { const v = SONGS.includes(n) ? n : 'home'; if (v !== scene) { scene = v; if (want && ac) safe(music); } return scene; },
     // a sound the page plays itself: 'buy' (something bought at the store: paper counted out and a stamp); nothing with the sound off
     play(name) {
       if (!want || broke || hidden() || name !== 'buy') return false;
@@ -5858,7 +5849,7 @@ const Scene = (function () {
     // for the checks and for anyone curious: the numbers, and what is playing
     level, side, muffle, GAP, SOON, BREATH_GAP, STEP, STEP_EVERY, WALL, WALL_CUT, MUSIC, DIP, RATE,
     state: () => ({ on: want, broke, pack, ctx: ac ? ac.state : 'none', playing: ac ? live.filter((v) => v.end > ac.currentTime).length : 0, timer: timer != null, made: { ...made },
-      scene, song: song ? song.n : null, music: musicWord(), musicGain: songOk(song) ? safe(() => song.g.gain.value, null) : null, fades: Object.fromEntries(SONGS.filter((n) => songOk(songs[n])).map((n) => [n, safe(() => songs[n].f.gain.value, null)])) }),
+      music: !mus ? 'none' : mus.dead ? 'failed' : mus.el && !mus.el.paused ? 'playing' : 'paused', song: mus && !mus.dead && turnOf >= 0 ? SONGS[turnOf] : null, songFade: mus && mus.f && !mus.dead ? safe(() => mus.f.gain.value, null) : null, musicGain: mus && mus.g && !mus.dead ? safe(() => mus.g.gain.value, null) : null }),
     // for tools (tools/sound-render.cjs): a sound's samples at RATE, made with no context; the voice and the door with other settings
     // names(): the approved 21; extra(): the store's (the packs' and the purchase's); make(name): either
     lab: { RATE, names: () => Object.keys(MAKE), extra: () => Object.keys(EXTRA), packs: () => JSON.parse(JSON.stringify(PACKS)), make: (name) => { const mk = maker2(name); return mk ? done(mk()) : null; }, groan: (o, s) => done(groan(o, s || 101)), door: (o) => done(door(o)), GROANS, DOOR },
@@ -6042,9 +6033,6 @@ const Scene = (function () {
   const sndDead = () => { if (S.phase !== 'sweep' || !S.sweep) return null; const v = E.sweepView(S, true); if (!v) return null; const m = v.map;
     const wall = (z) => !!C.HEAR_HIDDEN_DEAD && z.awake && Math.abs(z.x - v.sw.x) + Math.abs(z.y - v.sw.y) <= (C.HEAR_WALL_STEPS || 0);
     return { x: v.sw.x, y: v.sw.y, z: v.allZ.filter((z) => z.seen || wall(z)).map((z) => ({ ref: m.z[z.i], x: z.x, y: z.y, awake: z.awake, wall: !z.seen })) }; };
-  // the song for the part of the game on the screen (2026-12-25, Jon's three): the road's at a stop and in trouble on the road, danger's in a search
-  // and when a run is lost, home's everywhere else (the compound, the job, the car, and back home at the end)
-  const sndScene = () => SND.scene(S.phase === 'sweep' || S.phase === 'lost' ? 'danger' : S.phase === 'area' || S.phase === 'event' ? 'road' : 'home');
   // what the game looks like to the ear, before and after a tap or a step
   function sndSnap() {
     if (!SND.on()) return null; // sound off: nothing is looked at
@@ -7242,7 +7230,7 @@ const Scene = (function () {
     if (briefNow !== briefWas && typeof dispatchEvent === 'function' && typeof Event === 'function') dispatchEvent(new Event('resize'));
     briefWas = briefNow;
     Scene.refresh();
-    sndSafe(sndScene);
+    freshDraw();
     pinPad();
     // what decides where the buttons sit; when it changes, taps are ignored for a moment
     let ns = S.phase;
@@ -7259,6 +7247,34 @@ const Scene = (function () {
     if (S.phase === 'pack' && brief && place === 'shop' && shop) ns += (shop.full ? ':full' : '') + (shop.tab === 'sound' && sndOn() ? ':listen' : '');
     if (S.phase === 'pack' && brief && place === 'bunks') ns += (bunkAsk ? ':ask' : '') + (bunkFull ? ':full' : ''); // the bunkhouse: the bunks row's question and its full line move the records under it // Take the job and the car's first buttons are not the same tap; nor a card and what lies under it on its briefing; nor a place of the compound and what lies under it there
     if (ns !== sig) { sig = ns; guardUntil = Math.max(guardUntil, now() + 400); }
+  }
+  // ----- A newer page on the site (2026-12-25; Jon: "Do it") -----
+  // A phone keeps a page it has open, and its saved copy for ten minutes, so an update could go unseen. The build stamps the page with its own
+  // version and writes the same beside it (version.txt). A few seconds after the page opens, when the player comes back to it and every ten
+  // minutes, the page asks for that file, past any saved copy. If it says another version, a line at the top offers to load it: never by itself,
+  // never in a search (the line waits until the party is out). The game is saved as it is played, so a run goes on in the new page.
+  // No file, no answer, or anything that is not a version: nothing is shown.
+  const VERSION = '947976338e21', FRESH_EVERY = 600000, FRESH_GAP = 30000;
+  let freshV = null, freshNo = null, freshAt = -1e9;
+  function freshAsk() {
+    if (freshV || typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || document.hidden || now() < freshAt + FRESH_GAP) return;
+    freshAt = now();
+    lbSafe(() => { fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((t) => { t = t.trim(); if (/^[0-9a-f]{12}$/.test(t) && t !== VERSION && t !== freshNo) { freshV = t; freshDraw(); } }).catch(() => {}); });
+  }
+  function freshDraw() {
+    const el = document.getElementById('fresh'); if (!el || typeof el.offsetHeight !== 'number') return;
+    const hide = !freshV || S.phase === 'sweep'; if (el.hidden === hide) return;
+    const app = document.getElementById('app'), at = () => app.getBoundingClientRect().top + window.scrollY, y = window.scrollY, t0 = at(); el.hidden = hide;
+    if (y > 0) window.scrollTo(0, Math.max(0, y + at() - t0)); // a page scrolled down stays where it was under the finger
+    guardUntil = Math.max(guardUntil, now() + 400); // everything under the line moved: a tap this soon was meant for what stood there
+  }
+  function freshInit() {
+    const el = document.getElementById('fresh'), b = el && typeof el.querySelectorAll === 'function' ? el.querySelectorAll('button') : null; if (!b || b.length !== 2 || typeof b[0].addEventListener !== 'function') return;
+    b[0].addEventListener('click', () => { if (!freshV) return; b[0].textContent = 'Loading...'; location.replace(location.pathname + '?v=' + freshV); });
+    b[1].addEventListener('click', () => { freshNo = freshV; freshV = null; freshDraw(); }); // not said again for that version until the page is opened again
+    setTimeout(freshAsk, 3000); setInterval(freshAsk, FRESH_EVERY);
+    document.addEventListener('visibilitychange', freshAsk);
+    addEventListener('pageshow', (ev) => { if (ev.persisted) freshAsk(); });
   }
   const screenKey = () => [S.phase, S.day, S.areaN, S.sweep ? S.sweep.k + ':' + S.sweep.team.join('.') : ''].join('|');
   function toggle(arr, i) { const k = arr.indexOf(i); if (k >= 0) arr.splice(k, 1); else arr.push(i); }
@@ -7585,6 +7601,7 @@ const Scene = (function () {
   });
 
   sndSafe(() => SND.init({ key: SKEY, dead: sndDead }));
+  lbSafe(freshInit);
   bankNow(); // the savings, for the compound (an end screen counts its run when it is drawn), read first: a new run's pool takes the bunks bought
   if (!load()) fresh();
   else if (S.phase === 'pack') { try { gaveBack(); applyPeople(); } catch (e) {} } // your people may have changed since this run was saved at the car
