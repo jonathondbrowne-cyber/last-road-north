@@ -6694,6 +6694,7 @@ const Scene = (function () {
         if (sc != null ? !at.includes(sc) : !at.length) return 'pick';
         if (at.length < 2) return 'pick2';
         if (ex != null && plan.jobs[ex] !== 'rest') return 'tired';
+        if (!frGone.includes('watch') && plan.watch.length) return 'watch'; // what tires a gunner, and ways around it (2026-12-26, Jon): put away by Got it
         return 'check';
       }
       return E.exitNeeds(S).ok ? 'leave' : null;
@@ -6717,6 +6718,9 @@ const Scene = (function () {
     pick2: () => { const i = frSecond(); return i == null ? 'Send a second person: tap one. Two people carry more than one.' : `Send a second person: tap ${S.crew[i].name}. Two people carry more than one${E.skilled(S.crew[i], 'gunner') ? ', and a gunner almost never misses a shot' : ''}.`; },
     tired: () => { const n = S.crew[frTired()].name; return `${n} is exhausted but set to go to the clinic. Tap ${n}.`; },
     rest: () => { const n = S.crew[sel].name; return `Now tap Rest. Someone exhausted works and guards at half strength, and can collapse and lose health. A day of rest has ${n} fresh by morning.`; },
+    // engine: a night on watch is +1 tiredness and no sleep (finishDay); the default plan puts each gunner not exhausted on watch (defaultPlan);
+    // a far place without the cart is +1; walls and guards both add to the defense
+    watch: () => { const n = E.nameList(plan.watch.map((i) => S.crew[i].name)); return `${n} is on night watch: no sleep tonight, so ${n} wakes up more tired. The plan puts a gunner on watch every night. On longer runs, take turns on watch, rest whoever is worn out, and build walls so fewer need to guard.`; },
     check: () => 'The others stay at the base. Tap Check the plan.',
     go: () => 'Tap Go to start the day.',
     box: () => 'The medicine is in the drawers marked ? in this room. Tap them to open them.',
@@ -7628,7 +7632,7 @@ const Scene = (function () {
     const rings = []; for (const k of reach) { const d = a.sites[k].dist, r = rings[rings.length - 1]; if (r && r.d === d) r.ks.push(k); else rings.push({ d, ks: [k] }); }
     const sites = rings.map(({ d, ks }) => { const lit = ks.find((k) => E.hoursAt(S, a.sites[k]) > 0 && !a.sites[k].camp);
       return `<p class="ring"><b>${cap1(E.WORDS.dist[d])}</b>${lit == null ? '' : ` · ${E.sweepLight(S, a.sites[lit])} moves of light`}${d === 3 ? ` · <span class="w">more to find, one more of the dead${S.up.cart ? '' : ', a tiring walk'}</span>` : ''}</p><div class="board">${ks.map(siteBox).join('')}</div>`; }).join('');
-    const watchBox = `<div class="zone pc wide${picked != null ? ' target' : ''}" data-a="wzone" role="button" tabindex="0" aria-label="Night watch: ${plan.watch.length ? esc(E.nameList(plan.watch.map((i) => S.crew[i].name))) : 'nobody'}" aria-describedby="zd-watch">${scn(G, [['mv/f_sandbags', 1.25, 40, 4], ['mv/p_gunner', 1.25, 52, 12], ['moon', 0.75, 84, 38]], 'zp')}<div class="wrow"><div class="zt">Night watch</div><div class="toks">${plan.watch.length ? plan.watch.map((i) => tok(i, true)).join('') : '<span class="tag">Nobody is on watch.</span>'}</div></div><div class="zd" id="zd-watch">No sleep: they wake more tired.${pv.scoped ? ' Scoped rifle: the first 2 rounds count double.' : ''}${pv.braced ? ' Braced shield: stops the first wound or bite of a break-in.' : ''}</div></div>`;
+    const watchBox = `<div class="zone pc wide${S.first ? frAt('watch') : ''}${picked != null ? ' target' : ''}" data-a="wzone" role="button" tabindex="0" aria-label="Night watch: ${plan.watch.length ? esc(E.nameList(plan.watch.map((i) => S.crew[i].name))) : 'nobody'}" aria-describedby="zd-watch">${scn(G, [['mv/f_sandbags', 1.25, 40, 4], ['mv/p_gunner', 1.25, 52, 12], ['moon', 0.75, 84, 38]], 'zp')}<div class="wrow"><div class="zt">Night watch</div><div class="toks">${plan.watch.length ? plan.watch.map((i) => tok(i, true)).join('') : '<span class="tag">Nobody is on watch.</span>'}</div></div><div class="zd" id="zd-watch">No sleep: they wake more tired.${pv.scoped ? ' Scoped rifle: the first 2 rounds count double.' : ''}${pv.braced ? ' Braced shield: stops the first wound or bite of a break-in.' : ''}</div></div>`;
     // the person picked: who they are, what they hold, and the hand-overs (each button names the whole trade)
     let selbar = '';
     if (picked != null) {
@@ -7658,7 +7662,7 @@ const Scene = (function () {
     // the first run (2026-12-26): its own bubbles stand in for these, one at a time
     if (slotDay !== screenKey()) { slotDay = screenKey(); slotTips = S.first ? [] : ['plan', 'send'].filter(tipDue); }
     const slot = S.first ? null : tipDue('plan') ? 'plan' : tipDue('send') && idx.some((i) => E.siteOf(plan.jobs[i]) >= 0) ? 'send' : null;
-    const frUp = S.first && ['pick', 'place', 'pick2', 'tired', 'rest', 'check'].some(frDue);
+    const frUp = S.first && ['pick', 'place', 'pick2', 'tired', 'rest', 'watch', 'check'].some(frDue);
     const hint = frUp ? '' : `<div class="hint">${slotTips.map((id) => (id === slot && picked == null ? tipHtml(id, 'down') : `<p class="tip gone" aria-hidden="true">${tipIn(id)}</p>`)).join('')}<p class="sub${picked != null || slot ? ' gone' : ''}">Tap a person, then a box. ${PIPSAY}</p><p class="sub${picked != null ? '' : ' gone'}" aria-live="polite">${picked != null ? pickLine(picked) : ''}</p>${idx.length ? `<p class="sub gone" aria-hidden="true">${pickLine(longest)}</p>` : ''}</div>`;
     // pieces lying in a place with no box today (too far to reach): the box of a place says what lies there
     const lying = S.gear.filter((g) => g.at && !reach.includes(g.at.k));
@@ -7684,7 +7688,7 @@ const Scene = (function () {
     const crewPanel = S.first ? `<div class="panel dayplan"><div class="hr"><h2 id="dayh" tabindex="-1">Who does what today</h2>${moreBtn('plan', 'How it works', 'How it works: planning a day')}</div>
       ${hint}${frTip('pick', 'down gor')}${frTip('pick2', 'down')}${frTip('tired', 'down')}${crewCardsP}${areaP}${frTip('place', 'down')}${sites}${tooFar}
       ${selbar}${frTip('check', 'down')}${goBtn}
-      <div class="board">${watchBox}</div>${frTip('rest', 'down')}${baseP}${bench}${gearNote}${tonight}</div>` : `<div class="panel dayplan"><div class="hr"><h2 id="dayh" tabindex="-1">Who does what today</h2>${moreBtn('plan', 'How it works', 'How it works: planning a day')}</div>
+      ${frTip('watch', 'down')}<div class="board">${watchBox}</div>${frTip('rest', 'down')}${baseP}${bench}${gearNote}${tonight}</div>` : `<div class="panel dayplan"><div class="hr"><h2 id="dayh" tabindex="-1">Who does what today</h2>${moreBtn('plan', 'How it works', 'How it works: planning a day')}</div>
       ${hint}
       <div class="crew plan${S.crew.some((m, i) => m.hp > 0 && (m.bite || m.hp < C.MAX_HP || did.some((d) => d.i === i))) ? ' meds' : ''}">${S.crew.map((m, i) => card(i)).join('')}</div>
       <div class="board">${watchBox}</div>
@@ -8228,7 +8232,7 @@ const Scene = (function () {
   // minutes, the page asks for that file, past any saved copy. If it says another version, a line at the top offers to load it: never by itself,
   // never in a search (the line waits until the party is out). The game is saved as it is played, so a run goes on in the new page.
   // No file, no answer, or anything that is not a version: nothing is shown.
-  const VERSION = '33225cacf008', FRESH_EVERY = 600000, FRESH_GAP = 30000;
+  const VERSION = 'e8823d628099', FRESH_EVERY = 600000, FRESH_GAP = 30000;
   let freshV = null, freshNo = null, freshAt = -1e9;
   function freshAsk() {
     if (freshV || typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || document.hidden || now() < freshAt + FRESH_GAP) return;
@@ -8356,7 +8360,7 @@ const Scene = (function () {
     // a paper tip put away, or all of them asked back from a card: the game does not change either. The page is drawn again (what lay under a
     // tip moves up), so the spot is held for a second; from the keyboard the focus goes to the heading, where a second Enter does nothing
     // a first run's bubble put away (2026-12-26): as a paper tip, for this first run only
-    if (b.dataset.a === 'ftip') { if (!frGone.includes(b.dataset.k)) frGone.push(b.dataset.k); render(); ptGuard = pointed ? { x: ev.clientX, y: ev.clientY, id: '', at: now(), until: now() + 1000, all: true, sy: window.scrollY } : null; return; }
+    if (b.dataset.a === 'ftip') { if (!frGone.includes(b.dataset.k)) frGone.push(b.dataset.k); render(); if (S.first && S.phase === 'area' && !review) lbSafe(frShow); /* the next bubble in view */ ptGuard = pointed ? { x: ev.clientX, y: ev.clientY, id: '', at: now(), until: now() + 1000, all: true, sy: window.scrollY } : null; return; }
     if (b.dataset.a === 'tip' || b.dataset.a === 'tipsagain') { const again = b.dataset.a === 'tipsagain'; if (again && tipsBack) return;
       if (again) tipsShow(); else { tipDone(b.dataset.k); confirmNew = confirmOut = false; confirmRoad = null; goalsOpen = false; }
       render();
