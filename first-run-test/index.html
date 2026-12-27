@@ -1091,6 +1091,7 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
       buy: { food: 24, fuel: 20, ammo: 10, meds: 2, parts: 1, scrap: 5 }, crew: [0, 1, 2, 3],
       road: 'backroads', deck: ['bridge'], // only the bridge (2026-12-26): the stranger could join ("5 of 5 came home" when 4 set out) or leave with food and ammo, a muddle on a first run
       place: { type: 'field clinic', name: 'clinic', bias: 'meds' },
+      tired: 'medic', // starts exhausted (Liam): the first run teaches Rest by moving them there
     },
   };
   // each contract's job is an obstacle of its own: only at its job stop (never drawn), no hard way (someone has to bring the item out)
@@ -1547,6 +1548,7 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
     const F = CFG.FIRST, s = newGame(F.seed, { diff: 'easy' });
     s.first = 1; s.diff = 'first'; delete s.job;
     s.crew = F.crew.map((i) => s.pool[i]);
+    for (const m of s.crew) if (m.role === F.tired) m.fat = CFG.MAX_FAT; // the medic exhausted: the plan has them set to go, and the player moves them to Rest (2026-12-26)
     for (const k of Object.keys(CFG.ITEMS)) s.inv[k] = F.buy[k] || 0;
     const t = { type: F.place.type, name: F.place.name, bias: F.place.bias, dist: 1, known: true, landmark: true, work: 0, key: true, keyKnown: true, camp: null, loot: 1, danger: 0, water: false };
     s.area = { n: 0, road: 'towns', obstacle: 'first', sites: [t], fort: 0, heat: 0, days: 0, found: false, cover: 1, src: 'clean' };
@@ -6509,6 +6511,7 @@ const Scene = (function () {
       jobs[i] = E.skilled(m, 'mechanic') && S.car < C.CAR_NEED && S.daylight > 0 && m.fat < 3 ? 'repair' : 'rest';
       if (E.skilled(m, 'gunner') && m.fat < 3) watch.push(i);
     }
+    if (S.first && !S.area.found) { const ex = liveIdx().find((i) => S.crew[i].fat >= C.MAX_FAT); if (ex != null && S.area.sites[0]) jobs[ex] = 'site:0'; } // the first run: the exhausted one is set to go, for the player to move to Rest
     return { jobs, watch, build: null, fire: false, rations: 'full', ammo: 99, raidAmmo: 0, treat: [], heal: [] };
   }
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -6671,7 +6674,8 @@ const Scene = (function () {
     buy = { ...C.FIRST.buy }; picks = C.FIRST.crew.slice(); brief = false; board = false; place = null; frBrief = false; lbStop(); LBR.rec = null; LBR.unsaved = null;
   }
   // The step the first run is at, from the game itself (so a reload opens at the same step), and its bubble's words; null: no bubble here.
-  // pick: someone to send; place: the clinic for the one picked; check: Check the plan; go: Go on the check; box: the box of medicine in
+  // pick: the scout to send; place: the clinic for the one picked; pick2: a second to send; tired: the exhausted one set to go; rest: Rest
+  // for them; check: Check the plan; go: Go on the check; box: the box of medicine in
   // sight in the search; out: the box in hand, the way out to walk to; exit: at the way out, Leave; leave: the road home; road: the trouble on it
   function frStep() {
     if (!S || !S.first) return null;
@@ -6680,8 +6684,17 @@ const Scene = (function () {
       if (!a.found) {
         if (S.daylight <= 0 || !plan) return null;
         if (review) return 'go';
-        if (idx.some((i) => plan.jobs[i] === 'site:0')) return 'check';
-        return sel != null && idx.includes(sel) ? 'place' : 'pick';
+        // two go to the clinic, the scout first, then a second (the gunner); the exhausted one set to go too is moved to Rest
+        // (2026-12-26, Jon: "The example game should make you move more than one person. And it should also move someone in and out of rest and explain rest")
+        const ex = frTired(), sc = frScout(), at = idx.filter((i) => plan.jobs[i] === 'site:0' && i !== ex);
+        if (sel != null && idx.includes(sel)) {
+          if (sel === ex && plan.jobs[ex] !== 'rest') return 'rest';
+          if (sel !== ex && plan.jobs[sel] !== 'site:0' && at.length < 2) return 'place';
+        }
+        if (sc != null ? !at.includes(sc) : !at.length) return 'pick';
+        if (at.length < 2) return 'pick2';
+        if (ex != null && plan.jobs[ex] !== 'rest') return 'tired';
+        return 'check';
       }
       return E.exitNeeds(S).ok ? 'leave' : null;
     }
@@ -6694,9 +6707,16 @@ const Scene = (function () {
     return null;
   }
   const frScout = () => { const i = liveIdx().find((q) => E.skilled(S.crew[q], 'scout')); return i == null ? null : i; };
+  const frTired = () => { const i = liveIdx().find((q) => S.crew[q].fat >= C.MAX_FAT); return i == null ? null : i; }; // the first run's exhausted one (E.CFG.FIRST.tired)
+  // the second to send: the gunner, or anyone else neither the scout nor the exhausted one
+  const frSecond = () => { const sc = frScout(), ex = frTired(), ok = liveIdx().filter((q) => q !== sc && q !== ex && plan.jobs[q] !== 'site:0'); const g = ok.find((q) => E.skilled(S.crew[q], 'gunner')); return g != null ? g : ok.length ? ok[0] : null; };
+  const frCard = (i) => (frDue('pick') && i === frScout()) || (frDue('pick2') && i === frSecond()) || (frDue('tired') && i === frTired()) ? ' frat' : '';
   const FRTIP = {
     pick: () => { const i = frScout(); return i == null ? 'Tap a person to pick them.' : `Tap ${S.crew[i].name}. A scout wakes fewer of the dead and hears which rooms they are in.`; },
     place: () => `Now tap the clinic. ${S.crew[sel].name} spends the day searching it.`,
+    pick2: () => { const i = frSecond(); return i == null ? 'Send a second person: tap one. Two people carry more than one.' : `Send a second person: tap ${S.crew[i].name}. Two people carry more than one${E.skilled(S.crew[i], 'gunner') ? ', and a gunner almost never misses a shot' : ''}.`; },
+    tired: () => { const n = S.crew[frTired()].name; return `${n} is exhausted but set to go to the clinic. Tap ${n}.`; },
+    rest: () => { const n = S.crew[sel].name; return `Now tap Rest. Someone exhausted works and guards at half strength, and can collapse and lose health. A day of rest has ${n} fresh by morning.`; },
     check: () => 'The others stay at the base. Tap Check the plan.',
     go: () => 'Tap Go to start the day.',
     box: () => 'The medicine is in the drawers marked ? in this room. Tap them to open them.',
@@ -7584,7 +7604,7 @@ const Scene = (function () {
     // description for a screen reader (its label is only the name and who is in it). art: [ground, pieces]; wide: a box of a whole row, its
     // picture at the left of its name
     const zone = (j, name, art, words, ok, wide) => { const who = idx.filter((i) => plan.jobs[i] === j).sort((x, y) => rank(x) - rank(y)), did = 'zd-' + String(j).replace(/[^a-z0-9]/gi, '-'), pic = scn(art[0], art[1], 'zp' + plate(art[0])), title = `<div class="zt">${name}</div>`, slim = j === 'water' && fullW;
-      return `<div class="zone pc${wide ? ' wide' : ''}${slim ? ' slim' : ''}${S.first && j === 'site:0' ? frAt('place') : ''}${picked != null && ok ? ' target' : ''}${ok ? '' : ' off'}" data-a="zone" data-k="${j}" role="button" tabindex="0"${ok ? '' : ' aria-disabled="true"'} aria-label="${esc(name)}${who.length ? ': ' + esc(E.nameList(who.map((i) => S.crew[i].name))) : ''}" aria-describedby="${did}">${wide ? pic + title : title + pic}<div class="zd" id="${did}">${words}</div>${who.length ? `<div class="toks">${who.map((i) => tok(i)).join('')}</div>` : ''}</div>`; };
+      return `<div class="zone pc${wide ? ' wide' : ''}${slim ? ' slim' : ''}${S.first && j === 'site:0' ? frAt('place') : S.first && j === 'rest' ? frAt('rest') : ''}${picked != null && ok ? ' target' : ''}${ok ? '' : ' off'}" data-a="zone" data-k="${j}" role="button" tabindex="0"${ok ? '' : ' aria-disabled="true"'} aria-label="${esc(name)}${who.length ? ': ' + esc(E.nameList(who.map((i) => S.crew[i].name))) : ''}" aria-describedby="${did}">${wide ? pic + title : title + pic}<div class="zd" id="${did}">${words}</div>${who.length ? `<div class="toks">${who.map((i) => tok(i)).join('')}</div>` : ''}</div>`; };
     const G = groundOf(landNow()), planks = 'mv/f_plank', noLight = 'Needs daylight.', points = !a.found && a.sites.some((t) => t.key && !t.keyKnown); // points: a scout still has a place to point to (not once every place the item could be is marked: at the job, from arrival)
     const benching = idx.some((i) => plan.jobs[i] === 'build'), hurtNow = idx.some((i) => S.crew[i].hp < C.MAX_HP);
     const base = [
@@ -7595,7 +7615,9 @@ const Scene = (function () {
       zone('rest', 'Rest', [planks, [['mv/f_bed', 1.5, 50, 9]]], dark ? 'Sleep comes later for those not on watch.' : pv.water ? `Sheds fatigue.${hurtNow ? ' ' + healWords() : ''}` : 'Sheds fatigue. Nobody heals tonight without water.', true, true),
       // a row of its own under Rest, as short as its words: beside Rest it made Rest's names wrap. With the cans full it is one low, dim line
       needW ? zone('water', 'Fetch water', [G, [['water', 1.5, 50, 12]]], fullW ? `Cans full: ${C.WATER.cans} days.` : `${cap1(cansWords(pv.drink.have))}. ${dark ? 'Fetching needs daylight.' : wt ? `Fill them (${C.WATER.cans} days) at the ${esc(wt.name)}, ${E.WORDS.dist[wt.dist]}.` : 'No place with water can be reached and left before dark today.'}`, !dark && !!wt && !fullW, true) : '',
-    ].join('');
+    ];
+    if (S.first) base.unshift(base.splice(4, 1)[0]); // the first run: Rest first, under its bubble
+    const baseB = base.join('');
     // every place that can be reached today has a box; the rest are one line under them, unless someone is still set to go there
     const reach = a.sites.map((t, k) => k).filter((k) => E.hoursAt(S, a.sites[k]) > 0 || idx.some((i) => plan.jobs[i] === 'site:' + k)), gone = a.sites.map((t, k) => k).filter((k) => !reach.includes(k));
     const tooFar = gone.length ? `<p class="sub far">${reach.length ? 'Too far to reach and get back before dark today' : 'Nowhere can be reached and left before dark today'}: ${esc(E.nameList(gone.map((k) => 'the ' + a.sites[k].name + (E.fallenAt(S, k) && E.fallenAt(S, k).dead ? ' (your dead and their gear)' : ''))))}.</p>` : '';
@@ -7627,7 +7649,7 @@ const Scene = (function () {
       if (m.hp <= 0) return `<div class="man dead ${m.role}"><div class="n"><span>${esc(m.name)}</span><span class="tag">dead</span></div></div>`;
       const g = held(i), hurt = m.bite || m.hp < C.MAX_HP || did.some((d) => d.i === i);
       const bt = m.bite ? `<div class="bt">Bitten, ${m.bite} night${m.bite > 1 ? 's' : ''} left</div>` : did.some((d) => d.i === i && d.kind === 'bite') ? '<div class="bt ok">Bite cut out</div>' : '';
-      return `<div class="man ${m.role}${m.bite ? ' bit' : ''}${picked === i ? ' sel' : ''}${S.first && i === frScout() ? frAt('pick') : ''}"><button class="pick" data-a="sel" data-k="${i}" aria-pressed="${picked === i}" aria-label="${esc(m.name)}: ${esc(jobText(i).toLowerCase())}, ${plan.watch.includes(i) ? 'on watch tonight' : 'sleeps tonight'}${picked === i ? ', picked' : ''}">${sp(manPic(m), 1.5)}<span class="n"><span>${esc(m.name)}</span>${pips(m)}</span><span class="r">${esc(roleWord(m))} · ${fatWord(m.fat)}${g ? ' · ' + esc(E.pieceName(g)) : ''}</span>${S.first && ROLE1[m.role] ? `<span class="r frr">${esc(ROLE1[m.role])}</span>` : ''}</button>${bt}${hurt ? `<div class="wmeds">${medBtns(i)}</div>` : ''}</div>`; };
+      return `<div class="man ${m.role}${m.bite ? ' bit' : ''}${picked === i ? ' sel' : ''}${S.first ? frCard(i) : ''}"><button class="pick" data-a="sel" data-k="${i}" aria-pressed="${picked === i}" aria-label="${esc(m.name)}: ${esc(jobText(i).toLowerCase())}, ${plan.watch.includes(i) ? 'on watch tonight' : 'sleeps tonight'}${picked === i ? ', picked' : ''}">${sp(manPic(m), 1.5)}<span class="n"><span>${esc(m.name)}</span>${pips(m)}</span><span class="r">${esc(roleWord(m))} · ${fatWord(m.fat)}${g ? ' · ' + esc(E.pieceName(g)) : ''}</span>${S.first && ROLE1[m.role] ? `<span class="r frr">${esc(ROLE1[m.role])}</span>` : ''}</button>${bt}${hurt ? `<div class="wmeds">${medBtns(i)}</div>` : ''}</div>`; };
     // the lines of the hint share one spot and a hidden line keeps its room: a third, always hidden, holds the line for the longest name, so a pick or a put-down never changes the hint's height
     const pickLine = (i) => { const n = esc(S.crew[i].name); return `<b class="f2">${n} is picked.</b> Tap a box, or Night watch. Tap ${n} again to put them down.${S.gear.length ? ' Gear is under the last box.' : ''}`; };
     const longest = idx.reduce((a, i) => (S.crew[i].name.length > S.crew[a].name.length ? i : a), idx[0]);
@@ -7636,7 +7658,7 @@ const Scene = (function () {
     // the first run (2026-12-26): its own bubbles stand in for these, one at a time
     if (slotDay !== screenKey()) { slotDay = screenKey(); slotTips = S.first ? [] : ['plan', 'send'].filter(tipDue); }
     const slot = S.first ? null : tipDue('plan') ? 'plan' : tipDue('send') && idx.some((i) => E.siteOf(plan.jobs[i]) >= 0) ? 'send' : null;
-    const frUp = S.first && (frDue('pick') || frDue('place') || frDue('check'));
+    const frUp = S.first && ['pick', 'place', 'pick2', 'tired', 'rest', 'check'].some(frDue);
     const hint = frUp ? '' : `<div class="hint">${slotTips.map((id) => (id === slot && picked == null ? tipHtml(id, 'down') : `<p class="tip gone" aria-hidden="true">${tipIn(id)}</p>`)).join('')}<p class="sub${picked != null || slot ? ' gone' : ''}">Tap a person, then a box. ${PIPSAY}</p><p class="sub${picked != null ? '' : ' gone'}" aria-live="polite">${picked != null ? pickLine(picked) : ''}</p>${idx.length ? `<p class="sub gone" aria-hidden="true">${pickLine(longest)}</p>` : ''}</div>`;
     // pieces lying in a place with no box today (too far to reach): the box of a place says what lies there
     const lying = S.gear.filter((g) => g.at && !reach.includes(g.at.k));
@@ -7655,18 +7677,18 @@ const Scene = (function () {
       : `<div class="tonight"><span>Tonight: ${Math.round(pv.p * 100)}% they come</span><b class="verdict ${v[0]}">${v[1]}</b>${pv.guards ? '' : `<b class="verdict ${v[0] === 'good' ? 'warn' : 'bad'}">Nobody on watch</b>`}${pv.water ? '' : '<b class="verdict bad">No water</b>'}</div>`;
     const goBtn = `<button class="go${S.first ? frAt('check') : ''}" data-a="review">Check the plan, then go<small>${out ? `${out} going out` : 'Nobody going out'} · ${plan.watch.length ? E.nameList(plan.watch.map((i) => S.crew[i].name)) + ' on watch' : 'nobody on watch'}</small></button>`;
     const crewCardsP = `<div class="crew plan${S.crew.some((m, i) => m.hp > 0 && (m.bite || m.hp < C.MAX_HP || did.some((d) => d.i === i))) ? ' meds' : ''}">${S.crew.map((m, i) => card(i)).join('')}</div>`;
-    const baseP = `<div class="hr"><h3>At the base <span class="sub">${dark ? 'no light left, ' : ''}${['no cover', 'some cover', 'strong cover'][a.cover]}, ${baseWater()}</span></h3>${moreBtn('jobs', 'About jobs', 'About jobs at the base')}</div><div class="board">${base}</div>`;
+    const baseP = `<div class="hr"><h3>At the base <span class="sub">${dark ? 'no light left, ' : ''}${['no cover', 'some cover', 'strong cover'][a.cover]}, ${baseWater()}</span></h3>${moreBtn('jobs', 'About jobs', 'About jobs at the base')}</div><div class="board">${baseB}</div>`;
     const areaP = `<div class="hr"><h3>Out in the area</h3>${moreBtn('places', 'About places', 'About places in the area')}</div>`;
     // the first run (2026-12-26): what its bubbles point at comes first, in the order they come (the person, the clinic, Check the plan), and
     // the rest of the plan after it, all of it working as it always does
     const crewPanel = S.first ? `<div class="panel dayplan"><div class="hr"><h2 id="dayh" tabindex="-1">Who does what today</h2>${moreBtn('plan', 'How it works', 'How it works: planning a day')}</div>
-      ${hint}${frTip('pick', 'down gor')}${crewCardsP}${areaP}${frTip('place', 'down')}${sites}${tooFar}
+      ${hint}${frTip('pick', 'down gor')}${frTip('pick2', 'down')}${frTip('tired', 'down')}${crewCardsP}${areaP}${frTip('place', 'down')}${sites}${tooFar}
       ${selbar}${frTip('check', 'down')}${goBtn}
-      <div class="board">${watchBox}</div>${baseP}${bench}${gearNote}${tonight}</div>` : `<div class="panel dayplan"><div class="hr"><h2 id="dayh" tabindex="-1">Who does what today</h2>${moreBtn('plan', 'How it works', 'How it works: planning a day')}</div>
+      <div class="board">${watchBox}</div>${frTip('rest', 'down')}${baseP}${bench}${gearNote}${tonight}</div>` : `<div class="panel dayplan"><div class="hr"><h2 id="dayh" tabindex="-1">Who does what today</h2>${moreBtn('plan', 'How it works', 'How it works: planning a day')}</div>
       ${hint}
       <div class="crew plan${S.crew.some((m, i) => m.hp > 0 && (m.bite || m.hp < C.MAX_HP || did.some((d) => d.i === i))) ? ' meds' : ''}">${S.crew.map((m, i) => card(i)).join('')}</div>
       <div class="board">${watchBox}</div>
-      <div class="hr"><h3>At the base <span class="sub">${dark ? 'no light left, ' : ''}${['no cover', 'some cover', 'strong cover'][a.cover]}, ${baseWater()}</span></h3>${moreBtn('jobs', 'About jobs', 'About jobs at the base')}</div><div class="board">${base}</div>
+      <div class="hr"><h3>At the base <span class="sub">${dark ? 'no light left, ' : ''}${['no cover', 'some cover', 'strong cover'][a.cover]}, ${baseWater()}</span></h3>${moreBtn('jobs', 'About jobs', 'About jobs at the base')}</div><div class="board">${baseB}</div>
       <div class="hr"><h3>Out in the area</h3>${moreBtn('places', 'About places', 'About places in the area')}</div>${sites}${tooFar}
       ${selbar}
       ${bench}${gearNote}
@@ -8206,7 +8228,7 @@ const Scene = (function () {
   // minutes, the page asks for that file, past any saved copy. If it says another version, a line at the top offers to load it: never by itself,
   // never in a search (the line waits until the party is out). The game is saved as it is played, so a run goes on in the new page.
   // No file, no answer, or anything that is not a version: nothing is shown.
-  const VERSION = '190814eaa26c', FRESH_EVERY = 600000, FRESH_GAP = 30000;
+  const VERSION = '33225cacf008', FRESH_EVERY = 600000, FRESH_GAP = 30000;
   let freshV = null, freshNo = null, freshAt = -1e9;
   function freshAsk() {
     if (freshV || typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || document.hidden || now() < freshAt + FRESH_GAP) return;
