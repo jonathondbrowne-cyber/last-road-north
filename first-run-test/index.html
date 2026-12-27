@@ -6672,7 +6672,7 @@ const Scene = (function () {
   }
   // The step the first run is at, from the game itself (so a reload opens at the same step), and its bubble's words; null: no bubble here.
   // pick: someone to send; place: the clinic for the one picked; check: Check the plan; go: Go on the check; box: the box of medicine in
-  // sight in the search (the search's own tips teach the rest); leave: the road home; road: the trouble on it
+  // sight in the search; out: the box in hand, the way out to walk to; exit: at the way out, Leave; leave: the road home; road: the trouble on it
   function frStep() {
     if (!S || !S.first) return null;
     if (S.phase === 'area') {
@@ -6685,7 +6685,11 @@ const Scene = (function () {
       }
       return E.exitNeeds(S).ok ? 'leave' : null;
     }
-    if (S.phase === 'sweep') { const v = E.sweepView(S, true), c = v && v.map.cont.find((q) => q.key); return c && !c.open && !S.area.found && v.conts[v.map.cont.indexOf(c)].seen ? 'box' : null; }
+    if (S.phase === 'sweep') {
+      const v = E.sweepView(S, true); if (!v) return null;
+      if (S.area.found && S.sweep.key != null) return v.atExit ? 'exit' : 'out'; // the medicine in hand (2026-12-26: the bubbles stopped here, and a new player was left with no word on how to get out)
+      const c = v.map.cont.find((q) => q.key); return c && !c.open && !S.area.found && v.conts[v.map.cont.indexOf(c)].seen ? 'box' : null;
+    }
     if (S.phase === 'event') return 'road';
     return null;
   }
@@ -6696,6 +6700,8 @@ const Scene = (function () {
     check: () => 'The others stay at the base. Tap Check the plan.',
     go: () => 'Tap Go to start the day.',
     box: () => 'The medicine is in the drawers marked ? in this room. Tap them to open them.',
+    out: () => 'You have the medicine. Now walk back out: tap the arrow marked OUT at the bottom of the map.',
+    exit: () => 'You made it to the way out. Tap Leave with what you carry to get out with the medicine.',
     leave: () => 'A quiet night. The road home is open: tap Leave.',
     road: () => 'Trouble on the road. Pick an answer: what it costs is on the button.',
   };
@@ -7842,7 +7848,7 @@ const Scene = (function () {
     const about = offeredOf(v).map((p) => `<p class="sub kitrow"><b>${esc(cap1(p.name))}.</b> ${esc(p.text)}${worseWords(v, p)}</p>`).join('');
     const kit = v.held.map((g) => `<span class="chip kit">${sp(gearPic(g.name), 0.75)} ${esc(g.who)}: ${esc(g.name)}${g.kind === 'shield' ? (v.shield && v.shield.ready ? ', ready' : ', spent for this trip') : ''}</span>`).join('') + v.haul.map((g) => `<span class="chip">carrying home: ${esc(g.name)} <b>${g.wt}</b></span>`).join('');
     const out = v.atExit
-      ? `<button ${nothing ? '' : 'class="go" '}data-a="out">${nothing ? `${confirmOut ? 'Tap again: go back with nothing' : 'Leave'}<small>carrying nothing</small>` : 'Leave with what you carry'}</button>`
+      ? `<button ${nothing ? '' : `class="go${S.first ? frAt('exit') : ''}" `}data-a="out">${nothing ? `${confirmOut ? 'Tap again: go back with nothing' : 'Leave'}<small>carrying nothing</small>` : 'Leave with what you carry'}</button>`
       : `<p class="way">Way out: the arrow marked OUT, ${v.toExit} step${s1(v.toExit)}.</p>`;
     const hold = `<button data-a="wait">Hold still<small>${dark ? `1 of your last ${left} move${s1(left)}` : '1 move'}; you get the first swing</small></button>`;
     // with the dead in sight Hold still sits right under the fight rows, as one short line so the container below stays close
@@ -7858,13 +7864,15 @@ const Scene = (function () {
     const tip0 = tipDue('walk') ? 'walk' : tipDue('sleep') && foes && !awake ? 'sleep' : tipDue('fight') && foes && (awake || near) ? 'fight' : tipDue('keep') && !foes && !boxed && !nothing ? 'keep' : null;
     // the first run (2026-12-26): the box of medicine in sight has its own bubble, under the map it is about; only how to walk and a fight
     // come before it, and the others wait for it
-    const frBox = S.first && frDue('box') && tip0 !== 'walk' && !(tip0 === 'fight' && (awake || near)), tip = frBox ? null : tip0;
+    // (and after it, the way out and Leave: out, exit)
+    const frSw = S.first ? ['box', 'out', 'exit'].find(frDue) : null, frBox = !!frSw && tip0 !== 'walk' && !(tip0 === 'fight' && (awake || near)), tip = frBox ? null : tip0;
+    const frOut = frBox && frSw === 'exit' ? frTip('exit', 'down') : '';
     const tipAt = (id, at) => (tip === id ? tipHtml(id, at, v.rifle) : ''), tipTop = short ? '' : tipAt('walk', 'up map'), tipMid = short ? '' : tipAt('sleep', 'down') + tipAt('fight', 'down') + tipAt('keep', 'down'), tipLow = short && tip ? tipHtml(tip, tip === 'walk' ? 'bare map' : 'up', v.rifle) : '';
     const marks = marksHere(v), past = older ? moreBtn('slog', 'What happened here') : '';
     return `<div class="panel sweep" data-sweep="1">
-      ${frBox ? frTip('box', 'up map') : ''}${tipTop}<div class="log" aria-live="polite">${msgs}</div>
-      ${tipMid}${fight}${v.foes.length ? (v.atExit ? `<div class="act${dark ? ' dk' : ''}">${out}${hold}</div>` : `<div class="act one">${holdNow}</div>`) + tipLow + medRow : ''}${lock}${box}${floor}
-      ${v.foes.length ? '' : tipLow}${v.foes.length ? (v.atExit ? '' : out) : `<div class="act${dark ? ' dk' : ''}">${out}${hold}</div>${medRow}`}
+      ${frBox && frSw !== 'exit' ? frTip(frSw, 'up map') : ''}${tipTop}<div class="log" aria-live="polite">${msgs}</div>
+      ${tipMid}${fight}${v.foes.length ? (v.atExit ? `${frOut}<div class="act${dark ? ' dk' : ''}">${out}${hold}</div>` : `<div class="act one">${holdNow}</div>`) + tipLow + medRow : ''}${lock}${box}${floor}
+      ${v.foes.length ? '' : tipLow}${v.foes.length ? (v.atExit ? '' : out) : `${frOut}<div class="act${dark ? ' dk' : ''}">${out}${hold}</div>${medRow}`}
       ${about}${lamp}
       <div class="hr pl"><h2 id="siteh" tabindex="-1">${esc(cap1(t.name))}</h2>${moreBtn('search', 'How a search works')}</div>
       <div class="keys n${marks.length}">${marks.map((k) => `<div class="key">${keyImg(k)}<span><span class="vh">On the map, ${MARKW[k][1]}: </span>${MARKW[k][0]}</span></div>`).join('')}</div>
@@ -8198,7 +8206,7 @@ const Scene = (function () {
   // minutes, the page asks for that file, past any saved copy. If it says another version, a line at the top offers to load it: never by itself,
   // never in a search (the line waits until the party is out). The game is saved as it is played, so a run goes on in the new page.
   // No file, no answer, or anything that is not a version: nothing is shown.
-  const VERSION = '4a6cc9fbe871', FRESH_EVERY = 600000, FRESH_GAP = 30000;
+  const VERSION = '190814eaa26c', FRESH_EVERY = 600000, FRESH_GAP = 30000;
   let freshV = null, freshNo = null, freshAt = -1e9;
   function freshAsk() {
     if (freshV || typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || document.hidden || now() < freshAt + FRESH_GAP) return;
