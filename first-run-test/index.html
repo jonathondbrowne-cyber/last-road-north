@@ -6720,7 +6720,7 @@ const Scene = (function () {
     rest: () => { const n = S.crew[sel].name; return `Now tap Rest. Someone exhausted works and guards at half strength, and can collapse and lose health. A day of rest has ${n} fresh by morning.`; },
     // engine: a night on watch is +1 tiredness and no sleep (finishDay); the default plan puts each gunner not exhausted on watch (defaultPlan);
     // a far place without the cart is +1; walls and guards both add to the defense
-    watch: () => { const n = E.nameList(plan.watch.map((i) => S.crew[i].name)); return `${n} is on night watch: no sleep tonight, so ${n} wakes up more tired. The plan puts a gunner on watch every night. On longer runs, take turns on watch, rest whoever is worn out, and build walls so fewer need to guard.`; },
+    watch: () => { const n = E.nameList(plan.watch.map((i) => S.crew[i].name)); return `${n} is on night watch: no sleep tonight, so ${n} wakes up more tired. The plan puts a gunner on watch every night until the gunner is exhausted. On longer runs, take turns on watch, rest whoever is worn out, and build walls so fewer need to guard.`; },
     check: () => 'The others stay at the base. Tap Check the plan.',
     go: () => 'Tap Go to start the day.',
     box: () => 'The medicine is in the drawers marked ? in this room. Tap them to open them.',
@@ -7026,19 +7026,18 @@ const Scene = (function () {
   // the first run for anyone, from here (2026-12-26): off while a real run is under way (it is never touched)
   const frBtn = () => (S.phase === 'pack' ? '<button class="again" data-a="fplay">Play the first run<small>Short, with help. Your savings and runs stay as they are.</small></button>' : '<button class="again" disabled>Play the first run<small>Finish or abandon the run you are on first.</small></button>');
   // The story so far in full (2026-12-26, Jon: "The story so far is too short and not compelling"): the world, the compound, the five jobs as
-  // this spring's troubles (each is a job on the board: the clinic, the depot, the armory, the yard, the tanker), the crews, scrip, and what
-  // the player does. Every fact is the game's: two years, no name, the council, 4 to 6 in a car, the roles, scrip paper outside, the herd
-  const STORY = [
+  // this spring's troubles (each is a job on the board: the clinic, the depot, the tanker, the armory, the yard), the crews, what the player
+  // does, scrip. Every fact is the game's: two years, the council, 4 to 6 in a car, the roles, barter outside the walls, the herd. The
+  // compound is its name (Jon, 2026-12-27: "It is named because people call it the compound"), so nothing says it has none. Word for word
+  // in tools/light-words.cjs for the checks
+  const STORY = () => [
     'Two years ago the dead rose. By the end of that first summer the cities were lost. The people who lived through it built walls around whatever they could hold, and the roads between those walls belong to the dead.',
-    'Your home is one of those places. Nobody ever gave it a name, so everyone calls it the compound. It has a well, a generator for the wall lights and the pump, and a council that runs things.',
-    'This spring everything is running short at once. A fever is going through the ward and the medicine is gone. The seed grain was eaten over the winter. The generator ran out of diesel. The radio picks up the towns up north, but they talk in code. And the last crew that went north never came back.',
-    'What the compound needs is still out there, in the clinics, depots and armories up north. It is still there because the dead are still inside.',
-  ];
-  const STORY2 = () => [
-    `So the council hires road crews: ${C.TEAM.min} to ${C.TEAM.max} people and a car, paid to go out and bring back what the compound needs. Shooters, mechanics, medics and scouts. Each one names a price, and the more they can do, the more they cost.`,
+    'Your home is one of those places, and people call it the compound. It has a well, a generator for the wall lights and the pump, and a council that runs things.',
+    'This spring everything is running short at once. A fever is going through the compound and the medicine ran out, the seed grain was eaten over the winter, and the generator is out of diesel. The radio picks up the towns up north, but they talk in code. The last crew that went north never came back.',
+    `What the compound needs is up north, in clinics, depots and armories with the dead still inside, so the council hires road crews to go and get it. A crew is ${C.TEAM.min} to ${C.TEAM.max} people in one car who go out for pay, like shooters, mechanics, medics and scouts. Each names their price, and the more they can do, the more they cost.`,
     'You run a crew. You choose the job, the people, what goes in the car and which road to take. Out there you decide who searches, who rests and who keeps watch through the night. Stay out too long and the herd finds you.',
   ];
-  CARDS.story = () => ({ title: 'The story so far', long: true, col: 34, pic: big('compound', []), words: STORY.map((t) => para(esc(t))).join('') + STORY2().map((t) => para(esc(t))).join('') + fact(sp('scrip', 1.5), para('The council pays in scrip. Inside the walls it buys food, fuel, ammo and a bed. Outside, it is paper: people out there trade what they have or take what they want.') + para('Each run adds what it made to your savings and takes off what it lost.')) + frBtn() + tipsBtn() });
+  CARDS.story = () => ({ title: 'The story so far', long: true, col: 34, pic: big('compound', []), words: STORY().map((t) => para(esc(t))).join('') + fact(sp('scrip', 1.5), para('The council pays in scrip. Inside the walls it buys food, fuel, ammo and a bed. Outside the walls people barter or steal, and scrip is only paper.') + para('Each run adds what it made to your savings and takes off what it lost.')) + frBtn() + tipsBtn() });
   const door = (act, words, art, go, cls) => `<button class="door${go ? ' go' : ''}${cls || ''}" data-a="${act}">${art}<span>${words}</span></button>`;
   function homeHtml() {
     const pic = lbSafe(() => Scene.homePic(homeLook(bank), onHome)) || '', alt = "The compound's yard, its wall and its gate.";
@@ -8245,7 +8244,7 @@ const Scene = (function () {
   // minutes, the page asks for that file, past any saved copy. If it says another version, a line at the top offers to load it: never by itself,
   // never in a search (the line waits until the party is out). The game is saved as it is played, so a run goes on in the new page.
   // No file, no answer, or anything that is not a version: nothing is shown.
-  const VERSION = '37f2dc24a7cd', FRESH_EVERY = 600000, FRESH_GAP = 30000;
+  const VERSION = '1b430eb76743', FRESH_EVERY = 600000, FRESH_GAP = 30000;
   let freshV = null, freshNo = null, freshAt = -1e9;
   function freshAsk() {
     if (freshV || typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || document.hidden || now() < freshAt + FRESH_GAP) return;
