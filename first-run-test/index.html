@@ -7030,7 +7030,7 @@ const Scene = (function () {
   // the player does. Every fact is the game's: two years, no name, the council, 4 to 6 in a car, the roles, scrip paper outside, the herd
   const STORY = [
     'Two years ago the dead rose. By the end of that first summer the cities were lost. The people who lived through it built walls around whatever they could hold, and the roads between those walls belong to the dead.',
-    'Your home is one of those places. Nobody ever gave it a name, so everyone calls it the compound. It has a well, a generator for the wall lights and the pump, and a council that decides who eats first when food runs short.',
+    'Your home is one of those places. Nobody ever gave it a name, so everyone calls it the compound. It has a well, a generator for the wall lights and the pump, and a council that runs things.',
     'This spring everything is running short at once. A fever is going through the ward and the medicine is gone. The seed grain was eaten over the winter. The generator ran out of diesel. The radio picks up the towns up north, but they talk in code. And the last crew that went north never came back.',
     'What the compound needs is still out there, in the clinics, depots and armories up north. It is still there because the dead are still inside.',
   ];
@@ -8245,7 +8245,7 @@ const Scene = (function () {
   // minutes, the page asks for that file, past any saved copy. If it says another version, a line at the top offers to load it: never by itself,
   // never in a search (the line waits until the party is out). The game is saved as it is played, so a run goes on in the new page.
   // No file, no answer, or anything that is not a version: nothing is shown.
-  const VERSION = 'f61bcad8f0c6', FRESH_EVERY = 600000, FRESH_GAP = 30000;
+  const VERSION = '37f2dc24a7cd', FRESH_EVERY = 600000, FRESH_GAP = 30000;
   let freshV = null, freshNo = null, freshAt = -1e9;
   function freshAsk() {
     if (freshV || typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || document.hidden || now() < freshAt + FRESH_GAP) return;
