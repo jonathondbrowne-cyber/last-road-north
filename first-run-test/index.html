@@ -272,14 +272,20 @@ main:has(.panel.compound), main:has(.panel.shop), main:has(.panel.bunks), main:h
 .items { display: flex; flex-direction: column; gap: 5px; }
 .item { display: grid; grid-template-columns: minmax(0, 1fr) 6em; column-gap: 8px; align-items: center; padding: 4px 6px 4px 8px; background: #332f28; border: 1px solid #575042; border-radius: 6px; }
 .item.pic { grid-template-columns: 48px minmax(0, 1fr) 6em; }
+.item .gp { display: flex; align-items: center; justify-content: center; width: 48px; min-height: 30px; }
+/* the things for the road (2026-12-27): five rows on the tab One run, so on a small screen their picture and button give way to the words */
+@media (max-width: 380px), (orientation: landscape) and (max-height: 500px) {
+  .item.gear { grid-template-columns: 36px minmax(0, 1fr) 4.9em; column-gap: 7px; padding: 3px 5px; } .item.gear .gp { width: 36px; min-height: 26px; } .item.gear .iw { line-height: 1.2; } .item.gear .ctl button { padding: 4px 2px; }
+}
+@media (max-width: 340px) { .panel.shop .items:has(.gear) { gap: 3px; } .item.gear .iw b { font-size: 0.95rem; } }
 .item img, .item .tn { width: 48px; height: 24px; image-rendering: pixelated; display: block; }
 .item .iw { min-width: 0; line-height: 1.25; }
 .item .iw b { font-weight: 600; display: block; }
 .item .iw small { display: block; font-size: 0.82rem; color: var(--dust); }
 .item .ctl { display: flex; flex-direction: column; gap: 4px; }
 .item .ctl button { text-align: center; padding: 4px 6px; }
-.seg.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.seg.tabs button { padding: 4px 6px; text-align: center; line-height: 1.2; }
+.seg.tabs { display: grid; grid-template-columns: 1.15fr 1.35fr 1.1fr 0.85fr 0.8fr; gap: 4px; }
+.seg.tabs button { padding: 4px 2px; text-align: center; line-height: 1.2; white-space: nowrap; }
 .panel.shop .bar { display: contents; }
 /* the bunkhouse (2026-12-24, SPEC 3.2): its bunks row (a store row), then the records, one line each, 8 a page with the pager under them;
    on a phone on its side the records stand in two columns. The council's wall: its table of jobs by level, then its lines; on a phone on
@@ -311,7 +317,7 @@ table.jt td:not(:first-child), table.jt th:not(:first-child) { text-align: cente
   .panel.shop > .row > h2 { grid-column: 1; grid-row: 1; }
   .panel.shop > .row > button { grid-column: 3; grid-row: 1; }
   .panel.shop > .sav { grid-column: 2; grid-row: 1; }
-  .panel.shop > .bar { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 15em minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; }
+  .panel.shop > .bar { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 21em minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; }
   .panel.shop > .bar > .tabs { grid-row: 1 / span 2; }
   .panel.shop > .items { grid-column: 1 / -1; grid-row: 3; }
 }
@@ -441,6 +447,8 @@ button.rl .sub { font-size: 0.85rem; }
 .hint { display: grid; } .hint > * { grid-area: 1 / 1; } .hint .gone { visibility: hidden; }
 .alert { border-left: 4px solid var(--hazard); padding: 4px 8px; } .alert.bad { border-color: var(--blood); } .alert.good { border-color: var(--moss); }
 .alert .wmeds { padding: 6px 0 0; }
+.alert.adv { border-color: #e6ddc7; background: #3a352c; border-radius: 0 4px 4px 0; padding: 6px 8px 8px; } .alert.adv .wmeds { display: grid; grid-template-columns: 1fr; } .alert.adv .wmeds button { width: 100%; min-height: 44px; text-align: center; }
+@media (min-width: 480px) { .alert.adv { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 6px 8px; } .alert.adv .wmeds { padding: 0; min-width: 12em; } } /* Easy's advice (2026-12-27): the paper of the tips at its edge, so it reads as help and not as one more warning */
 button.med.bite { border-color: var(--blood); }
 button.med small { margin-top: 2px; line-height: 1.2; }
 .kitrow { border-left: 3px solid var(--hazard); padding-left: 8px; }
@@ -855,10 +863,11 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
     // Hard and 5 to 7 on Medium; 1 costs 3 to 4 and 2 to 4); the dead one and a quarter times (at one and a half the yard was 5 to 6 points under the
     // five's mean on Easy, where the job is the last stop) and the truck's fuel 4 (with 6 the yard was 4 to 5 points over 813b2f4 on Hard); the
     // deadline's pay a day on Easy 30 (at 20 a bot that ignores it lost 7 to 10% of the fee a win; now 10 to 14%, and 11 to 17% on Medium and
-    // Hard); the drums' pay a fuel 23, 19 and 33 (13.6, 18 and 17.7% of the fee a win, both bots, 8,000 games a level: what 15, 12 and 20
+    // Hard; 18 since 2026-12-27, when Easy became the level for someone new: at 30 the first-timer's bot lost 32% of the pay a win and made less than
+    // nothing by it, at 18 it loses 23%); the drums' pay a fuel 23, 19 and 33 (13.6, 18 and 17.7% of the fee a win, both bots, 8,000 games a level: what 15, 12 and 20
     // cut when every stop on the road spilled; review of jobs R1, docs/jobs-2026-12-22/README.md).
     CATCH: {
-      deadline: { day: { easy: 6, medium: 8, hard: 10 }, perDay: { easy: 30, medium: 24, hard: 40 } },
+      deadline: { day: { easy: 6, medium: 8, hard: 10 }, perDay: { easy: 18, medium: 24, hard: 40 } }, // a tenth of the pay a day on every level
       sacks: { fuel: 1 },
       raiders: { stretches: 1, event: 'ambush' },
       dead: { times: 1.25, truck: { fuel: 4, parts: 2 } },
@@ -1063,13 +1072,36 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
     // or 'round' (the job halfway, then home); it sets the words only. fee: what the job pays when it is done (since the compound,
     // 2026-12-23, what a run made or lost goes into the savings kept on the phone, sim/savings.js; still no rule reads it):
     // ($60,000 salaries + $30,000) over the careful plan's odds for the careful four, rounded to $10,000; in scrip since 2026-12-21 (divided by 500: $100,000, $120,000
-    // and $200,000 are 200, 240 and 400).
+    // and $200,000 are 200, 240 and 400; Easy pays 180 since 2026-12-27, said below).
     // The page builds each level's words from these numbers.
     DIFF: {
-      easy: { AREAS: 3, MAX_DAY: 15, herdDay: 9, loot: 1, night: 0, trip: 'oneway', fee: 200 },
+      // Easy's own three since 2026-12-27: until then it had Medium's dead and Medium's nights, too many for someone new (the numbers are in
+      // docs/easy-2026-12-27/README.md). The rules are the other levels' own, with fewer of the dead:
+      // dead: the share of the dead that stand in each place, never none. horde: the share of a night attack's strength (HORDE.spread, the night's
+      // luck, comes on top whole). hits: the most a break-in does to the crew and the stores with someone on watch (3 more with nobody); 4 without it.
+      // The fee was 200 until then: with Easy won nearly every time by someone who knows the game, 200 made it the best paid level a run.
+      easy: { AREAS: 3, MAX_DAY: 15, herdDay: 9, loot: 1, night: 0, trip: 'oneway', fee: 180, dead: 0.6, horde: 0.6, hits: 2 },
       medium: { AREAS: 4, MAX_DAY: 20, herdDay: 12, loot: 1, night: 0, trip: 'round', fee: 240 },
       hard: { AREAS: 5, MAX_DAY: 25, herdDay: 15, loot: 0.9, night: 0, trip: 'round', fee: 400 }, // night was -0.75 until 2026-12-18; Jon: no weaker nights on Hard (option A)
     },
+    // What the compound's store sells for the road (2026-12-27, docs/easy-2026-12-27/README.md): a thing that is kept stays small, a thing used
+    // up by one run may do more. Two kinds: kept ('kit:'), owned for good and in
+    // the car on every run from then on, each one small; and for one run ('run:', once), used up by the run it goes on, bigger, and a run takes
+    // onceMost of them. What each does, all of it when the car is loaded (pack), on top of the load:
+    //   inv: that much more in the car. up: the upgrade, from the first night on.
+    //   jackets: this many bites do not get through (bite).
+    // Names, prices and who owns what are the savings' (sim/savings.js); a run knows only s.store (setStore), and one without it plays as before.
+    // Every number was measured alone and all together (tools/store-measure.js, docs/easy-2026-12-27/README.md).
+    STORE: { onceMost: 1, items: {
+      'kit:meds': { inv: { meds: 1 } },
+      'kit:food': { inv: { food: 3 } },
+      'kit:ammo': { inv: { ammo: 2 } },
+      'run:ammo': { once: true, inv: { ammo: 6 } },
+      'run:fuel': { once: true, inv: { fuel: 3 } },
+      'run:meds': { once: true, inv: { meds: 3 } },
+      'run:jackets': { once: true, jackets: 3 },
+      'run:wires': { once: true, up: 'tripwires' },
+    } },
     // The first run (2026-12-26, docs/firstrun-2026-12-26/SPEC.md; Jon: "I want a guided first day with a short demo run. For an easy win and
     // guidance. Then they go into the full game"). An addition only: no real job reads any of it. A run made by firstGame() is marked s.first = 1
     // and has no s.job, so nothing of the five jobs (CONTRACTS, their catches, the board's levels, the fees) touches it, and it is in neither
@@ -1269,10 +1301,14 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
     m.hp = Math.max(0, m.hp - n);
     if (m.hp === 0) { m.bite = 0; s.deaths.push(cause); say(s, `${m.name} is dead (${cause}).`, 'bad'); dropGear(s, m); }
   }
-  function bite(s, m) {
-    if (!m || m.hp <= 0 || m.bite > 0) return;
+  // before: bitten before they joined (a stranger), so no jacket of the crew's stood in the way. Returns true if a leather jacket from the
+  // store (CFG.STORE, s.store.jackets) stopped it
+  function bite(s, m, before) {
+    if (!m || m.hp <= 0 || m.bite > 0) return false;
+    if (!before && s.store && s.store.jackets > 0) { s.store.jackets--; say(s, `${m.name}'s leather jacket stops a bite.${s.store.jackets ? '' : ' The jackets are torn and will not stop another.'}`, 'good'); return true; }
     m.bite = 2;
     say(s, `${m.name} has been bitten. Treat it within two nights.`, 'bad');
+    return false;
   }
   // "1 part", "2 parts", "1 med": the stock names are plural, a single thing is not
   const qty = (n, k) => `${n} ${n === 1 && (k === 'parts' || k === 'meds') ? k.slice(0, -1) : k}`;
@@ -1632,6 +1668,31 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
     s.pool = s.pool.slice(0, CFG.ROSTER.length).concat(own);
     return s;
   }
+  // what the crew takes from the compound's store (CFG.STORE): a list of ids, before the car is loaded. Ids the game does not know are left out,
+  // each counts once, and of the things for one run no more than onceMost. A run with none has no s.store
+  function setStore(s, ids) {
+    if (!s || s.phase !== 'pack' || s.first) return s;
+    const T = CFG.STORE, out = []; let once = 0;
+    for (const id of new Set(Array.isArray(ids) ? ids : [])) {
+      if (typeof id !== 'string' || !Object.prototype.hasOwnProperty.call(T.items, id) || (T.items[id].once && once++ >= T.onceMost)) continue;
+      out.push(id);
+    }
+    if (out.length) s.store = { ids: out }; else delete s.store;
+    return s;
+  }
+  // what the things from the store add, summed: { inv, ups, jackets }. The page shows it at Load the car, pack puts it in the car
+  function storeAdds(ids) {
+    const out = { inv: {}, ups: [], jackets: 0 };
+    for (const id of ids || []) { const it = CFG.STORE.items[id]; if (!it) continue; for (const k of Object.keys(it.inv || {})) out.inv[k] = (out.inv[k] || 0) + it.inv[k]; if (it.up) out.ups.push(it.up); out.jackets += it.jackets || 0; }
+    return out;
+  }
+  // the same in words, as the page says it at Load the car and the first morning's news does: "6 ammo, 1 med and leather jackets"
+  function storeWords(ids) {
+    const a = storeAdds(ids), L = Object.keys(CFG.ITEMS).filter((k) => a.inv[k]).map((k) => qty(a.inv[k], k));
+    for (const u of a.ups) L.push(CFG.UPGRADES[u].label.toLowerCase());
+    if (a.jackets) L.push('leather jackets');
+    return nameList(L);
+  }
   function pack(s, buy, picks) {
     if (s.phase !== 'pack' || !packCost(buy).ok) return s;
     if (picks) { const u = [...new Set(picks)].filter((i) => s.pool[i]); if (!teamCost(s, u).ok) return s; s.crew = u.map((i) => s.pool[i]); }
@@ -1640,6 +1701,8 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
     const keys = s.area.sites.filter((t) => t.key);
     keys.forEach((t) => (t.keyKnown = false));
     if (has(s, 'scout') && keys.length) keys[0].keyKnown = true;
+    const got = s.store && Array.isArray(s.store.ids) ? storeAdds(s.store.ids) : null;
+    if (got) { for (const k of Object.keys(got.inv)) s.inv[k] += got.inv[k]; for (const u of got.ups) s.up[u] = true; if (got.jackets) s.store.jackets = got.jackets; }
     s.phase = 'area';
     const G = CFG.OBSTACLES.gate, many = ['', 'one', 'two', 'three', 'four', 'five', 'six'][s.crew.length] || s.crew.length;
     // every run with a job leaves from the compound's gate: one way (Easy) goes on to the compound's outpost (the story, 2026-12-21; until then
@@ -1647,6 +1710,7 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
     say(s, (!s.job ? `You have a car, ${many} people and what you could grab. ` : `The compound's gate shuts behind the ${many} of you. `) + G.text);
     say(s, `Find ${G.key} out here, or ${G.hard} the hard way (${hardCost(G.alt)}).`, 'warn');
     say(s, waterNews(s), srcOf(s.area) === 'clean' ? 'info' : 'warn');
+    if (got) say(s, `From the compound's store you have ${storeWords(s.store.ids)}.`, 'good');
     return s;
   }
 
@@ -1771,7 +1835,7 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
           const name = who.name, m = { name, role: who.role, hp: 2, fat: 1, bite: 0 };
           const roll = rnd(s);
           if (roll < 0.15) { const f = lose(s, 'food', 4), a = lose(s, 'ammo', 2); say(s, `${name} is gone by the next stop, with ${f} food and ${a} ammo.`, 'bad'); }
-          else { s.crew.push(m); say(s, `${name} (${m.role}) joins you.`, 'good'); if (roll < 0.25) bite(s, m); }
+          else { s.crew.push(m); say(s, `${name} (${m.role}) joins you.`, 'good'); if (roll < 0.25) bite(s, m, true); }
         } else if (i === 1) { s.inv.food -= 3; gain(s, chance(s, 0.5) ? { meds: 1 } : { ammo: 3, scrap: 1 }, 'A fair swap'); }
         else say(s, 'You keep driving. They shrink in the mirror.');
       },
@@ -1953,7 +2017,8 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
     const scoped = p.watch.some((i) => teamGear(s, [i], 'rifle') >= 2), braced = p.watch.some((i) => teamGear(s, [i], 'shield') >= 2);
     d += ammo * D.ammo + (scoped ? Math.min(ammo, CFG.SCOPE_ROUNDS) * D.ammo : 0);
     const heat = a.heat + (p.fire ? 1 : 0) + (raiders ? 1.5 : 0);
-    const lo = H.base + lv(s).night + (CFG.ROUTES[a.road].night || 0) + s.day * H.perDay + a.n * H.perArea + Math.max(0, s.day - lv(s).herdDay) * H.herdRate + heat * H.perHeat;
+    const lo0 = H.base + lv(s).night + (CFG.ROUTES[a.road].night || 0) + s.day * H.perDay + a.n * H.perArea + Math.max(0, s.day - lv(s).herdDay) * H.herdRate + heat * H.perHeat;
+    const lo = lv(s).horde ? lo0 * lv(s).horde : lo0; // Easy: weaker nights
     const fed = fedLevel(s, p), fat = {}, drink = drinkOf(s, p), W = CFG.WATER, wf = fetchFrom(s);
     s.crew.forEach((m, i) => {
       if (m.hp <= 0) return;
@@ -2060,7 +2125,7 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
       }
       // a search rolled by dice (CFG.SCAV says what each number stands for)
       const C = CFG.SCAV, marked = !!(t.key && !a.found && t.keyKnown), guard = escort && team.length >= 2, mk = marked ? (safe ? C.markedTogether : C.markedAlone) : null, jp = placeRoll(s, t);
-      const dead = ((OUTDOOR.includes(t.type) ? 2 * t.danger + 0.5 : 1 + 2 * t.danger) + (a.n >= 2 ? 1 : 0) + (t.dist === 3 ? SW.farDead : 0) + (SW.moreDead || 0)) * (t.map || t.work > 0 ? C.seen : 1) * deadTimes(s, t) * (jp && jp.dead ? jp.dead : 1);
+      const dead = ((OUTDOOR.includes(t.type) ? 2 * t.danger + 0.5 : 1 + 2 * t.danger) + (a.n >= 2 ? 1 : 0) + (t.dist === 3 ? SW.farDead : 0) + (SW.moreDead || 0)) * (t.map || t.work > 0 ? C.seen : 1) * deadTimes(s, t) * (jp && jp.dead ? jp.dead : 1) * (lv(s).dead || 1);
       // the rounds the party fires: shotsPer a dead, as many as the base holds over ammoFloor (LB4-2, LB4-4)
       const need = C.shotsPer * dead, can = Math.max(0, Math.min(need, s.inv.ammo - C.ammoFloor)), shots = Math.floor(can) + (rnd(s) < can - Math.floor(can) ? 1 : 0);
       const cover = need > 0 ? Math.min(1, shots / need) : 0, gunF = (1 - C.gunCut * cover) / (1 - C.gunCut * C.gunRef);
@@ -2147,7 +2212,7 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
       if (margin >= 0) say(s, `They come in the night, ${size} (${vs}). The base holds${night.ammo ? ` (${night.ammo} ammo spent)` : ''}.`, 'good');
       else {
         s.stats.breaches++;
-        const dmg = night.guards ? Math.min(4, Math.ceil(-margin)) : Math.min(7, Math.ceil(-margin) + 3);
+        const most = lv(s).hits || 4, dmg = night.guards ? Math.min(most, Math.ceil(-margin)) : Math.min(most + 3, Math.ceil(-margin) + 3);
         say(s, `They come in the night, ${size} (${vs}), and break through${night.guards ? '' : ' an unwatched base'}.`, 'bad');
         a.fort = Math.max(0, Math.round((a.fort - 1) * 10) / 10);
         let brace = night.braced; // a braced shield held by someone on watch stops the first wound or bite of the break-in (not a later one from hunger, exhaustion or a turned friend)
@@ -2339,8 +2404,9 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
     // the missing part is never inside a locked cabinet
     if (t.key && cont.length) { const far = cont.filter((c) => !c.locked).sort((a, b) => reach(b) - reach(a)).slice(0, 3); pick(s, far).key = true; }
     const nz0 = (lot ? t.danger * 2 + (chance(s, 0.5) ? 1 : 0) : 1 + t.danger * 2) + (areaN >= 2 ? 1 : 0) + (t.dist === 3 ? SW.farDead : 0) + (SW.moreDead || 0);
-    const nz = Math.round(nz0 * deadTimes(s, t)); // the breaker yard full of the dead (the catch 'dead'), at the job only
-    if (nz > nz0) cstat(s, 'moreDead', nz - nz0);
+    const share = lv(s).dead, few = (n) => (share ? Math.min(Math.round(n), Math.max(1, Math.round(n * share))) : Math.round(n)); // Easy: fewer of them, one at the least where there were any
+    const nz = few(nz0 * deadTimes(s, t)), nzU = few(nz0); // the breaker yard full of the dead (the catch 'dead'), at the job only; nzU: without it
+    if (nz > nzU) cstat(s, 'moreDead', nz - nzU);
     for (let k = 0, tries = 0; k < nz && tries < 200; tries++) {
       const x = ri(s, 1, 9), y = ri(s, 1, 9);
       if (!walk(m, x, y) || d[at(x, y)] < 5 || (!lot && room[at(x, y)] === 0) || g[at(x, y)] === '+' || m.z.some((z) => z.x === x && z.y === y)) continue;
@@ -2505,7 +2571,7 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
           const live = swTeam(s); if (!live.length) break;
           const v = pick(s, live), bit = chance(s, SW.biteShare);
           if (shieldStops(s)) note(sw, `The door shield takes what was meant for ${v.name}. It will not stop another on this trip.`, 'warn');
-          else if (bit) { bite(s, v); note(sw, `${v.name} is bitten.`, 'bad'); }
+          else if (bit) { if (bite(s, v)) note(sw, `${v.name}'s leather jacket stops a bite.`, 'warn'); else note(sw, `${v.name} is bitten.`, 'bad'); }
           else { hurt(s, v, 1, `killed searching the ${t.name}`); note(sw, v.hp > 0 ? `${v.name} is hurt.` : `${v.name} goes down and does not get up.`, 'bad', v.hp <= 0); }
           sw.alert = true;
         }
@@ -2903,7 +2969,7 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
 
   Object.defineProperties(CFG.FIRST, { game: { value: firstGame }, map: { value: firstMap } }); // the first run's two, unlisted (2026-12-26)
 
-  return { CFG, WORDS, lv, diffOf, setDiff, setJob, jobInfo, catchOf, roadKind, countryOf, newGame, turnOf, payOf, fromDollars, genMap, goal, stopWhy, packCost, pack, makePerson, personCost, teamCost, setPeople, skillsOf, skilled, exitNeeds, legFuel, leave, eventChoices, choose, endDay, preview, hoursAt, siteOf, alive, has, cond, keyFindOf, campWord, sweepTap, sweepAttack, sweepTake, sweepDrop, sweepWait, sweepLeave, sweepView, sweepLight, qty, KINDS,
+  return { CFG, WORDS, lv, diffOf, setDiff, setJob, jobInfo, catchOf, roadKind, countryOf, newGame, turnOf, payOf, fromDollars, genMap, goal, stopWhy, packCost, pack, setStore, storeAdds, storeWords, makePerson, personCost, teamCost, setPeople, skillsOf, skilled, exitNeeds, legFuel, leave, eventChoices, choose, endDay, preview, hoursAt, siteOf, alive, has, cond, keyFindOf, campWord, sweepTap, sweepAttack, sweepTake, sweepDrop, sweepWait, sweepLeave, sweepView, sweepLight, qty, KINDS,
     sweepForce, sweepLamp, gearGive, gearStow, gearJob, benchRows, heldBy, inCar, teamGear, pieceName, pieceText, fallenAt, nameList, theList, medNow, useMed, treatBite, sortV8, isLot: (t) => OUTDOOR.includes(t.type),
     srcOf, waterAt, fetchFrom, drinkOf, cansOf, waterNeeded, waterNews, WATERW };
 });
@@ -3217,8 +3283,10 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
   // 9: roads worth taking (2026-12-23): the five new roads' numbers changed and the careful plan scores a new road by its own numbers
   // (sim/planner.js roadWorth), so the careful plan's replays of a run with a job take other roads and end otherwise. 10: a rolled search
   // at the job's own place in a run with the job mark brings home, meets and finds what a walked one there does (roads worth taking P3,
-  // CFG.SCAV.place), so the replays of a run with a job end otherwise.
-  const OV = 10;
+  // CFG.SCAV.place), so the replays of a run with a job end otherwise. 11: Easy made easier (2026-12-27, CFG.DIFF.easy's dead, horde and
+  // hits), so the replays of an Easy run end otherwise. What the store gave a run needs nothing here: it is in the copy (s.store), and the
+  // replays load the car from the copy.
+  const OV = 11;
   // Replays per side and the gap under which two odds are "about the same", in points. Set from measured noise and speed (PRD, Look back).
   const RUNS = 200, SAME = 8;
 
@@ -3657,9 +3725,10 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
 <script>
 // The compound's savings (2026-12-23, docs/compound-2026-12-23/SPEC.md sections 4 and 5). Jon: "Can we reuse scrip that we accumulate to
 // buy things?" What a run made or lost goes into savings kept on the phone, under one storage key (last-road-north-firsttest-compound-v1): a won job
-// adds what it made, a lost or abandoned one takes the salaries back off, and the savings never go under 0. The store sells only sounds and
-// looks, and bunks for more of your own people, so nothing bought changes the odds; nothing here goes into a run's state, and no rule of the
-// game and no bot reads it.
+// adds what it made, a lost or abandoned one takes the salaries back off, and the savings never go under 0. The store sells sounds and looks,
+// bunks for more of your own people, and since 2026-12-27 things for the road
+// (docs/easy-2026-12-27/README.md): some for one run, used up by it, some kept and on every run. What those do is the engine's (E.CFG.STORE, by the same
+// ids); here are only their names, their prices and who has them. forRun() is all a run is told: a list of ids, for E.setStore.
 // No screen and no storage here: the page reads and writes the key and draws. Every function returns a new record and leaves the one given
 // unchanged, so the page can drop the new one when its write fails.
 //   fresh()          a record with nothing in it
@@ -3668,9 +3737,12 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
 //                    run after Start. Returns { sv, add, dup } (add: what the savings changed by; dup: counted before, nothing changed)
 //   buy(sv, id)      returns { sv, ok, why }: refuses unknown ids ('unknown'), things owned ('owned'), the bunks once both are bought
 //                    ('most') and too little scrip ('short'); spends the exact price
-//   price(sv, id)    the price now, null when it cannot be bought (unknown, owned, a usual item, both bunks bought)
+//   price(sv, id)    the price now, null when it cannot be bought (unknown, owned, a usual item, both bunks bought, a second thing for one run)
 //   use(sv, id)      puts a thing owned, or a usual item, in use in its slot (sound, paint, roof): { sv, ok, why }
 //   has(sv, id)      owned (the usual items are owned by everyone); inUse(sv, slot) the id in use there (the usual one if none)
+//   waiting(sv)      the thing for one run bought and not used yet, or null: one at a time, so buying a second is refused ('one a run')
+//   forRun(sv)       what goes on the next run: every kept thing owned, and the one waiting (ids, in the catalogue's order)
+//   drove(sv)        the record after a run has started: the one waiting is used up
 //   packs(sv)        the ids of the sound packs owned (joke noises for a blow by hand), in the catalogue's order
 //   jokes(sv, on)    the joke noises off (the usual sounds in use) or on again (the pack last in use, else the last one owned): { sv, ok, why }
 //   bunks(sv)        the bunks bought, 0 to 2 (each pair keeps two more of your own people: 8, 10, 12)
@@ -3686,9 +3758,20 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
   const KEEP = 50; // the last runs counted kept (id, why, net, add), to refuse a second count of the same run
   const SLOTS = ['sound', 'paint', 'roof'], WHY = ['won', 'lost', 'abandoned'], LEVELS = Object.keys(C.DIFF);
   // prices: what each one bought costs, in turn ([] for a usual item: owned by everyone, free; the bunks are bought twice, 250 then 400).
-  // money: may later be sold for real money too (section 6: only the sounds, the paints and the roof things; nothing for money is built)
-  const item = (id, slot, name, prices, money) => Object.freeze({ id, slot, name, prices: Object.freeze(prices), usual: !prices.length, money });
+  // money: may later be sold for real money too (section 6: only the sounds, the paints and the roof things; nothing for money is built, and
+  // nothing that changes the odds ever may be). once: used up by one run. The prices of the things for the road: one for one run costs more
+  // than it adds to what a run makes, on any level (tools/store-measure.js), so buying it is never a way to make scrip; the first run's 50
+  // pays for any of them
+  const item = (id, slot, name, prices, money) => Object.freeze({ id, slot, name, prices: Object.freeze(prices), usual: !prices.length, money, once: slot === 'run' });
   const CATALOG = Object.freeze([
+    item('run:ammo', 'run', 'A crate of ammo', [45], false),
+    item('run:wires', 'run', 'Tripwires and cans', [45], false),
+    item('run:fuel', 'run', 'A can of fuel', [40], false),
+    item('run:jackets', 'run', 'Leather jackets', [35], false),
+    item('run:meds', 'run', "A doctor's bag", [35], false),
+    item('kit:meds', 'kit', 'A first aid box', [120], false),
+    item('kit:food', 'kit', 'A food box', [150], false),
+    item('kit:ammo', 'kit', 'An ammo pouch', [200], false),
     item('sound:usual', 'sound', 'The usual sounds', [], false),
     item('sound:rude', 'sound', 'Rude noises', [60], true),
     item('sound:bonk', 'sound', 'Bonk and whistle', [100], true),
@@ -3717,7 +3800,9 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
   const times = (sv, id) => { const it = find(id), o = sv && own(sv.own, id) ? sv.own[id] : null; if (!it || !o) return 0; return it.prices.length > 1 ? Math.max(0, Math.min(it.prices.length, Math.floor(o.n) || 0)) : 1; };
   const has = (sv, id) => { const it = find(id); return !!it && (it.usual || times(sv, id) > 0); };
   const bunks = (sv) => times(sv, 'bunks');
-  const price = (sv, id) => { const it = find(id); if (!it) return null; const k = times(sv, id); return k < it.prices.length ? it.prices[k] : null; };
+  const waiting = (sv) => { const it = CATALOG.find((q) => q.once && times(sv, q.id) > 0); return it ? it.id : null; };
+  const price = (sv, id) => { const it = find(id); if (!it || (it.once && waiting(sv))) return null; const k = times(sv, id); return k < it.prices.length ? it.prices[k] : null; };
+  const forRun = (sv) => CATALOG.filter((it) => (it.slot === 'kit' || it.once) && has(sv, it.id)).map((it) => it.id);
   const inUse = (sv, slot) => { const id = sv && sv.on && own(sv.on, slot) ? sv.on[slot] : null, it = find(id); return it && it.slot === slot && has(sv, id) ? id : USUAL[slot] || null; };
   const isPack = (it) => !!it && it.slot === 'sound' && !it.usual, packs = (sv) => CATALOG.filter((it) => isPack(it) && has(sv, it.id)).map((it) => it.id);
 
@@ -3803,11 +3888,17 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
     const out = copy(sv), it = find(id);
     if (!it) return { sv: out, ok: false, why: 'unknown' };
     const p = price(sv, id);
-    if (p === null) return { sv: out, ok: false, why: it.prices.length > 1 ? 'most' : 'owned' };
+    if (p === null) return { sv: out, ok: false, why: it.prices.length > 1 ? 'most' : it.once ? 'one a run' : 'owned' };
     if (out.scrip < p) return { sv: out, ok: false, why: 'short', need: p - out.scrip };
     out.scrip -= p; out.spent += p;
     out.own[id] = it.prices.length > 1 ? { how: 'scrip', n: times(sv, id) + 1 } : { how: 'scrip', at: p };
     return { sv: out, ok: true, why: null };
+  }
+  // a run has started with what forRun gave it: the thing for one run is used up (the scrip stays spent)
+  function drove(sv) {
+    const out = copy(sv);
+    for (const it of CATALOG) if (it.once && own(out.own, it.id)) delete out.own[it.id];
+    return out;
   }
   function use(sv, id) {
     const out = copy(sv), it = find(id);
@@ -3826,7 +3917,7 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
     return id ? use(sv, id) : { sv: copy(sv), ok: false, why: 'not owned' };
   }
 
-  return { V, KEY, KEEP, SLOTS, USUAL, CATALOG, fresh, read, ok, count, buy, use, price, has, inUse, packs, jokes, bunks };
+  return { V, KEY, KEEP, SLOTS, USUAL, CATALOG, fresh, read, ok, count, buy, use, price, has, inUse, packs, jokes, bunks, waiting, forRun, drove };
 });
 
 </script>
@@ -5512,6 +5603,7 @@ const Scene = (function () {
     shield: [20, 22, (r) => { r(2, 1, 16, 19, WD); [6, 10, 14].forEach((x) => r(x, 1, 1, 19, '#58401f')); r(2, 5, 16, 2, ST); r(2, 14, 16, 2, ST); r(8, 9, 4, 3, SD); }],
     rifle: [30, 14, (r) => { r(8, 4, 20, 2, SD); r(12, 6, 8, 2, WD); r(1, 5, 8, 5, WD); r(1, 9, 5, 2, WD); r(9, 8, 3, 2, SD); r(9, 1, 8, 2, SD); r(11, 3, 1, 1, SD); r(15, 3, 1, 1, SD); }],
     lantern: [18, 22, (r) => { r(5, 1, 8, 1, ST); r(4, 2, 1, 5, ST); r(13, 2, 1, 5, ST); r(5, 5, 8, 2, SD); r(4, 7, 10, 9, HZ); r(7, 9, 4, 6, '#f3e9c6'); r(4, 7, 1, 9, SD); r(13, 7, 1, 9, SD); r(3, 16, 12, 4, SD); }],
+    jacket: [22, 20, (r) => { r(6, 2, 10, 16, '#7a4c2c'); r(2, 3, 4, 13, '#69411f'); r(16, 3, 4, 13, '#69411f'); r(8, 0, 6, 3, '#3a2416'); r(7, 3, 2, 5, '#93623b'); r(13, 3, 2, 5, '#93623b'); r(11, 4, 1, 13, ST); r(6, 16, 10, 2, '#4a2e1b'); r(2, 14, 4, 2, '#4a2e1b'); r(16, 14, 4, 2, '#4a2e1b'); r(7, 11, 3, 1, '#4a2e1b'); r(13, 11, 3, 1, '#4a2e1b'); }], // the store's leather jackets (2026-12-27)
     wire: [26, 18, (r) => { r(1, 2, 2, 15, WD); r(23, 2, 2, 15, WD); r(3, 5, 20, 1, ST); [6, 12, 18].forEach((x) => { r(x, 6, 1, 3, ST); r(x - 1, 9, 4, 6, ST); r(x - 1, 11, 4, 2, RD); }); }],
     radio: [18, 22, (r) => { r(4, 0, 1, 7, ST); r(3, 6, 11, 15, OL); r(5, 8, 7, 3, DK); r(5, 13, 7, 1, DK); r(5, 15, 7, 1, DK); r(5, 17, 7, 1, DK); r(11, 4, 2, 2, SD); }],
     cart: [28, 20, (r) => { r(0, 4, 7, 2, WL); r(6, 5, 20, 7, WD); r(6, 5, 20, 1, WL); r(6, 8, 20, 1, '#58401f'); r(9, 1, 6, 4, OL); r(17, 2, 6, 3, '#a59c86'); [[12, 11, 7, 1], [11, 12, 9, 1], [10, 13, 11, 3], [11, 16, 9, 1], [12, 17, 7, 1]].forEach((q) => r(...q, SD)); r(14, 13, 3, 3, WL); r(15, 11, 1, 7, WL); r(11, 14, 9, 1, WL); }],
@@ -6331,7 +6423,9 @@ const Scene = (function () {
   let brief = false, board = false, briefWas = '', place = null, shop = null, bunkPage = 0;
   let S, buy, plan, sel = null, pv = null, picks = [0, 1, 2, 3], oldRun = false, confirmRoad = null, did = [], review = false, after = null, sheetHtml = '', alertsMin = 0; // sel: the person whose choices are open. did: meds just used, { i, kind }: their buttons stay in place, switched off, so a second tap lands on nothing. review: the sheet that comes before the day starts. after: where to put the page once it is drawn
 
-  const lastDiff = () => { try { return localStorage.getItem(DKEY); } catch (e) { return null; } }; // the engine makes anything it does not know Medium
+  // the level for the next run: the one last picked. Someone who has never picked one and has no run in the savings starts on Easy (2026-12-27,
+  // the first run leads here); with runs behind them it stays Medium, which the engine makes of anything it does not know
+  const lastDiff = () => { let d = null; try { d = localStorage.getItem(DKEY); } catch (e) {} return d || (bank && bank.n && bank.n.runs > 0 ? null : 'easy'); };
   // Look back (2026-12-18): a copy of the game at every choice, kept under its own key for the run in progress (sim/lookback.js).
   // Nothing about it may stop the game: every call into it is caught, and the game's own save comes first.
   const LB = LookBack, LKEY = 'last-road-north-firsttest-lookback-v1';
@@ -6481,7 +6575,7 @@ const Scene = (function () {
         // the marks: true a briefing, 'board' the job board, and since the compound (2026-12-23) 'home', 'shop', 'bunks' and 'wall' its
         // places (the store reopens on its first tab). A save an earlier page wrote loads as it did there
         brief = S.phase === 'pack' && (d.brief === true || d.brief === 'board' || PLACES.includes(d.brief)); board = brief && d.brief !== true;
-        place = brief && PLACES.includes(d.brief) ? d.brief : null; shop = place === 'shop' ? { tab: 'sound', ask: null, full: false } : null;
+        place = brief && PLACES.includes(d.brief) ? d.brief : null; shop = place === 'shop' ? { tab: 'run', ask: null, full: false } : null;
         back = S.phase === 'pack' && Array.isArray(d.back) ? d.back.filter((b) => b && typeof b.name === 'string' && Array.isArray(b.on)).map((b) => ({ name: b.name, on: b.on.filter((k) => Object.prototype.hasOwnProperty.call(C.SKILL_COST, k)) })).filter((b) => b.on.length) : [];
         if (plan && Array.isArray(plan.lastWatch)) { if (!Array.isArray(S.lastWatch)) S.lastWatch = plan.lastWatch.slice(); delete plan.lastWatch; } // saved before last night's watch moved into the run
         // the contract (2026-12-20): kept when it names one of CFG.CONTRACTS. A run saved before it has none and plays on as a run to the city.
@@ -6535,7 +6629,8 @@ const Scene = (function () {
     const L = C.DIFF[d], M = C.DIFF.medium, T = Math.ceil(L.AREAS / 2);
     const trip = !S || !S.job ? `${rds(L.AREAS)} to the city` : L.trip === 'oneway' ? `one way, ${rds(T)} to the job and ${L.AREAS - T} more to the outpost` : `a round trip, ${rds(T)} to the job and ${L.AREAS - T} home`;
     return `${cap1(d)}: ${trip}, ${L.MAX_DAY} days${L.loot < 1 ? ', and less to find in every place' : L.loot > 1 ? ', and more to find in every place' : ''}.`
-      + (L.night < 0 ? ` ${L.AREAS > M.AREAS ? `To make up for the ${ORD[L.AREAS]} road, e` : 'E'}ach night attack is a little weaker than the same night on Medium.` : L.night > 0 ? ' Each night attack is a little stronger than the same night on Medium.' : '');
+      + (L.night < 0 ? ` ${L.AREAS > M.AREAS ? `To make up for the ${ORD[L.AREAS]} road, e` : 'E'}ach night attack is a little weaker than the same night on Medium.` : L.night > 0 ? ' Each night attack is a little stronger than the same night on Medium.' : '')
+      + (L.dead < 1 ? ' There are fewer of the dead, the night attacks are weaker, and the game gives you advice before each day.' : '');
   }
 
   // ----- lighter reading (2026-12-24, docs/light-2026-12-24/SPEC.md): the pictures. The game's own pieces (Scene.artUri), small ones drawn for
@@ -6776,7 +6871,7 @@ const Scene = (function () {
     const kit = (i) => { const g = E.heldBy(S, i); return g ? `<div class="k">Holds the ${esc(E.pieceName(g))}</div>` : '<div class="k none">Empty hands</div>'; };
     return `<div class="crew">${S.crew.map((m, i) => `<div class="man${m.hp <= 0 ? ' dead' : ''}${m.bite ? ' bit' : ''}"><div class="n"><span>${esc(m.name)}</span>${m.hp > 0 ? pips(m) : '<span class="tag">dead</span>'}</div><div class="r">${esc(roleWord(m))}${m.hp > 0 && S.phase !== 'pack' ? ' · ' + fatWord(m.fat) : ''}</div>${m.bite ? `<div class="bt">Bitten, ${m.bite} night${m.bite > 1 ? 's' : ''} left</div>` : ''}${m.hp > 0 && S.phase !== 'pack' ? kit(i) : ''}</div>`).join('')}</div>`;
   }
-  const kitChips = () => { const car = E.inCar(S); return Object.keys(S.up).map((u) => `<span class="chip" style="border-color:#4d6140;color:var(--moss)">${C.UPGRADES[u].label}</span>`).join('') + (car.length ? `<span class="chip kit">In the car: ${esc(car.map(E.pieceName).join(', '))}</span>` : ''); };
+  const kitChips = () => { const car = E.inCar(S), jk = (S.store && S.store.jackets) || 0; return (jk ? `<span class="chip" style="border-color:#4d6140;color:var(--moss)">Leather jackets: ${jk} bite${jk > 1 ? 's' : ''}</span>` : '') + Object.keys(S.up).map((u) => `<span class="chip" style="border-color:#4d6140;color:var(--moss)">${C.UPGRADES[u].label}</span>`).join('') + (car.length ? `<span class="chip kit">In the car: ${esc(car.map(E.pieceName).join(', '))}</span>` : ''); };
   function header() {
     const L = E.lv(S), G = E.goal(S); // where the run is going: "2 roads to the job", "the job", "2 roads home" (a run to the city: "3 roads from the city")
     const over = S.phase === 'won' || S.phase === 'lost', crew = S.phase === 'pack' && !brief && maker ? crewCards() : ''; // on the briefing nobody is hired yet; on Load the car the names lit and the picture show who is; at the end the result comes first, then the news, then the crew (endCrew)
@@ -6922,10 +7017,14 @@ const Scene = (function () {
     if (O.job) { const jt = a.sites.find((t) => t.landmark); return scn(groundOf(landNow()), [[placeArt(jt ? jt.type : O.likely[0]), 1.5, 36, 8], [itemPic(O.key), 1, 80, 7]]); }
     return a.found ? scn('road', [['car', 0.75, 50, 4]], 'plate') : scn('road', q ? q[1] : [], 'plate');
   }
+  // where the piece the road ahead needs may be, after "Likeliest:": the place marked on the map (or the places), else the kinds of place here that
+  // can have it. Until 2026-12-27 it named every kind of place it turns up in: on 3 of 10 stops one of them stood close by, where it never is
+  // (genArea in sim/engine.js puts it at a fair walk or far out), so the line sent a new player to the wrong place while the map marked the right one
+  const likeliest = (a, O) => { const m = a.sites.filter((t) => t.key && t.keyKnown && !t.camp); return m.length ? m.map((t) => 'the ' + esc(t.name)) : [...new Set(a.sites.filter((t) => !t.camp && t.dist >= 2 && O.likely.includes(t.type)).map((t) => t.type))]; };
   // the top card at a stop: what the road ahead needs or that the party has it, with the blocked road drawn (the car on the road once it is
   // open), the way to the roads once they are out, and the news under it
   function stopTop(n) {
-    const a = S.area, O = n.obstacle, kinds = [...new Set(a.sites.filter((t) => !t.camp && O.likely.includes(t.type)).map((t) => t.type))], jt = O.job ? a.sites.find((t) => t.landmark) : null, far = !!jt && E.hoursAt(S, jt) <= 0;
+    const a = S.area, O = n.obstacle, kinds = likeliest(a, O), jt = O.job ? a.sites.find((t) => t.landmark) : null, far = !!jt && E.hoursAt(S, jt) <= 0;
     const words = O.job ? (n.found ? `<b>You have ${O.key}.</b> Now get it ${E.lv(S).trip === 'oneway' ? 'to the outpost' : 'home'}.` : `<b>Bring ${O.key} out</b> of the ${esc(jt ? jt.name : O.likely[0])}.${far ? ' Far out: it can be reached from tomorrow.' : ''} ${S.first ? 'Someone has to go into the clinic and carry it out.' : 'The job has no hard way.'}`)
       : n.found ? `<b>You have ${O.key}.</b> The road ahead is open.`
       : `${AHEAD[a.obstacle] ? `${a.obstacle === 'battery' ? 'Roads' : 'Road'} ahead: ${AHEAD[a.obstacle][0]}.` : esc(O.text)} <b>Find ${O.key}.</b>${kinds.length ? ` Likeliest: ${kinds.join(', ')}.` : ''} Or ${O.hard}: ${costText(n.alt)}${n.altOk ? '' : ' (not yet)'}.`;
@@ -7054,15 +7153,20 @@ const Scene = (function () {
   // each place's heading row: its heading (the focus goes there when it opens) and the way back
   const placeHead = (id, words) => `<div class="row"><h2 id="${id}" tabindex="-1">${words}</h2><button class="sm" data-a="home">Back to the compound</button></div>`;
   // ----- The store (SPEC 3.2 and 5; Jon: "Can we reuse scrip that we accumulate to buy things? ... Perks or skins or something else") -----
-  // It sells only what changes nothing in play: sound packs (a blow by hand, and one of the dead going down, sound otherwise; the dead, steps
-  // and shots always sound as approved, since they tell the player where the dead are), and, from stage 5, looks for the car. Its tabs, one
+  // Things for the road (2026-12-27, docs/easy-2026-12-27/README.md): One run (bought for the
+  // next run, used up by it, one a run) and Every run (kept). What each does is E.CFG.STORE's, said from its numbers (gearDoes). The rest
+  // changes nothing in play: sound packs (a blow by hand, and one of the dead going down, sound otherwise; the dead, steps
+  // and shots always sound as approved, since they tell the player where the dead are), and looks for the car. Its tabs, one
   // shown at a time: each tab's rows are the catalogue's things of that slot, the usual one first (owned by everyone, free). Buying takes
   // two taps ("Buy", then "Tap again to buy"), like Abandon run: the first spends nothing and holds the spot for a second; any other tap
   // takes the question back. Using a thing owned takes one tap and can be undone (the usual one back). Storage blocked: nothing is sold (no
   // Buy and no "Need N"), since what was bought would be gone on a reload; storage full: a buy or a Use the phone could not keep is refused,
   // nothing spent or changed, and the savings line says so until the next tap. Nothing for real money is here (SPEC 6.1).
-  const TABS = ['sound', 'paint', 'roof'], TABW = { sound: 'Sounds', paint: 'Paint', roof: 'Roof' };
-  const GETS = "A job's food, fuel and ammo come from the council.";
+  const TABS = ['run', 'kit', 'sound', 'paint', 'roof'], TABW = { run: 'One run', kit: 'Every run', sound: 'Sounds', paint: 'Paint', roof: 'Roof' };
+  const GEARPIC = { 'run:ammo': ['ammo', 1.5], 'run:wires': ['wire', 1.25], 'run:jackets': ['jacket', 1.25], 'run:meds': ['meds', 1.5], 'run:fuel': ['fuel', 1.5], 'kit:meds': ['meds', 1.5], 'kit:food': ['food', 1.5], 'kit:ammo': ['ammo', 1.5] };
+  // what a thing for the road does, from the engine's own numbers, so the words are true whatever they are set to
+  const gearDoes = (id) => { const it = C.STORE.items[id]; if (!it) return ''; const more = (k, n) => `${n} more ${E.qty(n, k).split(' ')[1]}`;
+    return it.inv ? cap1(E.nameList(Object.keys(it.inv).map((k) => more(k, it.inv[k])))) + '.' : it.jackets ? `They stop the first ${it.jackets} bites.` : it.up ? String(C.UPGRADES[it.up].text).split('. ')[0] + '.' : ''; };
   const SOUNDW = { 'sound:rude': 'A blow by hand makes a rude noise.', 'sound:bonk': 'A blow by hand bonks. The dead whistle as they fall.', 'sound:chicken': 'A blow by hand squawks.' };
   const PACK = { 'sound:rude': 'rude', 'sound:bonk': 'bonk', 'sound:chicken': 'chicken' }; // a pack's id in web/sound.js
   const sndOn = () => !!sndSafe(() => SND.on() && SND.can());
@@ -7080,7 +7184,19 @@ const Scene = (function () {
     });
     sndPack();
   }
+  function gearRow(it) {
+    const sv = bank, id = it.id, price = SV.price(sv, id), owned = SV.has(sv, id), wait = it.once ? SV.waiting(sv) : null, cost = it.prices[0], nm = esc(it.name), blocked = bankHow === 'blocked';
+    const line = `${gearDoes(id)} ${owned ? (it.once ? 'It goes on your next run.' : 'Yours.') : `${cost}\u00a0scrip.`}`;
+    const ctl = owned ? `<button class="sm on" disabled aria-label="${nm}: ${it.once ? 'packed for your next run' : 'on every run'}">${it.once ? 'Packed' : 'Yours'}</button>`
+      : blocked ? '' : wait ? `<button class="sm" disabled aria-label="${nm}: one thing a run">One a run</button>`
+      : shop.ask === id ? `<button class="sm" data-a="own" data-k="${id}" aria-label="Tap again to buy ${nm} for ${price} scrip">Tap again to buy</button>`
+      : sv.scrip >= price ? `<button class="sm" data-a="own" data-k="${id}" aria-label="Buy ${nm} for ${price} scrip">Buy</button>`
+      : `<button class="sm" data-a="own" data-k="${id}" aria-label="Need ${price - sv.scrip} more scrip for ${nm}" disabled>Need ${price - sv.scrip}</button>`;
+    const g = GEARPIC[id] || ['mv/c_crate', 1];
+    return `<div class="item pic gear"><span class="gp">${sp(g[0], g[1])}</span><span class="iw"><b>${nm}</b><small>${esc(line)}</small></span><span class="ctl">${ctl}</span></div>`;
+  }
   function shopRow(it) {
+    if (it.slot === 'run' || it.slot === 'kit') return gearRow(it);
     const sv = bank, blocked = bankHow === 'blocked', price = SV.price(sv, it.id), owned = SV.has(sv, it.id), inUse = (it.slot === 'sound' ? soundUse() : SV.inUse(sv, it.slot)) === it.id, nm = esc(it.name);
     const line = it.usual ? '' : (it.slot === 'sound' ? SOUNDW[it.id] + ' ' : '') + (owned ? 'Yours.' : `${price} scrip.`);
     const listen = it.slot === 'sound' && !it.usual && sndOn() ? `<button class="sm" data-a="listen" data-k="${it.id}" aria-label="Listen to ${nm}">Listen</button>` : '';
@@ -7103,11 +7219,11 @@ const Scene = (function () {
   function shopHtml() {
     const tab = shop.tab, can = !!sndSafe(() => SND.can());
     const why = bankHow === 'blocked' ? ' This browser keeps no savings, so nothing is sold.' : shop.full ? ' The phone is full, so nothing changed.' : '';
-    const rule = tab === 'sound' ? 'A sound only. The dead sound the same.' + (!can ? ' No sound on this browser.' : !sndOn() ? ' Turn the sound on to listen first.' : '') : 'A look only, on the road and at the compound. It changes nothing in play.';
+    const rule = tab === 'run' ? 'Take one of these on your next run, on top of what you load. It is used up, won or lost.' : tab === 'kit' ? 'Buy one of these once and it goes on every run, on top of what you load.' : tab === 'sound' ? 'A sound only. The dead sound the same.' + (!can ? ' No sound on this browser.' : !sndOn() ? ' Turn the sound on to listen first.' : '') : 'A look only, on the road and at the compound. It changes nothing in play.';
     return `<div class="panel shop">${placeHead('shoph', 'The store')}
       <p class="sub sav" aria-live="polite"><b class="lvw">Your savings: ${scrip(bank.scrip)}.</b>${why}</p>
       <div class="bar"><div class="seg tabs" role="group" aria-label="What the store sells">${TABS.map((k) => `<button data-a="tab" data-k="${k}"${k === tab ? ' class="on"' : ''} aria-pressed="${k === tab}">${TABW[k]}</button>`).join('')}</div>
-      <p class="sub rule">${rule}</p><p class="sub gets">${esc(GETS)}</p></div>
+      <p class="sub rule">${rule}</p></div>
       <div class="items">${SV.CATALOG.filter((it) => it.slot === tab).map(shopRow).join('')}</div></div>`;
   }
   // a buy (the second tap) and a Use: the key read, the record changed and written back in the same task. A write the phone could not
@@ -7123,6 +7239,13 @@ const Scene = (function () {
     });
     if (ok) sndSafe(() => SND.play('buy'));
     return { ok, full }; // full: the phone could not keep it (the store's or the bunkhouse's line says so until the next tap)
+  }
+  // a run has started: the thing for one run that went with it is used up. A phone too full to keep that is treated as a count is (bankCount)
+  function bankDrove() {
+    lbSafe(() => {
+      const sv0 = bankLoad(); if (!SV.waiting(sv0)) { bank = sv0; return; }
+      const sv = SV.drove(sv0), w = bankHow === 'blocked' ? 'blocked' : keepBank(JSON.stringify(sv)); bank = sv; bankHow = w === 'ok' ? null : w;
+    });
   }
   function bankUse(id) {
     lbSafe(() => {
@@ -7236,7 +7359,7 @@ const Scene = (function () {
     : id === 'dead' ? 'One and a quarter times the usual dead in the yard.' : `${K.cargo.fuel} diesel in drums, no use to the car. Each time trouble stops you, ${K.cargo.spill} spills: ${K.cargo.perFuel[d]} scrip less.`; };
   function diff1(d) {
     const L = C.DIFF[d], T = Math.ceil(L.AREAS / 2);
-    return `<b class="lvw"><span class="trw">${L.trip === 'oneway' ? `One way: ${rds(T)} to the job, ${L.AREAS - T} more to the outpost` : `${rds(T)} to the job, ${L.AREAS - T} home`}, </span>${L.MAX_DAY} days.</b>${L.loot < 1 ? ' Less to find in every place.' : L.loot > 1 ? ' More to find in every place.' : ''}${L.night < 0 ? ' Weaker night attacks.' : L.night > 0 ? ' Stronger night attacks.' : ''}`;
+    return `<b class="lvw"><span class="trw">${L.trip === 'oneway' ? `One way: ${rds(T)} to the job, ${L.AREAS - T} more to the outpost` : `${rds(T)} to the job, ${L.AREAS - T} home`}, </span>${L.MAX_DAY} days.</b>${L.loot < 1 ? ' Less to find in every place.' : L.loot > 1 ? ' More to find in every place.' : ''}${L.night < 0 ? ' Weaker night attacks.' : L.night > 0 ? ' Stronger night attacks.' : ''}${L.dead < 1 ? ' Fewer of the dead, and advice on your plans.' : ''}`;
   }
   // what the briefing's pictures are made of: the job's item and place, the country's ground, and the catch as a scene
   const ITEMPIC = { 'bolt cutters': 'cutters', 'a cutting torch': 'torch', 'a tow chain': 'chain', 'a winch cable': 'mv/f_spool', 'a road map': 'map', 'the medicine chest': 'chest', 'the box of medicine': 'meds', 'the seed grain': 'sack', 'the radio code book': 'book', "the last crew's logbook": 'log', "the tanker's diesel": 'mv/c_drum' }, itemPic = (key) => ITEMPIC[key] || 'mv/c_crate';
@@ -7279,6 +7402,8 @@ const Scene = (function () {
   }
   if (typeof addEventListener === 'function') addEventListener('resize', () => lbSafe(fitPics));
   if (document.fonts && typeof document.fonts.addEventListener === 'function') document.fonts.addEventListener('loadingdone', () => lbSafe(fitPics));
+  // what goes with this run from the store, on Load the car; nothing owned, nothing said
+  const storeLine = () => { const ids = SV.forRun(bank); return ids.length ? fact(sp('chest', 1), `From the store, on top of this: ${esc(E.storeWords(ids))}.`, 'fromstore') : ''; };
   function packHtml() {
     if (brief) return place ? placeHtml() : board ? boardHtml() : briefHtml();
     if (maker) return makerHtml();
@@ -7340,7 +7465,7 @@ const Scene = (function () {
       ${tipDue('crew') ? tipHtml('crew', 'down') : ''}<div class="stack">${perks}</div><h3>What you carry${preset ? '' : ': your mix'}</h3>
       <p class="sub">${C.BUDGET} points to spend, room for ${C.CAPACITY} weight.</p>
       <div class="seg pre">${Object.keys(PRESETS).map((p) => `<button data-a="preset" data-k="${p}" class="${p === preset ? 'on' : ''}" aria-pressed="${p === preset}">${sp(PRESETART[p], 1)}<span>${p}</span></button>`).join('')}</div>
-      <div class="loads">${rows}</div>
+      <div class="loads">${rows}</div>${storeLine()}
       <button class="go" data-a="pack" ${pc.ok && tc.ok ? '' : 'disabled'}>Start</button></div>`;
   }
   // making or changing one of your people: a name, any skills up to a salary of TEAM.each in all, what it costs. No limit on how many skills
@@ -7408,7 +7533,7 @@ const Scene = (function () {
   // st: 'ok' met, 'no' not met, 'alt' not found but there is enough to pay the hard way; full: the row's words in the open rows; w: the strip's
   // words, the longest first (the strip takes the first set that fits, drawGoals).
   function goalRows(n) {
-    const a = S.area, O = n.obstacle, kinds = [...new Set(a.sites.filter((t) => !t.camp && O.likely.includes(t.type)).map((t) => t.type))];
+    const a = S.area, O = n.obstacle, kinds = likeliest(a, O);
     // at the job (2026-12-20): the item is in one place, marked, with no hard way; elsewhere the piece the road ahead needs, or its hard way.
     // The hard way is named by what it does and what it costs, "Or break through: 6 scrap, 4 ammo (you cannot yet)." ("the hard way" is left to
     // the log and the road's button): with "Or break through the hard way" the first stop's row took a line more than bfe74e8's "Or pay the hard
@@ -7726,10 +7851,37 @@ const Scene = (function () {
       <div class="row nk"><span><i class="ku" aria-hidden="true"></i>Your defense <span class="sub">${pv.guards} on watch${pv.fort ? ', walls ' + pv.fort : ''}${a.cover ? ', ' + E.WORDS.cover[a.cover] : ''}</span></span><b>${pv.def.toFixed(1)}</b></div>
       <div class="verdict ${v[0]}">${v[1]}</div></div>`;
   }
+  // ----- Advice on Easy (2026-12-27, docs/easy-2026-12-27/README.md) -----
+  // The check before the day says what would help this plan most, at most two things, each with the button that does it. Only the four rules
+  // that decided a beginner's runs when they were measured (sim/newbot.js): nobody goes out alone, two on watch, meds for someone on their
+  // last health, the marked place first. Only on Easy: which road, who to hire, when to stay and what to build are for the player to find
+  // out, and Medium and Hard say nothing. Worked out from the plan as it stands each time the check is drawn, so what is dealt with goes away.
+  // Returns [kind, html] pairs. With nobody on watch the watch's own line stands in for the red warning that says the same.
+  const advises = () => E.diffOf(S) === 'easy' && !S.first;
+  function advice(idx) {
+    if (!advises()) return [];
+    const a = S.area, O = C.OBSTACLES[a.obstacle], nm = (i) => esc(S.crew[i].name), out = [], btn = (k, w) => `<div class="wmeds"><button data-a="adv" data-k="${k}">${w}</button></div>`;
+    const where = (i) => { const k = E.siteOf(plan.jobs[i]); return k >= 0 && a.sites[k] && !a.sites[k].camp && E.hoursAt(S, a.sites[k]) > 0 ? k : -1; }, going = idx.filter((i) => where(i) >= 0), places = [...new Set(going.map(where))];
+    const weak = idx.find((i) => S.crew[i].hp === 1 && !S.crew[i].bite && E.medNow(S, i).heal.ok && !plan.heal.includes(i));
+    if (weak != null) out.push(['med', `<div class="hint">${nm(weak)} has 1 health left. One more wound is deadly.</div><div class="wmeds">${medBtns(weak)}</div>`]);
+    // a second one for someone who goes out alone: whoever rests, is not exhausted and is not on their last health. Whoever is on watch tonight is
+    // left to rest if anyone else can go (out by day and on watch by night wears a gunner out; it wins as often, measured 2026-12-27);
+    // then the least tired, a scout before the others and the medic last
+    const is = (i, r) => (E.skilled(S.crew[i], r) ? 1 : 0), on = (i) => (plan.watch.includes(i) ? 1 : 0);
+    const free = idx.filter((i) => plan.jobs[i] === 'rest' && S.crew[i].fat < C.MAX_FAT && S.crew[i].hp > 1)
+      .sort((x, y) => on(x) - on(y) || S.crew[x].fat - S.crew[y].fat || is(y, 'scout') - is(x, 'scout') || is(x, 'medic') - is(y, 'medic'));
+    const lone = places.find((k) => going.filter((i) => where(i) === k).length === 1);
+    if (lone != null && free.length) { const i = going.find((q) => where(q) === lone); out.push(['send', `<div class="hint">${nm(i)} is going out alone. Two people fight better and carry more.</div>${btn('send:' + free[0] + ':' + lone, `Send ${nm(free[0])} too`)}`]); }
+    const rested = idx.filter((i) => !plan.watch.includes(i) && pv.fat[i] < C.MAX_FAT).sort((x, y) => pv.fat[x] - pv.fat[y] || (where(x) >= 0) - (where(y) >= 0)); // the least tired by morning, someone home all day before someone out
+    if (plan.watch.length < 2 && pv.def < pv.hi && rested.length) out.push(['watch', `<div class="hint">${plan.watch.length ? `Only ${nm(plan.watch[0])} is on watch, and that may not be enough if they come tonight.` : 'Put someone on watch. If they get in tonight, nobody is awake to fight.'}</div>${btn('watch:' + rested[0], `Put ${nm(rested[0])} on watch${plan.watch.length ? ' too' : ''}`)}`]);
+    const mark = a.found ? -1 : a.sites.findIndex((t) => t.keyKnown && t.key && !t.camp && E.hoursAt(S, t) > 0);
+    if (mark >= 0 && places.length === 1 && places[0] !== mark) { const t = a.sites[mark]; const it = /^the /.test(O.key) ? 'it' : /^an? /.test(O.key) ? 'one' : 'them'; out.push(['go', `<div class="hint">${t.landmark && O.job ? `Get ${esc(O.key)} first: the ${esc(t.name)} has ${it}.` : `Look for ${esc(O.key)} first: the ${esc(t.name)} could have ${it}.`}</div>${btn('go:' + places[0] + ':' + mark, `Go to the ${esc(t.name)} instead`)}`]); }
+    return out.slice(0, 2);
+  }
   // The sheet before the day starts: who does what, the watch with what it costs them, bites, the fire, food and ammo, and tonight. Every
   // word is on it, and no card opens over it, so no Close can ever stand over Go (lighter reading, 2026-12-24).
   function reviewHtml(idx, v, out, dark) {
-    const a = S.area, last = S.lastWatch || [], medCost = E.has(S, 'medic') ? 1 : 2, alerts = [];
+    const a = S.area, last = S.lastWatch || [], medCost = E.has(S, 'medic') ? 1 : 2, alerts = [], tell = advice(idx);
     const lines = idx.map((i) => { const m = S.crew[i], f = pv.fat[i], on = plan.watch.includes(i), [jp, z] = jobPic(plan.jobs[i]);
       return `<button class="rl ${m.role}" data-a="edit" data-k="${i}">${sp(manPic(m), 1.5)}<span class="rx"><span><b>${esc(m.name)}:</b> ${esc(jobText(i).charAt(0).toLowerCase() + jobText(i).slice(1))}${on ? ', then stands watch' : ', then sleeps'}</span><span class="sub">${FAT[m.fat]}${f === m.fat ? ' now and by morning' : ` now, ${FAT[f].toLowerCase()} by morning`}.</span></span><span class="rj">${sp(jp, z)}${on ? sp('moon', 1) : ''}</span></button>`; }).join('');
     // nobody sent out while there is light and a place to reach: said under the lines (lighter reading, 2026-12-24: the first day went by
@@ -7738,7 +7890,7 @@ const Scene = (function () {
     // one fixed order by kind, the worst kinds first: a warning that is dealt with changes its words and colour but keeps its place, so nothing under the finger moves
     for (const i of idx) { const m = S.crew[i], cut = did.some((d) => d.i === i && d.kind === 'bite');
       if (m.bite === 1 || (cut && !m.bite)) alerts.push([m.bite ? 'bad' : 'good', `<div class="hint"><span class="${m.bite ? '' : 'gone'}">${esc(m.name)} is bitten and turns before dawn unless the bite is cut out today.</span><span class="${m.bite ? 'gone' : ''}">${esc(m.name)}'s bite is cut out. ${esc(m.name)} will not turn.</span></div><div class="wmeds">${medBtns(i)}</div>`]); }
-    if (!plan.watch.length) alerts.push(v[0] !== 'good' ? ['bad', 'Nobody is on watch tonight. An unwatched base is a massacre if they come.'] : pv.def >= pv.hi ? ['warn', 'Nobody is on watch tonight. The walls should hold if they come.'] : ['warn', 'Nobody is on watch tonight. The walls will likely hold, but if they break in, nobody is awake to fight and it is a massacre.']);
+    if (!plan.watch.length && !tell.some((w) => w[0] === 'watch')) alerts.push(v[0] !== 'good' ? ['bad', 'Nobody is on watch tonight. An unwatched base is a massacre if they come.'] : pv.def >= pv.hi ? ['warn', 'Nobody is on watch tonight. The walls should hold if they come.'] : ['warn', 'Nobody is on watch tonight. The walls will likely hold, but if they break in, nobody is awake to fight and it is a massacre.']);
     for (const i of plan.watch) { const m = S.crew[i], f = pv.fat[i];
       if (f >= 2) alerts.push([f >= 3 ? 'bad' : 'warn', `${esc(m.name)} will be ${FAT[f].toLowerCase()} by morning.`]);
       if (last.includes(i)) alerts.push(['warn', `${esc(m.name)} stood watch last night too.`]); }
@@ -7764,6 +7916,7 @@ const Scene = (function () {
     }
     // one person on Fetch water fills the cans; the box does not say so (its room is kept short), so the review does when more go
     { const fx = idx.filter((i) => plan.jobs[i] === 'water'); if (fx.length > 1) alerts.push(['warn', `${esc(E.nameList(fx.map((i) => S.crew[i].name)))} ${fx.length === 2 ? 'both' : 'all'} fetch water: one person fills the cans, so the others add nothing.`]); }
+    alerts.unshift(...tell.map((w) => ['adv', w[1]])); // Easy's advice first
     const medsNeeded = plan.treat.length * medCost + plan.heal.length;
     if (medsNeeded > S.inv.meds) alerts.push(['warn', `Treatment set for tonight takes ${E.qty(medsNeeded, 'meds')}. You have ${S.inv.meds}, so the rest has to come home today.`]);
     if (pv.fed !== plan.rations) alerts.push(['warn', `Not enough food for ${plan.rations} rations.`]);
@@ -7921,7 +8074,7 @@ const Scene = (function () {
   function frEndHtml() {
     const won = S.phase === 'won';
     if (won) {
-      const paid = S.firstPaid > 0, line = paid ? `<b class="lvw">+${scrip(S.firstPaid)}</b> to your savings, now ${amt(bank.scrip)}.` : `The ${scrip(C.FIRST.pay)} for the first run was paid the first time. Savings ${amt(bank.scrip)}.`;
+      const paid = S.firstPaid > 0, line = paid ? `<b class="lvw">+${scrip(S.firstPaid)}</b> to your savings, now ${amt(bank.scrip)}. The store at the compound sells things for your next run.` : `The ${scrip(C.FIRST.pay)} for the first run was paid the first time. Savings ${amt(bank.scrip)}.`;
       return `<div class="panel endp"><h2 id="endh" tabindex="-1">First run done.</h2><p>${E.alive(S).length} of ${S.crew.length} came home with the box of medicine.</p><p class="sub">${line}</p>
         <button class="go" data-a="fdone">To the compound: the real jobs</button></div>${endNews()}${endCrew()}`;
     }
@@ -8244,7 +8397,7 @@ const Scene = (function () {
   // minutes, the page asks for that file, past any saved copy. If it says another version, a line at the top offers to load it: never by itself,
   // never in a search (the line waits until the party is out). The game is saved as it is played, so a run goes on in the new page.
   // No file, no answer, or anything that is not a version: nothing is shown.
-  const VERSION = '1b430eb76743', FRESH_EVERY = 600000, FRESH_GAP = 30000;
+  const VERSION = '8b6af7f9f74a', FRESH_EVERY = 600000, FRESH_GAP = 30000;
   let freshV = null, freshNo = null, freshAt = -1e9;
   function freshAsk() {
     if (freshV || typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || document.hidden || now() < freshAt + FRESH_GAP) return;
@@ -8428,7 +8581,7 @@ const Scene = (function () {
     else if (a === 'fdone') { if (S.first) { frExit(true); top = true; holdAll = true; } }
     else if (a === 'new' && S.first) { if (S.phase === 'won' || S.phase === 'lost' || confirmNew) { confirmNew = false; frExit(false); top = true; holdAll = true; guardUntil = now() + 400; } else { confirmNew = true; holdAll = true; } }
     else if (a === 'home') { frBrief = false; frDrop(); if (S.phase === 'pack' && brief) { board = true; place = 'home'; shop = null; maker = null; bankNow(); top = true; holdAll = true; } }
-    else if (a === 'shop' || a === 'bunks' || a === 'wall') { if (S.phase === 'pack' && brief && place) { place = a; shop = a === 'shop' ? { tab: 'sound', ask: null, full: false } : null; if (a === 'bunks') { bunkPage = 0; bunkAsk = false; bunkFull = false; } bankNow(); top = true; holdAll = true; } }
+    else if (a === 'shop' || a === 'bunks' || a === 'wall') { if (S.phase === 'pack' && brief && place) { place = a; shop = a === 'shop' ? { tab: 'run', ask: null, full: false } : null; if (a === 'bunks') { bunkPage = 0; bunkAsk = false; bunkFull = false; } bankNow(); top = true; holdAll = true; } }
     // the bunkhouse (2026-12-24): its bunks, asked then bought as a thing in the store is (the run's pool then takes the people the new bunks
     // hold); a page of records (a new screen under the finger: the records change there, so the spot is held for a second)
     else if (a === 'bunk') { if (S.phase === 'pack' && brief && place === 'bunks') { const p = SV.price(bank, 'bunks');
@@ -8453,7 +8606,8 @@ const Scene = (function () {
         if (from != null) { trimmed = trimmed.filter((q) => q.name !== from); back = back.filter((q) => q.name !== from); } // changed: what was taken off, or given back, is no longer news
         savePeople(); maker = null; applyPeople(from, rec.name); top = true; } }
     // Start and Go: a paper tip can come up at the spot, and a second tap would put it away unread, so the spot is held for a second (2026-12-25)
-    else if (a === 'pack') { holdAll = true; tipDone('crew'); lbTake('pack', { buy: { ...buy }, picks: picks.slice() }, () => E.pack(S, buy, picks)); if (S.phase !== 'pack' && trimmed.length) { trimmed = []; savePeople(); } if (S.phase !== 'pack') back = []; plan = null; top = true; }
+    // what the store sold goes on the run before Look back takes its copy, so both sides of its odds have it
+    else if (a === 'pack') { holdAll = true; tipDone('crew'); bankNow(); E.setStore(S, SV.forRun(bank)); lbTake('pack', { buy: { ...buy }, picks: picks.slice() }, () => E.pack(S, buy, picks)); if (S.phase !== 'pack') bankDrove(); if (S.phase !== 'pack' && trimmed.length) { trimmed = []; savePeople(); } if (S.phase !== 'pack') back = []; plan = null; top = true; }
     else if (a === 'leave') { if (leftBehind().length && confirmRoad !== Number(k)) { confirmRoad = Number(k); holdAll = true; } else { confirmRoad = null; lbTake('road', { road: Number(k) }, () => E.leave(S, Number(k))); plan = null; sel = null; review = false; top = true; holdAll = true; } }
     else if (a === 'build') { plan.build = plan.build === k ? null : k; guardUntil = now() + 400; }
     // hand-over: the buttons change places after each one, so the next tap is held off for a moment (a double tap would swap back)
@@ -8482,13 +8636,17 @@ const Scene = (function () {
     // buttons come up under the finger, so the spot is held for a second
     else if (a === 'goals') { if (S.phase === 'area') goalsOpen = !goalsOpen; }
     else if (a === 'goroads') { after = { roads: true }; holdAll = true; guardUntil = now() + 400; }
+    // Easy's advice taken: the plan changes as the button says and the check is drawn again; the spot is held for a second, as what comes up there may be the next one
+    else if (a === 'adv') { const [w, i, j] = String(k).split(':').map((q, n) => (n ? Number(q) : q)), up = liveIdx(); if (S.phase === 'area' && review && advises()) {
+      if (w === 'watch' && up.includes(i)) { if (!plan.watch.includes(i)) plan.watch.push(i); plan.ammo = 99; } else if (w === 'send' && up.includes(i) && zoneOk('site:' + j)) put(i, 'site:' + j);
+      else if (w === 'go' && zoneOk('site:' + j)) for (const q of up) if (E.siteOf(plan.jobs[q]) === i) put(q, 'site:' + j); holdAll = true; } }
     else if (a === 'edit') { review = false; sel = Number(k); guardUntil = now() + 400; after = { pick: Number(k) }; }
     else if (a === 'fire') plan.fire = k === 'on';
     else if (a === 'rations') plan.rations = k;
     else if (a === 'plan') plan[k] = Math.max(0, plan[k] + Number(b.dataset.d));
     // medicine on the spot: while planning, or during a search for someone in the party (there it costs moves, and the search may end on it)
     // (on the plan the spot hold covers a second tap, so the screen-wide hold is short; a search has no spot hold)
-    else if (med) { const r = a === 'med' ? E.useMed(S, Number(k)) : E.treatBite(S, Number(k)); if (r.ok) { if (wasSweep) did = []; else lbPre([a, Number(k)]); did.push({ i: Number(k), kind: a }); } guardUntil = now() + (wasSweep ? 700 : 400); if (wasSweep) top = afterDay(); }
+    else if (med) { const r = a === 'med' ? E.useMed(S, Number(k)) : E.treatBite(S, Number(k)); if (r.ok) { if (wasSweep) did = []; else lbPre([a, Number(k)]); did.push({ i: Number(k), kind: a }); } guardUntil = now() + (wasSweep ? 700 : 400); if (wasSweep) top = afterDay(); else if (review && advises()) holdAll = true; /* the next advice comes up under the finger */ }
     else if (a === 'treat' || a === 'heal') { toggle(plan[a], Number(k)); guardUntil = now() + 400; }
     else if (a === 'night') { review = false; holdAll = true; if (Object.values(plan.jobs).some((j) => E.siteOf(j) >= 0)) tipDone('send'); lbTake('day', { plan: JSON.parse(JSON.stringify(plan)) }, () => E.endDay(S, plan, { play: true })); sel = null; top = true; afterDay(); }
     else if (a === 'take') E.sweepTake(S, k || null, b.dataset.f || undefined);
