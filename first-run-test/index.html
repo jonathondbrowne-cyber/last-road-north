@@ -251,12 +251,12 @@ main:has(.panel.compound), main:has(.panel.shop), main:has(.panel.bunks), main:h
   .panel.compound { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); grid-template-rows: auto 1fr auto; column-gap: 18px; row-gap: 8px; align-items: start; }
   .panel.compound .hacts { grid-column: 1 / -1; grid-row: 3; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .panel.compound .hcol { display: contents; }
-  .panel.compound .hpic { grid-column: 1; grid-row: 1; }
+  .panel.compound .hpw { grid-column: 1; grid-row: 1; }
   .panel.compound .htxt { grid-column: 2; grid-row: 1 / span 2; }
   .panel.compound .hs { grid-column: 1; grid-row: 2; }
   .panel.compound > .old { grid-column: 1 / -1; grid-row: 1; }
   .panel.compound:has(.old) { grid-template-rows: auto auto 1fr auto; }
-  .panel.compound:has(.old) .hpic { grid-row: 2; } .panel.compound:has(.old) .htxt { grid-row: 2 / span 2; } .panel.compound:has(.old) .hs { grid-row: 3; } .panel.compound:has(.old) .hacts { grid-row: 4; }
+  .panel.compound:has(.old) .hpw { grid-row: 2; } .panel.compound:has(.old) .htxt { grid-row: 2 / span 2; } .panel.compound:has(.old) .hs { grid-row: 3; } .panel.compound:has(.old) .hacts { grid-row: 4; }
 }
 @media (orientation: landscape) and (max-height: 400px) { #app:has(.panel.compound), #app:has(.panel.shop), #app:has(.panel.bunks), #app:has(.panel.wall) { gap: 8px; } .panel.compound, .panel.shop, .panel.bunks, .panel.wall { padding: 10px 14px; } }
 @media (max-height: 700px) { main:has(.panel.compound), main:has(.panel.shop), main:has(.panel.bunks), main:has(.panel.wall) { padding-top: 10px; } #app:has(.panel.compound) { gap: 8px; } .panel.compound, .panel.compound .hcol, .panel.shop, .panel.bunks, .panel.wall { gap: 6px; } }
@@ -395,15 +395,13 @@ button.med { display: flex; flex-direction: column; justify-content: center; ali
 .plain { --rc: #a8a8a8; } .gunner { --rc: #d9584a; } .mechanic { --rc: #e8a33d; } .medic { --rc: #e9e2d0; } .scout { --rc: #8fb573; } .cook { --rc: #c9a26b; } .driver { --rc: #7fb0c9; }
 /* the day plan: a card per person (tap to pick), then a box per job and place with the names of who is in it */
 .crew.plan { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); container-type: inline-size; } /* two cards a row down to 320 wide, and in the right column sideways */
-@container (max-width: 300px) { .crew.plan.meds .man { grid-column: 1 / -1; } } /* a med button's words need a whole row there; the cards stay so all day (a med used keeps its card as it is) */
 .man.plan, .crew.plan .man { padding: 0; display: flex; flex-direction: column; border-left: 5px solid var(--rc, var(--line)); }
 .crew.plan .man.sel { border-color: var(--bone); border-left-color: var(--rc, var(--line)); box-shadow: 0 0 0 1px var(--bone); }
 .crew.plan .man.dead { padding: 8px 10px; }
 .crew.plan button.pick { display: flex; flex-direction: column; gap: 1px; width: 100%; min-height: 56px; padding: 7px 9px; background: transparent; border: 0; border-radius: 6px; text-align: left; line-height: 1.3; }
 .crew.plan button.pick .n { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 6px; align-items: center; font-weight: 600; width: 100%; }
 .crew.plan button.pick .r { color: var(--dust); font-size: 0.8rem; text-transform: capitalize; }
-.crew.plan .bt { padding: 0 9px 4px; white-space: normal; line-height: 1.3; min-height: calc(2.6em + 4px); } /* two lines kept: "Bitten, 2 nights left" wraps on a half-width card, and "Bite cut out" must not make the card shorter under the finger */
-.crew.plan .wmeds { grid-template-columns: 1fr; padding: 0 6px 6px; }
+.crew.plan .bt { padding: 0 9px 5px; white-space: normal; line-height: 1.3; }
 .board { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .zone { border: 1px dashed #575042; border-radius: 6px; padding: 8px; background: #211f1b; display: flex; flex-direction: column; gap: 6px; min-height: 84px; text-align: left; cursor: pointer; min-width: 0; }
 .zone.wide { grid-column: 1 / -1; min-height: 0; }
@@ -421,7 +419,6 @@ button.med { display: flex; flex-direction: column; justify-content: center; ali
 .tok.sel { outline: 2px solid var(--bone); outline-offset: 1px; background: #4a4234; }
 .tok .kit { font-size: 0.72rem; color: var(--hazard); }
 .tok i.moon { width: 9px; height: 9px; }
-.selbar { border: 1px solid var(--bone); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
 button.x { min-width: 44px; min-height: 44px; }
 .wj { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--bone); font-size: 0.92rem; }
 .wm { display: inline-flex; align-items: center; gap: 5px; color: var(--bone); font-weight: 600; }
@@ -429,7 +426,6 @@ button.x { min-width: 44px; min-height: 44px; }
 i.moon { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--bone); box-shadow: inset -3px 0 0 #332f28; }
 .wmeds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 8px 8px; } .wmeds button.med { margin-top: 0; }
 .far { font-size: 0.85rem; }
-.selbar .seg button { min-height: 44px; }
 .rv .seg button, .rv .step button { min-height: 44px; min-width: 44px; }
 .tonight { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 /* the review: everything about the day on one sheet over the page, with Go and Change at the bottom (the back of a card, .cardup, is the same sheet) */
@@ -517,6 +513,40 @@ button.mb::after { content: ''; position: absolute; inset: -7px -4px; } /* 32 px
 /* words that go on under Close fade there: on a phone on its side a sentence can end just above it, and nothing said there was more */
 .cv .rvf::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 26px; background: linear-gradient(180deg, rgba(39,36,31,0), var(--panel)); pointer-events: none; } .cv > :nth-last-child(2) { margin-bottom: 14px; }
 @media (min-width: 700px) and (min-height: 600px) { .cardup { align-items: center; } .cv { border-radius: 10px; border: 1px solid #575042; } }
+/* ----- windows (2026-12-28, docs/windows-2026-12-28/README.md): each part of a long screen is a window with a small caret in its corner.
+   Closed it is one bar: a picture, its name, and what stands in it now. One of a screen's windows is open at a time, so the screen stays
+   short. A window with nothing to do today is not lit; one that waits for the player has its edge and its words in gold ----- */
+.wins { display: flex; flex-direction: column; gap: 8px; }
+.panel.win { padding: 0; gap: 0; } .wtop { position: relative; container-type: inline-size; } .wh { margin: 0; }
+button.wb { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) 12px; column-gap: 10px; align-items: center; width: 100%; min-height: 56px; padding: 7px 12px 7px 8px; background: transparent; border: 0; border-radius: 8px; line-height: 1.3; }
+.wb > .sc { width: 52px; height: 40px; } .wb > .ww { min-width: 0; }
+.wt { display: block; font-size: 1.05rem; line-height: 1.25; } .ws { display: block; font-family: var(--body); font-size: 0.88rem; font-weight: 400; letter-spacing: 0; text-transform: none; line-height: 1.32; color: var(--dust); text-wrap: pretty; } .ws b { color: var(--bone); font-weight: 600; }
+.caret { display: block; width: 0; height: 0; border: 6px solid transparent; border-bottom-width: 0; border-top: 7px solid var(--bone); } [aria-expanded="true"] > .caret, .caret.up { border: 6px solid transparent; border-top-width: 0; border-bottom: 7px solid var(--bone); }
+.wi { display: flex; flex-direction: column; gap: 8px; padding: 2px 12px 12px; min-width: 0; } .wi[hidden] { display: none; }
+/* a window inside a window: At the base and Out in the area. Its boxes keep the whole width, so only its bar has an edge */
+.fold { display: flex; flex-direction: column; gap: 7px; } .fold > .wtop > .wh { font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--bone); }
+.fold > .wtop button.wb { grid-template-columns: 40px minmax(0, 1fr) 12px; min-height: 48px; padding: 5px 11px 5px 6px; background: #332f28; border: 1px solid #575042; border-radius: 6px; } .fold > .wtop .sc { width: 40px; height: 32px; } .fold > .wtop .wt { font-size: 0.97rem; font-weight: 600; } .fold > .wtop .ws { font-size: 0.8125rem; }
+.fold[data-w="base"] > .wtop.ab .ww { padding-right: 88px; } .fold.target > .wtop button.wb { border-color: var(--hazard); } .fold.dim > .wtop .wt { color: var(--dust); } .fold.dim > .wtop .sc { filter: grayscale(0.75) brightness(0.5); } .fold > .wi { padding: 0; gap: 7px; }
+.wtop > button.mb { position: absolute; right: 36px; top: 50%; transform: translateY(-50%); } .wtop.ab .ww { padding-right: 98px; } /* an open window's card About it, beside its caret */
+@container (max-width: 312px) { .wtop.ab .sc { display: none; } :is(.win, .fold) > .wtop.ab button.wb { grid-template-columns: minmax(0, 1fr) 12px; padding-left: 11px; } }
+.win.news.open > .wtop button.wb { grid-template-columns: minmax(0, 1fr) 12px; padding-left: 12px; min-height: 44px; } .win.news.open > .wtop .sc { display: none; } /* the same picture stands larger right under it */
+.win.dim { background: #211f1b; } .win.dim > .wtop .wt { color: var(--dust); } .win.dim > .wtop .sc { filter: grayscale(0.75) brightness(0.5); } .win.dim > .wtop .caret { opacity: 0.6; }
+.win.ask { border-color: var(--hazard); } .win.ask > .wtop .ws { color: var(--hazard); }
+/* who is hurt: a row for each, the person drawn, then what medicine can do for them */
+.hrt { display: flex; flex-direction: column; gap: 7px; padding: 7px 8px 8px; border-left: 5px solid var(--rc, var(--line)); } .hrt .mh { display: flex; align-items: center; gap: 9px; line-height: 1.32; } .hrt .mh > .sq { flex: none; width: 28px; display: flex; justify-content: center; } .hrt .n { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: center; font-weight: 600; } .hrt .bt { font-size: 0.8125rem; min-height: 0; padding: 0; white-space: normal; }
+.hrt .wmeds { padding: 0; } .hrt button.med { height: 5.5em; } /* two beside each other: the longest of their words take two lines and two, 5.4em (measured from 320 to 844 wide) */ .hrt .wmeds:not(:has(.med + .med)) { grid-template-columns: 1fr; } .hrt .wmeds:not(:has(.med + .med)) button.med { height: 3.5em; }
+.hint > .hl { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .hl > p { flex: 1; min-width: 0; } .hl > button.mb { width: 6.9em; text-align: center; padding: 3px 6px; }
+.panel.gow { padding: 12px; gap: 8px; } .hr.end { justify-content: flex-end; margin-top: -2px; }
+button.pk { min-height: 36px; margin: 2px 0; padding: 4px 8px; border-color: var(--hazard); font-size: 0.8125rem; line-height: 1.2; }
+/* the kit: a row for each piece, with who holds it lit; a tap on another name hands it over */
+.kg { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #211f1b; } .kg .fact > .sp:first-child { width: 48px; background-size: contain; background-position: center; } .kg .seg button { flex: 1 1 auto; min-height: 44px; padding: 5px 9px; text-align: center; font-size: 0.92rem; }
+/* the compound's story: its first lines, fading out under the caret, and all of it once it is open */
+.hpw { position: relative; min-width: 0; } .hpw > h2 { position: absolute; left: 11px; top: 8px; text-shadow: 0 1px 2px #14110e, 0 0 9px #14110e, 0 0 3px #14110e; }
+.story { position: relative; border: 1px solid #575042; border-radius: 6px; background: #2e2a24; } .story button.sb { position: relative; display: block; width: 100%; padding: 7px 11px 8px; background: transparent; border: 0; line-height: 1.35; }
+.story .wt { font-family: var(--body); font-size: 0.88rem; font-weight: 600; color: var(--hazard); }
+.story .pv { display: block; padding-right: 24px; height: calc(1.35em * 3.55); margin-top: 1px; overflow: hidden; font-size: 0.95rem; -webkit-mask-image: linear-gradient(180deg, #000 52%, rgba(0,0,0,0.12) 97%); mask-image: linear-gradient(180deg, #000 52%, rgba(0,0,0,0.12) 97%); }
+.story .sb > .caret { position: absolute; right: 11px; bottom: 11px; border-width: 9px 8px 0; } .story.open .sb > .caret { top: 12px; bottom: auto; border-width: 0 8px 9px; }
+.story > .wi { padding: 0 11px 11px; } .story > .wi p { font-size: 0.95rem; line-height: 1.42; } .story button.sx { display: flex; align-items: center; justify-content: flex-end; gap: 10px; width: 100%; min-height: 44px; margin: -2px 0 -8px; padding: 0; background: transparent; border: 0; color: var(--dust); font-size: 0.88rem; }
 /* the compound: its four places as doors, each a picture over its words */
 .panel.compound .hw { font-size: 0.95rem; } .panel.compound .hr { margin-bottom: -2px; } .fact.hs { gap: 8px; } .fact.hs p { flex: 1; min-width: 0; }
 .hacts button.door { display: flex; flex-direction: column; gap: 6px; padding: 5px 5px 8px; }
@@ -526,10 +556,14 @@ button.mb::after { content: ''; position: absolute; inset: -7px -4px; } /* 32 px
 .panel.compound .fskip { display: block; margin: 0 auto; min-height: 40px; }
 /* the first run: what each person's role is good for, under the role, on the plan's crew cards (no Load the car shows it) */
 .man .r.frr, .crew.plan button.pick .r.frr { display: block; grid-column: 2; text-transform: none; color: inherit; opacity: 0.85; line-height: 1.3; margin-top: 2px; }
-.frat { outline: 3px solid var(--hazard); outline-offset: 2px; border-radius: 6px; }
+.frat { outline: 3px solid var(--hazard); outline-offset: 2px; border-radius: 6px; } .frat.here { outline: 6px solid var(--bone); }
 @media (orientation: landscape) and (max-height: 500px) {
-  .panel.compound:has(.door.first):has(.hcol > .tip) .htxt { grid-row: 1; } .panel.compound:has(.door.first) .hcol > .tip { grid-column: 1; grid-row: 2; } .panel.compound:has(.door.first):has(.hcol > .tip) .hs { grid-column: 2; grid-row: 2; }
-  .panel.compound:has(.door.first):has(.old):has(.hcol > .tip) .htxt { grid-row: 2; } .panel.compound:has(.door.first):has(.old) .hcol > .tip { grid-row: 3; } .panel.compound:has(.door.first):has(.old):has(.hcol > .tip) .hs { grid-row: 3; } }
+  /* sideways the tip stands over the doors it points at, the savings beside it; it lay under them, pointing at nothing, for anyone but a new player (2026-12-28) */
+  .panel.compound:has(.hcol > .tip) .htxt { grid-row: 1; align-self: stretch; } .panel.compound:has(.hcol > .tip) .story:not(.open), .panel.compound:has(.hcol > .tip) .story:not(.open) .sb { flex: 1 1 auto; display: flex; flex-direction: column; } .story:not(.open) .pv { flex-grow: 1; } /* as tall as the picture beside it */
+  .panel.compound .hcol > .tip { grid-column: 1; grid-row: 2; } .panel.compound:has(.hcol > .tip) .hs { grid-column: 2; grid-row: 2; }
+  .panel.compound:has(.old):has(.hcol > .tip) .htxt { grid-row: 2; } .panel.compound:has(.old) .hcol > .tip { grid-row: 3; } .panel.compound:has(.old):has(.hcol > .tip) .hs { grid-row: 3; }
+  /* with the old-run note up too the tip lies across, under the savings: in its column it took five lines, and the page was taller than a small phone's screen */
+  .panel.compound:has(.old):has(.hcol > .tip):not(:has(.door.first)) .hs { grid-column: 1 / -1; } .panel.compound:has(.old):not(:has(.door.first)) .hcol > .tip { grid-column: 1 / -1; grid-row: 4; } .panel.compound:has(.old):has(.hcol > .tip):not(:has(.door.first)) .hacts { grid-row: 5; } }
 @media (orientation: landscape) and (max-height: 500px) { .panel.compound .hacts.five { grid-template-columns: repeat(5, minmax(0, 1fr)); } .hacts.five > .door.first { grid-column: auto; } .panel.compound .fskip { grid-column: 1 / -1; grid-row: 4; } .panel.compound:has(.old) .fskip { grid-row: 5; }
   /* with the tip up, Skip it stands beside it under the savings, so the page stays one screen high */
   .panel.compound:has(.hcol > .tip) .fskip { grid-column: 2; grid-row: 2; align-self: end; justify-self: start; margin: 0 0 4px; } .panel.compound:has(.old):has(.hcol > .tip) .fskip { grid-row: 3; } .panel.compound:has(.door.first):has(.hcol > .tip) .hs { align-self: start; } }
@@ -565,14 +599,14 @@ button.mb::after { content: ''; position: absolute; inset: -7px -4px; } /* 32 px
    picture for each thing. The people, their salaries, the points and the weight are pinned under the picture at the top (hudHtml) */
 .panel.car { gap: 8px; padding: 12px 14px; } #app:has(.panel.car) { gap: 8px; }
 @media (orientation: portrait), (min-height: 761px) { main:has(.panel.car) { padding-top: 8px; padding-bottom: 24px; gap: 7px; } }
-.panel.car > .stack { gap: 6px; } .panel.car h3 { font-size: 0.9rem; letter-spacing: 0.01em; text-transform: none; }
+.win.who > .wi > .stack { gap: 6px; }
 .twof { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .place.rc { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 7px; align-items: center; padding: 6px 7px 7px; border-left: 5px solid var(--rc, var(--line)); }
 .place.rc > .sp { justify-self: center; align-self: end; }
 .place.rc > .two, .place.rc > .three, .place.rc > .full { grid-column: 1 / -1; }
 .place.rc .rw { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .place.rc .hr { margin: -3px 0; } .place.rc .t { line-height: 1.3; } .place.rc .t .cost { font-size: 0.92rem; } .place.rc.you .t { text-transform: none; }
-.place.rc .rw > .sub, .panel.car > .sub { font-size: 0.8125rem; line-height: 1.35; }
+.place.rc .rw > .sub, .win.carry > .wi > .sub { font-size: 0.8125rem; line-height: 1.35; }
 .place.rc .two button { text-align: center; } .place.rc .rw > button { margin-top: 4px; text-align: center; }
 .seg.pre { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .seg.pre button { display: flex; align-items: center; gap: 7px; min-height: 40px; line-height: 1.15; }
 .loads { display: flex; flex-direction: column; gap: 3px; }
@@ -581,10 +615,9 @@ button.mb::after { content: ''; position: absolute; inset: -7px -4px; } /* 32 px
 @media (max-width: 345px) { .seg.pre button { padding: 5px 6px; } .ld .lw .sub { display: block; font-size: 0.8125rem; white-space: nowrap; } .fact.left { display: block; } .fact.left > .sp { float: left; margin: 0 8px 0 0; } } /* the salaries' longest warnings go on under the picture there */
 /* the stop (SPEC 4.5). The top card: its heading and Full report, what the road ahead needs beside the blocked road drawn, then the news, a
    line and a small picture each. The page's words are the 13 px and up of the other new screens (.dayplan ~ footer) */
-.panel.news { padding: 10px 12px; gap: 7px; } .panel.news h2 { font-size: 1.05rem; } #app:has(.panel.dayplan) { gap: 10px; }
+.win.news > .wi { gap: 7px; } #app:has(.panel.dayplan) { gap: 8px; }
 .sc.flip { transform: scaleX(-1); }
 .fact.ahead > .sc { width: 108px; height: 84px; align-self: flex-start; } .fact.ahead.open > .sc { height: 52px; } .fact.ahead.open { align-items: center; } .fact.ahead b { font-weight: 600; }
-button.tr { text-align: center; min-height: 44px; padding: 6px 12px; border-color: var(--moss); font-weight: 600; }
 .nls { display: flex; flex-direction: column; gap: 5px; }
 .np { width: 30px; flex: none; display: flex; justify-content: center; } .np .sp { max-width: 100%; }
 .fact.nl > .fw { font-size: 0.9rem; line-height: 1.32; } .log.nls > .fact { padding-left: 0; border-left: 0; }
@@ -592,8 +625,7 @@ button.tr { text-align: center; min-height: 44px; padding: 6px 12px; border-colo
 .fact.good > .fw { border-color: var(--moss) !important; } .fact.bad > .fw { border-color: var(--blood) !important; } .fact.warn > .fw { border-color: var(--hazard) !important; }
 /* the plan: each person drawn on their card; a box is its name, its picture and the few words a choice needs, which run on beside the
    picture and under it */
-.panel.dayplan { padding: 12px; gap: 8px; } .panel.dayplan > .hr + .hint { margin-top: -3px; } .panel.dayplan h3, .panel.roads h3 { font-size: 0.8125rem; }
-.panel.dayplan h3 .sub { text-transform: none; letter-spacing: 0; } .panel.dayplan > .hr { min-height: 32px; } .panel.dayplan > .hr + .board, .panel.dayplan > .hr + .ring { margin-top: -3px; }
+.panel.roads h3, .win.bench > .wi > h3, .win.kit > .wi > h3 { font-size: 0.8125rem; }
 .pips { vertical-align: middle; }
 .panel.dayplan .crew.plan button.pick { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-content: center; } .crew.plan button.pick > .sp { grid-row: 1 / span 2; }
 .crew.plan button.pick .r, .man .r, .tag, .crew.plan .bt { font-size: 0.8125rem; }
@@ -606,11 +638,10 @@ button.tr { text-align: center; min-height: 44px; padding: 6px 12px; border-colo
 .zone.pc > .toks { clear: both; padding-top: 6px; gap: 5px; } .zone .tok { min-height: 44px; padding: 4px 9px; } .zone .tok .kit { font-size: 0.8125rem; }
 .zone.slim { display: flex; flex-direction: row; align-items: center; gap: 4px 8px; padding: 4px 6px; } .zone.slim > .sc.zp { width: 44px; height: 30px; margin: 0; } .zone.slim .zp .sp { --z: 1.1 !important; bottom: 3px !important; } .zone.slim > .zt { margin: 0; }
 .ring { font-size: 0.86rem; line-height: 1.3; color: var(--dust); margin-bottom: -4px; } .ring b { color: var(--bone); font-weight: 600; } .ring .w { color: var(--hazard); } .ring + .board + .ring { margin-top: 0; }
-.selbar .sw { display: flow-root; } .selbar .sw > .mb { float: right; margin: 0 0 2px 8px; } /* the words run on under the button */
 /* the bench: a row for each job, all of it the button, the piece drawn at its left */
 button.bj { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 9px; align-items: center; width: 100%; padding: 7px 9px; line-height: 1.32; } .bj > .sp { justify-self: center; } .bj b { font-weight: 600; } button.bj:disabled > .sp { filter: grayscale(1) brightness(0.75); }
 /* the roads out: the road's country as a band with its name on it, then its marks, each a small picture and its words */
-.panel.roads { padding: 12px; gap: 9px; } .panel.roads h2 { font-size: 1.05rem; } .sc.rp { width: 100%; height: 56px; }
+.win.roads > .wi { gap: 9px; } .sc.rp { width: 100%; height: 56px; }
 .place.rdc { gap: 7px; } .rs { position: relative; } .rs .t { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 9px 4px; font-size: 1.08rem; line-height: 1.25; text-transform: none; background: linear-gradient(180deg, rgba(20,18,15,0), rgba(20,18,15,0.88) 60%); border-radius: 0 0 5px 5px; }
 .rdc .traits { gap: 4px 14px; } .rdc .traits > span { display: flex; align-items: center; gap: 5px; border: 0; padding: 0; font-size: 0.87rem; line-height: 1.3; color: var(--bone); } .rdc .traits > .g { color: var(--moss); } .rdc .traits > .w { color: var(--hazard); } .rdc .traits > .b { color: #e8776b; }
 .rdc .traits .dn { border: 0; padding: 0; margin: 0; } .cv > .sc.rp + h3 { margin-top: -2px; }
@@ -618,9 +649,9 @@ button.bj { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 9px;
    skills runs on under the person */
 .panel.dayplan .board { container-type: inline-size; }
 @container (max-width: 300px) { .sc.zp { width: 48px; height: 48px; margin-right: 6px; } .zone.wide:not(.slim) > .sc.zp { height: 48px; } .zone .zp .sp { --z: 1 !important; } .zone .zp .sp[style*="--p-car"] { --z: 0.45 !important; } .zone.wide .zp .sp[style*="--p-moon"] { --z: 0.75 !important; bottom: 31px !important; }
-  .panel.dayplan .crew.plan button.pick { display: block; padding: 7px; } .crew.plan button.pick > .sp { --z: 1.2 !important; float: left; margin: 1px 6px 0 0; } .crew.plan button.pick .n { width: auto; } .crew.plan button.pick .r { display: block; } }
-@media (max-width: 345px), (orientation: landscape) and (max-height: 380px) { .panel.dayplan h2 { font-size: 1rem; } } @media (max-width: 345px) { .fact.ahead > .sc { width: 64px; } }
-.panel.dayplan ~ footer, .panel.dayplan ~ footer button { font-size: 0.8125rem; }
+  .panel.dayplan .crew.plan button.pick { display: block; padding: 7px; } .crew.plan button.pick > .sp { --z: 1.2 !important; float: left; margin: 1px 6px 0 0; } .crew.plan button.pick .n { width: auto; font-size: 0.875rem; line-height: 1.486; } .crew.plan button.pick .r { display: block; } }
+@media (max-width: 345px), (orientation: landscape) and (max-height: 380px) { .win > .wtop .wt { font-size: 1rem; } } @media (max-width: 345px) { .fact.ahead > .sc { width: 64px; } }
+.wins:has(.panel.dayplan) ~ footer, .wins:has(.panel.dayplan) ~ footer button { font-size: 0.8125rem; }
 /* the check before the day (SPEC 4.6): a line for each person with them and what they do drawn; a picture beside each row of buttons; tonight
    as one bar: their strength in red, your defense a pale post */
 button.rl { flex-direction: row; align-items: center; gap: 9px; padding: 5px 9px; } .rl .rx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.3; } .rl .rx b { font-weight: 600; }
@@ -659,7 +690,7 @@ button.ans { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10p
 .tip > b { flex: none; padding: 4px 8px; border: 1px solid #7d7159; border-radius: 4px; font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
 .tip::after { content: ''; position: absolute; left: 28px; border: 8px solid transparent; }
 .tip.down::after { bottom: -15px; border-top-color: #e6ddc7; } .tip.gor::after { left: auto; right: 28%; } .rvf > .tip { grid-column: 1 / -1; margin-bottom: 6px; } .tip.up::after { top: -15px; border-bottom-color: #e6ddc7; } .tip.bare::after { display: none; }
-.dayplan > .hr > .mb { z-index: 1; } /* How it works keeps its 44 px for a finger over the tip under it */ .panel.sweep > .tip.down { margin-bottom: 4px; } .panel.sweep > .tip.up { margin-top: 3px; }
+.panel.sweep > .tip.down { margin-bottom: 4px; } .panel.sweep > .tip.up { margin-top: 3px; }
 @media (orientation: landscape) and (max-height: 760px) { .panel.sweep > .tip.map { margin-top: 0; } .panel.sweep > .tip.map::after { display: block; left: -15px; top: calc(50% - 8px); bottom: auto; border-color: transparent #e6ddc7 transparent transparent; } } /* sideways the map is at the left */
 button.again { text-align: center; min-height: 44px; } button.again[aria-disabled="true"] { color: var(--dust); border-color: var(--line); cursor: default; }
 /* the end screens (SPEC 4.9): the result right under the picture and the supplies, then the news, then the crew */
@@ -6668,7 +6699,7 @@ const Scene = (function () {
   const fact = (pic, words, cls) => `<div class="fact${cls ? ' ' + cls : ''}">${pic}<div class="fw">${words}</div></div>`;
   const moreBtn = (k, words, say) => `<button class="mb" data-a="more" data-k="${k}" aria-haspopup="dialog"${say && say !== words ? ` aria-label="${esc(say)}"` : ''}>${esc(words)}</button>`;
 
-  // ----- the back of a card: one sheet over the page with every word in full. card: what is open ("story", "role:medic"), cardFrom: the
+  // ----- the back of a card: one sheet over the page with every word in full. card: what is open ("job", "role:medic"), cardFrom: the
   // button it was opened from (the focus goes back there), cardScr: the screen it belongs to. Opening and closing one draws the sheet
   // alone: the page under it is not drawn again, does not scroll, and the game does not change. None opens over the check before the day,
   // which has every word itself: no Close may ever stand over Go -----
@@ -6720,7 +6751,7 @@ const Scene = (function () {
     first: () => 'New here? Start with the first run, a short job that walks you through how to play.', // over the first run's door, for a new player (the first run, 2026-12-26)
   };
   let tipsGone = lbSafe(() => { const v = JSON.parse(localStorage.getItem(TKEY)); return Array.isArray(v) ? Object.keys(TIPS).filter((k) => v.includes(k)) : null; }) || [];
-  let tipUp = null, tipLies = '', tipScr = '', tipsBack = false, slotDay = '', slotTips = []; // tipUp: the tip on the screen, tipLies: it and where it lies in a search (fitTip), tipScr: the screen it is on; tipsBack: Show the tips again was tapped on the card that is up; slotTips: the tips the plan's slot keeps room for
+  let tipUp = null, tipLies = '', tipScr = '', tipsBack = false, slotDay = '', slotTips = []; // tipUp: the tip on the screen, tipLies: it and where it lies in a search (fitTip), tipScr: the screen it is on; tipsBack: Show the tips again was tapped on the card that is up, or in the open story; slotTips: the tips the plan's slot keeps room for
   const tipDue = (id) => !tipsGone.includes(id);
   const tipDone = (id) => { if (!tipDue(id)) return; tipsGone = tipsGone.concat(id); lbSafe(() => localStorage.setItem(TKEY, JSON.stringify(tipsGone))); };
   const tipsShow = () => { tipsGone = []; slotDay = ''; tipsBack = true; lbSafe(() => localStorage.removeItem(TKEY)); };
@@ -6772,7 +6803,12 @@ const Scene = (function () {
   // pick: the scout to send; place: the clinic for the one picked; pick2: a second to send; tired: the exhausted one set to go; rest: Rest
   // for them; check: Check the plan; go: Go on the check; box: the box of medicine in
   // sight in the search; out: the box in hand, the way out to walk to; exit: at the way out, Leave; leave: the road home; road: the trouble on it
+  // openp, opena, openb: the window the next step is in is closed, and its bar is what to tap (2026-12-28; docs/windows-2026-12-28/README.md)
   function frStep() {
+    const q = frStep0(), need = { pick: ['people'], pick2: ['people'], tired: ['people'], watch: ['people'], place: ['people', 'area'], rest: ['people', 'base'] }[q], shut = need && need.find((k) => !winOn(k));
+    return shut ? { people: 'openp', area: 'opena', base: 'openb' }[shut] : q;
+  }
+  function frStep0() {
     if (!S || !S.first) return null;
     if (S.phase === 'area') {
       const a = S.area, idx = liveIdx();
@@ -6809,6 +6845,9 @@ const Scene = (function () {
   const frCard = (i) => (frDue('pick') && i === frScout()) || (frDue('pick2') && i === frSecond()) || (frDue('tired') && i === frTired()) ? ' frat' : '';
   const FRTIP = {
     pick: () => { const i = frScout(); return i == null ? 'Tap a person to pick them.' : `Tap ${S.crew[i].name}. A scout wakes fewer of the dead and hears which rooms they are in.`; },
+    openp: () => 'Tap the bar marked Who does what today. You plan the day there.',
+    opena: () => 'The clinic is out in the area. Tap the bar marked Out in the area.',
+    openb: () => 'Rest is one of the jobs at the base. Tap the bar marked At the base.',
     place: () => `Now tap the clinic. ${S.crew[sel].name} spends the day searching it.`,
     pick2: () => { const i = frSecond(); return i == null ? 'Send a second person: tap one. Two people carry more than one.' : `Send a second person: tap ${S.crew[i].name}. Two people carry more than one${E.skilled(S.crew[i], 'gunner') ? ', and a gunner almost never misses a shot' : ''}.`; },
     tired: () => { const n = S.crew[frTired()].name; return `${n} is exhausted but set to go to the clinic. Tap ${n}.`; },
@@ -6832,12 +6871,14 @@ const Scene = (function () {
     const pin = document.getElementById('pin'), r = t.getBoundingClientRect(), pr = pin ? pin.getBoundingClientRect() : null;
     const top0 = pr && pr.left < r.right && pr.right > r.left ? Math.max(0, pr.bottom) : 0, g = document.querySelector('#app .frat'), gb = g ? g.getBoundingClientRect().bottom : r.bottom;
     if (r.top >= top0 + 4 && Math.min(gb, r.bottom + 60) <= innerHeight - 4) return false; // the bubble whole, with the top of what it points at
-    window.scrollBy(0, r.top - top0 - 8); return true;
+    pageBy(r.top - top0 - 8); return true;
   }
   const frDue = (id) => frStep() === id && !frGone.includes(id);
   const frTip = (id, at) => (frDue(id) ? `<button class="tip ${at} frt" data-a="ftip" data-k="${id}"><span>${esc(FRTIP[id]())}</span><b>Got it</b></button>` : '');
   const frAt = (id) => (frDue(id) ? ' frat' : ''); // what the bubble points at, lit
-  const tipsBtn = () => `<button class="again" data-a="tipsagain"${tipsBack ? ' aria-disabled="true"' : ''}>${tipsBack ? 'The tips are back on the screens' : 'Show the tips again'}</button>`; // at the foot of three cards: The story so far, How planning works, How a search works
+  // the ring round it, white and thick twice: a bubble's words were tapped, not the thing they name
+  const frBlink = () => { if (typeof document.querySelectorAll !== 'function') return; const l = [...document.querySelectorAll('.frat')]; [0, 260, 460, 720].forEach((ms, i) => setTimeout(() => { for (const e of l) e.classList.toggle('here', i % 2 === 0); }, ms)); };
+  const tipsBtn = () => `<button class="again" data-a="tipsagain"${tipsBack ? ' aria-disabled="true"' : ''}>${tipsBack ? 'The tips are back on the screens' : 'Show the tips again'}</button>`; // at the foot of the compound's open story and of two cards: How planning works, How a search works
 
   // a tip in a search never pushes something to do under the screen's foot (or farther under it): it stands after the last of them then,
   // over the place's name, and points at nothing. Measured at each drawing, and again when the pinned block takes its size (the map takes its
@@ -6850,7 +6891,7 @@ const Scene = (function () {
     if (end && tip.nextElementSibling !== end) { tipSpot = { tip, next: tip.nextElementSibling, cls: tip.className }; end.before(tip); tip.className = tip.className.replace(/\b(up|down)\b/, 'bare'); tipLies += ' low'; }
   }
 
-  // Medicine while planning: one button for a bite and one for lost health, used the moment it is tapped. It sits on the person's card.
+  // Medicine while planning: one button for a bite and one for lost health, used the moment it is tapped. It sits in the window Who is hurt.
   // Just used: the button stays where it was, switched off, and says what it did. Not enough meds: the same spot takes an order for
   // tonight, for meds the others bring home.
   function medBtns(i) {
@@ -6875,8 +6916,7 @@ const Scene = (function () {
   function header() {
     const L = E.lv(S), G = E.goal(S); // where the run is going: "2 roads to the job", "the job", "2 roads home" (a run to the city: "3 roads from the city")
     const over = S.phase === 'won' || S.phase === 'lost', crew = S.phase === 'pack' && !brief && maker ? crewCards() : ''; // on the briefing nobody is hired yet; on Load the car the names lit and the picture show who is; at the end the result comes first, then the news, then the crew (endCrew)
-    // the counts are in the bar pinned under the map (hudHtml); upgrades and what waits in the car stay here (on the road they are on its card, at the end over the crew)
-    const extra = S.phase === 'pack' || S.phase === 'event' || over ? '' : kitChips();
+    // the counts are in the bar pinned under the map (hudHtml); upgrades and what waits in the car are in the stop's window Weapons and kit (2026-12-28), on the road on its card, at the end over the crew
     // the briefing: the title alone (its words say the trip, the days and the level; no road is travelled yet), to keep it on one phone screen
     if (S.phase === 'pack' && brief) return '<div class="top"><h1>Last road north</h1></div>';
     // the medicine chest's catch (jobs you choose, 2026-12-22): the deadline while the run is on ("Deadline: day 8", from day 9 "1 day
@@ -6887,8 +6927,7 @@ const Scene = (function () {
     // on Load the car, at a stop, on the road and at the end (lighter reading, 2026-12-24) the day line is the first thing under the bar, with the deadline beside it or under it, and the title is for a screen reader
     const car1 = (S.phase === 'pack' && !maker) || S.phase !== 'pack';
     return `${car1 ? `<div class="top">${top.replace('<h1>', '<h1 class="vh">')}${dl}</div>` : dl ? `<div class="top wdl"><div class="tw">${top}${dl}</div></div>` : `<div class="top">${top}</div>`}
-      <div class="road" role="img" aria-label="${S.areaN} of ${L.AREAS} roads travelled"><i style="width:${(S.areaN / L.AREAS) * 100}%"></i></div>
-      ${extra ? `<div class="chips">${extra}</div>` : ''}
+      ${S.areaN ? `<div class="road" role="img" aria-label="${S.areaN} of ${L.AREAS} roads travelled"><i style="width:${(S.areaN / L.AREAS) * 100}%"></i></div>` : '' /* nothing before the first road: an empty bar over the windows looked like a broken one (2026-12-28); the line over it says how many are left */}
       ${crew}`;
   }
   // what the party holds, pinned under the map wherever a decision spends it (the day plan, the road) and at the end; the day plan adds the light left, the road the light on arrival.
@@ -7029,8 +7068,9 @@ const Scene = (function () {
       : n.found ? `<b>You have ${O.key}.</b> The road ahead is open.`
       : `${AHEAD[a.obstacle] ? `${a.obstacle === 'battery' ? 'Roads' : 'Road'} ahead: ${AHEAD[a.obstacle][0]}.` : esc(O.text)} <b>Find ${O.key}.</b>${kinds.length ? ` Likeliest: ${kinds.join(', ')}.` : ''} Or ${O.hard}: ${costText(n.alt)}${n.altOk ? '' : ' (not yet)'}.`;
     const { lines, cut } = newsLines(S.log), more = `Full report${cut ? `, ${cut} more line${cut > 1 ? 's' : ''}` : ''}`;
-    return `<div class="panel news"><div class="hr"><h2>${O.job ? 'The job' : `Stop ${S.areaN + 1}`}, day ${a.days + 1} here</h2>${S.log.length ? moreBtn('news', more, more + (cut ? ': what happened' : ' of what happened')) : ''}</div>
-      <div class="fact ahead${n.found ? ' open' : ''}">${aheadScene()}<div class="fw">${words}</div></div>${roadsOut(n) ? '<button class="tr" data-a="goroads">See the roads out</button>' : ''}${lines.length ? `<div class="nls">${lines.map(newsLine).join('')}</div>` : ''}</div>`;
+    const pic = O.job && !n.found ? wpic(groundOf(landNow()), [[placeArt(jt ? jt.type : O.likely[0]), 0.75, 50, 4]]) : n.found ? wpic('road', [['car', 0.5, 50, 3]]) : a.obstacle === 'battery' ? wpic('road', [['map', 1, 50, 6]]) : wpic('road', [['mv/l_junker', 0.75, 30, 3], ['mv/x_barrier', 0.75, 70, 1]]);
+    return winHtml('news', { id: 'newsh', cls: 'news', t: `${O.job ? 'The job' : `Stop ${S.areaN + 1}`}, day ${a.days + 1} here`, pic, say: O.job ? (n.found ? `You have ${O.key}.` : `Bring ${O.key} out of the ${esc(jt ? jt.name : O.likely[0])}.`) : n.found ? `You have ${O.key}. The road ahead is open.` : `${AHEAD[a.obstacle] ? `${a.obstacle === 'battery' ? 'Roads' : 'Road'} ahead: ${AHEAD[a.obstacle][0]}.` : esc(O.text)} <b>Find ${O.key}.</b>` },
+      `<div class="fact ahead${n.found ? ' open' : ''}">${aheadScene()}<div class="fw">${words}</div></div>${lines.length ? `<div class="nls">${lines.map(newsLine).join('')}</div>` : ''}${S.log.length ? `<div class="hr end">${moreBtn('news', more, more + (cut ? ': what happened' : ' of what happened'))}</div>` : ''}`);
   }
   const stepper = (a, k, v, canUp, canDown) => `<span class="step"><button data-a="${a}" data-k="${k}" data-d="-1" ${canDown ? '' : 'disabled'} aria-label="less">−</button><span>${v}</span><button data-a="${a}" data-k="${k}" data-d="1" ${canUp ? '' : 'disabled'} aria-label="more">+</button></span>`;
 
@@ -7086,6 +7126,56 @@ const Scene = (function () {
     return `<div class="panel jobboard"><div class="row"><h2 id="boardh" tabindex="-1">Pick a job</h2><button class="sm" data-a="home">Back to the compound</button></div>
       <div class="jobs">${C.CONTRACTS.map(card).join('')}</div></div>`;
   }
+  // ----- windows (2026-12-28, docs/windows-2026-12-28/README.md) -----
+  // A long screen is a few windows, and one is open at a time: opening one closes the one before it. What is open belongs to the screen it is on (winScr):
+  // a new day, or a screen come back to, starts as winDay is told. A page loaded again on the same screen (a phone puts a page away while something else is
+  // up) comes back as it was: W is kept for the tab alone (WKEY, session storage), apart from the run, and without it the screen starts as a new one. main: the open one of the windows one
+  // under the other (a stop: the news, the roads, who is hurt, who does what, the workbench, the weapons and kit; Load the car: who goes, what you
+  // carry). sub: the open one of the two inside who does what, At the base and Out in the area. story: the compound's story. seen: what was opened on
+  // this screen. back: who does what as it stood when the workbench was opened from its box there, to go back to once a job is picked
+  const WKEY = 'last-road-north-firsttest-win';
+  let W = { scr: '', main: null, sub: null, story: false, seen: {}, back: null }, wKept = '';
+  lbSafe(() => { const w = JSON.parse(sessionStorage.getItem(WKEY)); if (w && typeof w.scr === 'string' && w.seen && typeof w.seen === 'object') W = { scr: w.scr, main: w.main || null, sub: w.sub || null, story: !!w.story, seen: w.seen, back: null }; });
+  const winKeep = () => { const w = JSON.stringify({ ...W, back: null }); if (w !== wKept) { wKept = w; lbSafe(() => sessionStorage.setItem(WKEY, w)); } };
+  const winScr = () => S.seed + '|' + (S.phase === 'pack' ? scrNow().replace('maker', 'car') : screenKey());
+  const winOn = (k) => (k === 'story' ? W.story : k === 'base' || k === 'area' ? W.sub === k : W.main === k);
+  function winDay(main, sub) { const k = winScr(); if (W.scr !== k) W = { scr: k, main: main || null, sub: sub || null, story: false, seen: main ? { [main]: 1 } : {}, back: null }; }
+  // which boxes are up first: the places, or the base on a short day (two hours of light or less) and when nowhere can be reached before dark
+  const subFirst = () => (S.first || (S.daylight > 2 && S.area.sites.some((t) => E.hoursAt(S, t) > 0)) ? 'area' : 'base');
+  function winTap(k, box) { // box: opened from the workbench's box inside who does what
+    if (k === 'story') { W.story = !W.story; tipsBack = false; }
+    else if (k === 'base' || k === 'area') W.sub = W.sub === k ? null : k;
+    else { W.back = box ? { sub: W.sub, y: window.scrollY } : null; W.main = W.main === k ? null : k; }
+    W.seen[k] = 1;
+  }
+  let winTo = null; // where the page stood before the workbench was opened from its box
+  // a job picked at the workbench closes its window: the bar says what is being built
+  function winDone() { const q = W.back; W.back = null; W.main = q ? 'people' : null; if (q) { W.sub = q.sub; winTo = q.y; } }
+  const wpic = (bg, items) => scn(bg, items, 'wp' + plate(bg));
+  // o: id (its heading, where the focus goes), h (2, or 3 inside another), t (its name), pic, say (closed: what stands in it now), on (open: a few words under its
+  // name), about (its card's button, on an open window), off (nothing to do there today: not lit), ask (it waits for the player), cls
+  function winHtml(k, o, body) {
+    const up = winOn(k), w = up ? o.on : o.say, h = o.h || 2;
+    return `<div class="${h === 3 ? 'fold' : 'panel win'}${up ? ' open' : ''}${o.off ? ' dim' : ''}${o.ask ? ' ask' : ''}${o.cls ? ' ' + o.cls : ''}" data-w="${k}"><div class="wtop${up && o.about ? ' ab' : ''}"><h${h} class="wh" id="${o.id}" tabindex="-1"><button class="wb" data-a="win" data-k="${k}" aria-expanded="${up}" aria-controls="w-${k}">${o.pic}<span class="ww"><span class="wt">${o.t}</span>${w ? `<span class="vh">. </span><span class="ws">${w}</span>` : ''}</span><i class="caret" aria-hidden="true"></i></button></h${h}>${up && o.about ? o.about : ''}</div><div class="wi" id="w-${k}"${up ? '' : ' hidden'}>${body}</div></div>`;
+  }
+  // after a window's bar was tapped and the page drawn again: the bar stays under the finger as far as the page can scroll (a page whose windows are closed often
+  // fits the screen: all of them are seen then, with no blank room made under it, and the bar stands lower); opened, as much of the window as fits is brought up under the
+  // pinned block (for the two inside who does what only as far as the crew's cards stay in view, for a person is picked there, but always far enough to
+  // see the first row of their boxes: sideways the cards took the whole height, and only the bar was on the screen)
+  // every move of the page by a distance goes through here. Safari on the iPhone adds up two scrollBy calls made in one moment, with the part of the first
+  // that lay past the top of the page, and a window that opened stayed half way down the screen (2026-12-28); scrollTo lands where it is told
+  const pageBy = (dy) => window.scrollTo(window.scrollX || 0, Math.max(0, (window.scrollY || 0) + dy));
+  function winShow(k, top0) {
+    const to = winTo; winTo = null; if (typeof document.querySelector !== 'function') return; if (to != null) { window.scrollTo(0, to); return; }
+    const b = document.querySelector(k === 'story' ? '#app .story .sb' : `#app .wb[data-k="${k}"]`); if (!b) return;
+    const at = () => b.getBoundingClientRect(); if (top0 != null) { const d = at().top - top0; if (Math.abs(d) > 0.5) pageBy(d); }
+    const pin = document.getElementById('pin'), pr = pin ? pin.getBoundingClientRect() : null, r = at(), floor = (pr && pr.height && r.left < pr.right && r.right > pr.left ? Math.max(0, pr.bottom) : 0) + 6;
+    const box = b.closest('.win, .fold, .story'), crew = box && box.classList.contains('fold') ? document.querySelector('.crew.plan') : null;
+    if (winOn(k) && box) { const foot = box.getBoundingClientRect().bottom, under = foot + 8 - innerHeight, bar = at(), row = crew ? Math.min(bar.bottom + 130, foot) + 8 - innerHeight : 0;
+      const room = crew ? Math.min(Math.max(crew.getBoundingClientRect().top - floor, row), bar.top - floor) : bar.top - floor, dy = under > 0 ? Math.min(under, Math.max(0, room)) : 0; if (dy > 0.5) pageBy(dy); }
+    const over = floor - at().top; if (over > 0.5) pageBy(-over); // never under the pinned block
+  }
+
   // ----- the compound (2026-12-23, docs/compound-2026-12-23/SPEC.md 3; Jon: "Imagine organ trail or another game that has stuff you can do
   // around the home base", "That should be in the compound") -----
   // The first screen of every new run: home between jobs, the savings, and its four places: the job board, the store, the bunkhouse and the
@@ -7120,8 +7210,6 @@ const Scene = (function () {
     return { done: Object.keys(done).filter((j) => (done[j].medium || 0) + (done[j].hard || 0) > 0), look: lookNow(sv), lamp: !!L && (L.why === 'lost' || L.why === 'abandoned'),
       crew: L && L.why === 'won' && !one ? L.names.map(roleOf) : [] };
   }
-  // the world and the compound in one sentence each (lighter reading, 2026-12-24); in full (WORLD, HOME, SCRIP) on the card The story so far
-  const HOME1 = 'Two years ago the dead rose. This walled compound is your home, and its council pays road crews in scrip.';
   // the first run for anyone, from here (2026-12-26): off while a real run is under way (it is never touched)
   const frBtn = () => (S.phase === 'pack' ? '<button class="again" data-a="fplay">Play the first run<small>Short, with help. Your savings and runs stay as they are.</small></button>' : '<button class="again" disabled>Play the first run<small>Finish or abandon the run you are on first.</small></button>');
   // The story so far in full (2026-12-26, Jon: "The story so far is too short and not compelling"): the world, the compound, the five jobs as
@@ -7136,7 +7224,9 @@ const Scene = (function () {
     `What the compound needs is up north, in clinics, depots and armories with the dead still inside, so the council hires road crews to go and get it. A crew is ${C.TEAM.min} to ${C.TEAM.max} people in one car who go out for pay, like shooters, mechanics, medics and scouts. Each names their price, and the more they can do, the more they cost.`,
     'You run a crew. You choose the job, the people, what goes in the car and which road to take. Out there you decide who searches, who rests and who keeps watch through the night. Stay out too long and the herd finds you.',
   ];
-  CARDS.story = () => ({ title: 'The story so far', long: true, col: 34, pic: big('compound', []), words: STORY().map((t) => para(esc(t))).join('') + fact(sp('scrip', 1.5), para('The council pays in scrip. Inside the walls it buys food, fuel, ammo and a bed. Outside the walls people barter or steal, and scrip is only paper.') + para('Each run adds what it made to your savings and takes off what it lost.')) + frBtn() + tipsBtn() });
+  // at the compound the story is a window (2026-12-28): its own first lines, fading out over the caret; a tap anywhere on it opens the rest. The second
+  // paragraph runs on after the first, or on a wide screen the lines would end on a full stop, as if that were all
+  const storyHtml = () => `<div class="story${W.story ? ' open' : ''}"><button class="sb" data-a="win" data-k="story" aria-expanded="${W.story}" aria-controls="w-story"><span class="wt">The story so far</span>${W.story ? '' : `<span class="pv" aria-hidden="true">${esc(STORY().slice(0, 2).join(' '))}</span>`}<i class="caret" aria-hidden="true"></i></button><div class="wi" id="w-story"${W.story ? '' : ' hidden'}>${STORY().map((q) => para(esc(q))).join('')}${fact(sp('scrip', 1.5), para('The council pays in scrip. Inside the walls it buys food, fuel, ammo and a bed. Outside the walls people barter or steal, and scrip is only paper.') + para('Each run adds what it made to your savings and takes off what it lost.'))}${frBtn()}${tipsBtn()}<button class="sx" data-a="win" data-k="story">Close the story<i class="caret up" aria-hidden="true"></i></button></div></div>`;
   const door = (act, words, art, go, cls) => `<button class="door${go ? ' go' : ''}${cls || ''}" data-a="${act}">${art}<span>${words}</span></button>`;
   function homeHtml() {
     const pic = lbSafe(() => Scene.homePic(homeLook(bank), onHome)) || '', alt = "The compound's yard, its wall and its gate.";
@@ -7144,9 +7234,8 @@ const Scene = (function () {
     // way to skip it; the job board's door is not gold then, and its tip waits
     const np = newPlayer(), tip = np ? (tipDue('first') ? tipHtml('first', 'down') : '') : tipDue('home') ? tipHtml('home', 'down') : '';
     const fdoor = np ? door('first', 'The first run<small>Short, with help</small>', scn('mv/a_ground', [['mv/pl_clinic', 1.25, 30, 12], ['car', 0.5, 72, 6]], 'dp'), true, ' first') : '';
-    return `<div class="panel compound">${oldRun ? OLDRUN : ''}<div class="hcol">${pic ? `<img class="hpic" src="${pic}" alt="${esc(alt)}">` : `<div class="hpic" role="img" aria-label="${esc(alt)}"></div>`}</div>
-      <div class="hcol"><div class="htxt"><div class="hr"><h2 id="homeh" tabindex="-1">The compound</h2>${moreBtn('story', 'The story so far')}</div>
-      <p class="hw">${esc(HOME1)}</p></div>
+    return `<div class="panel compound">${oldRun ? OLDRUN : ''}<div class="hcol"><div class="hpw">${pic ? `<img class="hpic" src="${pic}" alt="${esc(alt)}">` : `<div class="hpic" role="img" aria-label="${esc(alt)}"></div>`}<h2 id="homeh" tabindex="-1">The compound</h2></div></div>
+      <div class="hcol"><div class="htxt">${storyHtml()}</div>
       <div class="fact hs">${sp('scrip', 1.25)}<p class="sub">${savLine()}</p></div>
       ${tip}<div class="hacts${np ? ' five' : ''}">${fdoor}${door('board', 'The job board', scn('mv/a_planks', [['paper', 1.5, 16, 14, 'rotate:-4deg'], ['mv/pl_clinic', 1, 40, 14], ['mv/pl_depot', 1, 66, 20], ['paper', 1.5, 88, 10]], 'dp'), !np)}${door('shop', 'The store', scn('store', [], 'dp plate'))}${door('bunks', 'The bunkhouse', scn('mv/f_plank', [['mv/f_bed', 1.5, 20, 8], ['mv/f_bed', 1.5, 48, 8], ['mv/f_stove', 1.5, 80, 9]], 'dp'))}${door('wall', "The council's wall", scn('mv/w_tin', [['chest', 1.5, 20, 12], ['book', 1.5, 52, 16], ['log', 1.5, 82, 11]], 'dp'))}</div>${np ? '<button class="sm fskip" data-a="fskip">Skip it: I know how to play</button>' : ''}</div></div>`;
   }
@@ -7394,18 +7483,21 @@ const Scene = (function () {
   function fitPics() {
     if (!(S && S.phase === 'pack' && brief) || typeof document.querySelector !== 'function') return;
     const p = document.querySelector('.panel.brief[data-c], .panel.compound'); if (!p || !p.classList) return;
+    if (W.story && p.classList.contains('compound')) { if (fitWas) p.classList.add(...fitWas); return; } // the story is open: the page is long because of it, and the doors stay as they were
     const home = p.classList.contains('compound'), go = home ? null : p.querySelector('[data-a="accept"]'), steps = home ? ['low', 'lower', 'nopic'] : ['low', 'nopic'];
     const fits = () => (home ? document.documentElement.scrollHeight <= innerHeight : go.getBoundingClientRect().bottom + window.scrollY <= innerHeight - 6);
     p.classList.remove('low', 'lower', 'nopic');
     if (home && p.querySelector('.door.first')) return; // a new player's compound keeps its doors' pictures and may scroll a little (Jon, 2026-12-26)
     for (const c of steps) { if (fits()) break; p.classList.add(c); }
+    fitWas = steps.filter((c) => p.classList.contains(c)); if (!fitWas.length) fitWas = null;
   }
+  let fitWas = null; // the steps the compound's pictures took to fit, while its story was closed
   if (typeof addEventListener === 'function') addEventListener('resize', () => lbSafe(fitPics));
   if (document.fonts && typeof document.fonts.addEventListener === 'function') document.fonts.addEventListener('loadingdone', () => lbSafe(fitPics));
   // what goes with this run from the store, on Load the car; nothing owned, nothing said
   const storeLine = () => { const ids = SV.forRun(bank); return ids.length ? fact(sp('chest', 1), `From the store, on top of this: ${esc(E.storeWords(ids))}.`, 'fromstore') : ''; };
   function packHtml() {
-    if (brief) return place ? placeHtml() : board ? boardHtml() : briefHtml();
+    if (brief) { winDay(null); return place ? placeHtml() : board ? boardHtml() : briefHtml(); }
     if (maker) return makerHtml();
     const pc = E.packCost(buy);
     // the preset whose amounts are in the car is lit: Balanced at the start (Jon, 2026-12-20: "should automatically be set to balanced but the
@@ -7458,15 +7550,21 @@ const Scene = (function () {
     // salaries' sum and the number picked are in the bar pinned under the picture (hudHtml), and this line says what is left and the pay.
     const jc = S.job ? C.CONTRACTS[S.job.c] : null, pay = picks.length >= C.TEAM.min ? E.payOf(S) : null;
     const over = tc.cost > C.TEAM.cap;
-    return `<div class="panel car"><div class="hr"><h2 id="carh" tabindex="-1">Load the car</h2><button class="sm" data-a="brief" aria-label="${jc ? 'Back to the job and how hard' : 'Back to how hard'}">${jc ? 'Back to the job' : 'How hard'}</button></div>
-      <div class="twof">${fact(sp('fuel', 1.5), `Each road${jc ? '' : ' to the city'} burns about 9 fuel.`)}${fact(sp('mv/p_dead', 1.25), `Out after day ${E.lv(S).MAX_DAY}, the herd gets you.`)}</div>
-      <div class="hr"><h3>Who is in the car: ${C.TEAM.min} to ${C.TEAM.max} people</h3>${moreBtn('crew', 'About the crew', 'About the crew and the road')}</div>
-      ${fact(sp('scrip', 1.25), over ? '<b class="f2">Over the cap, so Start is off. Take someone out.</b>' : `${scrip(C.TEAM.cap - tc.cost)} left${short ? `: <b class="f2">${shortWords}</b>` : `.${need ? ` <b class="f2">Start is off until ${C.TEAM.min} are picked.</b>` : ''}${pay ? ` Paid if done: ${amt(pay.fee)}, you keep ${amt(pay.fee - tc.cost)}.` : ''}`}`, 'left')}
-      ${tipDue('crew') ? tipHtml('crew', 'down') : ''}<div class="stack">${perks}</div><h3>What you carry${preset ? '' : ': your mix'}</h3>
-      <p class="sub">${C.BUDGET} points to spend, room for ${C.CAPACITY} weight.</p>
+    // two windows (2026-12-28): who goes, and what you carry, which starts with Balanced picked. Both start closed when the car can leave as it stands, so the
+    // whole screen is seen at once; who goes is open for a new player, and when something keeps Start off, which its closed bar says too
+    const off = over ? 'Over the cap, so Start is off. Take someone out.' : short ? `${scrip(C.TEAM.cap - tc.cost)} left: ${shortWords}` : need ? `Start is off until ${C.TEAM.min} are picked.` : '', load = Object.keys(C.ITEMS).filter((k) => buy[k]).map((k) => E.qty(buy[k], k));
+    winDay(off || tipDue('crew') ? 'crew' : null);
+    const crewW = winHtml('crew', { id: 'crewh', cls: 'who', ask: !!off, t: 'Who is in the car', pic: wpic('road', [['mv/p_gunner', 1, 24, 4], ['mv/p_mechanic', 1, 50, 4], ['mv/p_scout', 1, 76, 4]]), say: `${picks.length ? `<b>${esc(E.nameList(picks.map((i) => S.pool[i].name)))}.</b> ` : 'Nobody yet. '}${off || `${scrip(C.TEAM.cap - tc.cost)} left.`}` },
+      `<div class="hr"><p class="sub">Pick ${C.TEAM.min} to ${C.TEAM.max} people.</p>${moreBtn('crew', 'About the crew', 'About the crew and the road')}</div>
+      ${fact(sp('scrip', 1.25), over ? `<b class="f2">${off}</b>` : `${scrip(C.TEAM.cap - tc.cost)} left${short ? `: <b class="f2">${shortWords}</b>` : `.${need ? ` <b class="f2">${off}</b>` : ''}${pay ? ` Paid if done: ${amt(pay.fee)}, you keep ${amt(pay.fee - tc.cost)}.` : ''}`}`, 'left')}
+      ${tipDue('crew') ? tipHtml('crew', 'down') : ''}<div class="stack">${perks}</div>`);
+    const loadW = winHtml('load', { id: 'loadh', cls: 'carry', t: 'What you carry', pic: wpic('mv/f_plank', [['food', 1, 24, 7], ['fuel', 1, 52, 7], ['ammo', 1, 80, 7]]), say: `<b>${preset || 'Your mix'}:</b> ${load.length ? esc(E.nameList(load)) : 'nothing'}.` },
+      `<p class="sub">${C.BUDGET} points to spend, room for ${C.CAPACITY} weight.${preset ? '' : ' This is your own mix.'}</p>
       <div class="seg pre">${Object.keys(PRESETS).map((p) => `<button data-a="preset" data-k="${p}" class="${p === preset ? 'on' : ''}" aria-pressed="${p === preset}">${sp(PRESETART[p], 1)}<span>${p}</span></button>`).join('')}</div>
-      <div class="loads">${rows}</div>${storeLine()}
-      <button class="go" data-a="pack" ${pc.ok && tc.ok ? '' : 'disabled'}>Start</button></div>`;
+      <div class="loads">${rows}</div>${storeLine()}`);
+    return `<div class="panel car"><div class="hr"><h2 id="carh" tabindex="-1">Load the car</h2><button class="sm" data-a="brief" aria-label="${jc ? 'Back to the job and how hard' : 'Back to how hard'}">${jc ? 'Back to the job' : 'How hard'}</button></div>
+      <div class="twof">${fact(sp('fuel', 1.5), `Each road${jc ? '' : ' to the city'} burns about 9 fuel.`)}${fact(sp('mv/p_dead', 1.25), `Out after day ${E.lv(S).MAX_DAY}, the herd gets you.`)}</div></div>
+      <div class="wins">${crewW}${loadW}<div class="panel gow"><button class="go" data-a="pack" ${pc.ok && tc.ok ? '' : 'disabled'}>Start</button></div></div>`;
   }
   // making or changing one of your people: a name, any skills up to a salary of TEAM.each in all, what it costs. No limit on how many skills
   // (Jon, 2026-12-20: "add more than 3 skills to each person too if we want to but it costs more salary cap"): each one adds its salary
@@ -7597,12 +7695,15 @@ const Scene = (function () {
     // each road's stretches of trouble: with the code book in the car, the raiders' one more (an ambush, the road's first; review of jobs
     // J6), as each road's fuel counts the sacks
     const more = carry && KC.id === 'raiders' ? KC.ambush || 0 : 0;
-    return `<div class="panel roads"><div class="hr"><h2 id="roadsh" tabindex="-1">${last ? (kind === 'round' ? 'The last road, home' : kind === 'oneway' ? 'The last road, to the outpost' : 'The last road, to the city gates') : 'Roads out of here'}</h2>${moreBtn('roads', 'More about these roads')}</div>${last ? '' : `<p class="sub">${cansLine()}</p>`}${raiders}${toJob ? fact(sp(placeArt(toJob.place), 1), `Every road here leads to the job: the ${toJob.place}.`) : ''}<div class="stack">${S.forks.map((f, i) => { const R = C.ROUTES[f.route], fuel = E.legFuel(S, f.route), can = n.fuelAfterAlt >= fuel, ev = R.events + more;
+    const any = S.forks.some((f) => n.fuelAfterAlt >= E.legFuel(S, f.route));
+    return winHtml('roads', { id: 'roadsh', cls: 'roads', ask: any && n.found && !W.seen.roads, off: !any, t: last ? (kind === 'round' ? 'The last road, home' : kind === 'oneway' ? 'The last road, to the outpost' : 'The last road, to the city gates') : 'Roads out of here', pic: wpic('road', [['car', 0.5, 50, 3]]),
+      say: !any ? 'There is not enough fuel for any of these roads.' : n.found ? 'You can leave today. Pick a road.' : `You can leave today if you pay ${costText(n.alt)}.` },
+    `<div class="hr"><p class="sub">${last ? 'The run ends when you get there.' : cansLine()}</p>${moreBtn('roads', 'More about these roads')}</div>${raiders}${toJob ? fact(sp(placeArt(toJob.place), 1), `Every road here leads to the job: the ${toJob.place}.`) : ''}<div class="stack">${S.forks.map((f, i) => { const R = C.ROUTES[f.route], fuel = E.legFuel(S, f.route), can = n.fuelAfterAlt >= fuel, ev = R.events + more;
       const night = R.night > 0 ? ['w', 'harder nights'] : R.night < 0 ? ['g', 'quieter nights'] : R.danger ? ['', 'dangerous sites'] : ['', 'usual nights'], say = [ROADSAY[f.route] || '', last ? '' : roadTo(R)].filter(Boolean).join(' ');
       return `<div class="place rdc"><div class="rs">${roadScene(f.route, 'rp')}<div class="t">${R.label}</div></div>
         <div class="traits"><span class="${can ? '' : 'b'}">${sp('fuel', 0.75)}${fuel} fuel</span>${last ? '' : `<span class="${night[0]}">${sp('moon', 0.75)}${night[1]}</span>`}${R.wear > 1 ? `<span class="w">${sp('car', 0.31)}rough on the car</span>` : ''}<span class="${ev > 2 ? 'w' : ev < 2 ? 'g' : ''}"><span class="dn">${sp('mv/a_junker', 1).repeat(ev)}</span>${ev} stretch${ev > 1 ? 'es' : ''} of trouble</span>${last ? '' : waterOdds(f.route)}</div>
         ${say ? `<p class="sub">${esc(say)}</p>` : ''}${last || toJob ? '' : `<p class="sub">Rumor: ${esc(f.rumor.text)}.${short(f.rumor.bias) ? ` <b class="f2">You are short on ${f.rumor.bias}.</b>` : ''}</p>`}
-        ${frTip('leave', 'down')}<button class="go${frAt('leave')}" data-a="leave" data-k="${i}" ${can ? '' : 'disabled'}>${can ? (confirmRoad === i ? 'Tap again: leave it behind and go' : n.found ? 'Leave by this road' : 'Pay the hard way and leave') : 'Not enough fuel'}${can && behind.length ? `<small>Leaves behind for good: ${esc(E.nameList(behind))}.</small>` : ''}</button></div>`; }).join('')}</div></div>`;
+        ${frTip('leave', 'down')}<button class="go${frAt('leave')}" data-a="leave" data-k="${i}" ${can ? '' : 'disabled'}>${can ? (confirmRoad === i ? 'Tap again: leave it behind and go' : n.found ? 'Leave by this road' : 'Pay the hard way and leave') : 'Not enough fuel'}${can && behind.length ? `<small>Leaves behind for good: ${esc(E.nameList(behind))}.</small>` : ''}</button></div>`; }).join('')}</div>`);
   }
 
   // an order for tonight stands only while there is something to treat
@@ -7694,14 +7795,14 @@ const Scene = (function () {
     + fact('<span class="pips"><i></i><i></i><i></i></span>', 'The squares by a name are health.')
     + fact(sp('moon', 1.25), `For the watch, tap a person, then Night watch. Anyone can stand watch after their day: no sleep, so they wake more tired. A moon marks them in the other boxes.${pv && pv.scoped ? ' The scoped rifle is on watch: the first 2 rounds set aside count double.' : ''}${pv && pv.braced ? ' The braced shield is on watch: if they break in, the first wound or bite of the break-in is stopped.' : ''}`)
     + fact(sp('sun', 1.25), 'Light is how long the day lasts. Jobs at the base need it, and the farther a place is, the fewer moves of light you have there.') + fact(sp('mv/pl_town', 0.75), SENDW)
-    + fact(sp('hatchet', 1.25), `Tap a person: what they hold, and handing it over, is under the last box. ${ONEPIECE}`) + fact(sp('mv/p_dead', 1.25), 'More of them drift in every night you stay.') + tipsBtn() + PROTO });
+    + fact(sp('hatchet', 1.25), `What each person holds, and handing it over, is in the window Weapons and kit. ${ONEPIECE}`) + fact(sp('mv/p_dead', 1.25), 'More of them drift in every night you stay.') + tipsBtn() + PROTO });
   CARDS.jobs = () => { const a = S.area, O = C.OBSTACLES[a.obstacle], idx = liveIdx(), used = pv && pv.build ? pv.build.scrap || 0 : 0, dark = S.daylight === 0, needW = E.waterNeeded(S), wf = E.fetchFrom(S), wt = wf != null ? a.sites[wf] : null;
     const wrecker = idx.filter((i) => { const g = E.heldBy(S, i); return g && g.kind === 'prybar' && g.lvl >= 2; }).map((i) => S.crew[i].name), points = !a.found && a.sites.some((t) => t.key && !t.keyKnown);
     const cans = E.cansOf(S), full = cans >= C.WATER.cans;
     return { title: 'Jobs at the base', long: true, col: 46, words: (dark ? para('No light is left today. Every job here but Rest needs daylight.') : '')
       + fact(sp('mv/f_sandbags', 1.25), `<b>Fortify the base.</b> Walls ${a.fort} of ${C.MAX_FORT}: they last until you drive on, less 1 for each break-in. +${C.DEF.fortScrap} an hour with scrap (${S.inv.scrap - used} left${used ? ' after the workbench' : ''}), +${C.DEF.fortBare} without.${wrecker.length ? ` ${esc(E.nameList(wrecker))} ${wrecker.length > 1 ? 'hold wrecking bars' : 'holds the wrecking bar'}: ${C.WRECK} an hour, no scrap used.` : ''}`)
       + fact(sp('car', 0.46), `<b>Repair the car.</b> Car at ${S.car}%. About 14% an hour from a mechanic, 6% from anyone else, less if tired or hurt.`)
-      + fact(sp('mv/f_workbench', 1), '<b>Workbench.</b> One job a day: put someone at the bench, then pick it under the boxes.')
+      + fact(sp('mv/f_workbench', 1), '<b>Workbench.</b> One job a day: put someone at the bench, then pick the job in the window Workbench.')
       + fact(sp('mv/p_scout', 1.25), `<b>Scout the area.</b> ${points ? `Marks every site and points to one place ${O.key} could be.` : 'Marks every site.'}`)
       + fact(sp('mv/f_bed', 1.25), `<b>Rest.</b> Sheds fatigue. ${healWords()} ${pv && !pv.water ? 'Nobody heals tonight without water.' : 'Nobody heals without water.'} Sleep comes later for those not on watch.`)
       + fact(sp('water', 1.25), `<b>Water.</b> ${needW && full ? '' : cap1(cansWords(cans)) + '. '}${!needW ? '' : full ? `The cans are full (${C.WATER.cans} days of water): fetching adds nothing today. ` : dark ? 'Fetching needs daylight. ' : wt ? `Fetching fills them (${C.WATER.cans} days) from the ${esc(wt.name)}, ${E.WORDS.dist[wt.dist]}. ` : 'No place with water can be reached and left before dark today. '}Where a base has dirty water, the campfire boils it into the cans (${C.WATER.boilFuel} fuel), or fetch water from a place that has it, or build the water filter. Where it has none, fill the cans by fetching water from a place that has it, or by searching one.`) }; };
@@ -7716,7 +7817,8 @@ const Scene = (function () {
     return { title: esc(m.name), pic: big(landNow() ? 'road_' + landNow() : 'road', [[manPic(m), 3.5, 50, 8]]), words: para(`<b>${esc(cap1(roleWord(m)))}</b> · ${fatWord(m.fat)}.`) + (ks.length ? ks.map((k) => para(`${ks.length > 1 ? `<b>${cap1(SKILLW[k])}:</b> ` : ''}${esc(perkOf(k))}`)).join('') : para(esc(m.own ? perkLine(m) : PERK[m.role] || '')))
       + (g ? para(`<b>Holds the ${esc(E.pieceName(g))}.</b> ${esc(E.pieceText(g))}`) : S.gear.length ? para('Empty hands.') : '') + (S.gear.length ? para(ONEPIECE) : '') }; };
   function areaHtml() {
-    const idx = liveIdx(), a = S.area, day = S.daylight, n = E.exitNeeds(S), O = n.obstacle, dark = day === 0;
+    const idx = liveIdx(), a = S.area, day = S.daylight, n = E.exitNeeds(S), O = n.obstacle, dark = day === 0, go = roadsOut(n) && n.found;
+    winDay(S.first && go ? 'roads' : 'news', subFirst()); // a day starts with its news; the first run's last morning with the road home, under its bubble
     for (const i of Object.keys(plan.jobs)) if (!idx.includes(Number(i))) delete plan.jobs[i];
     for (const i of idx) if (plan.jobs[i] == null) plan.jobs[i] = 'rest';
     plan.watch = plan.watch.filter((i) => idx.includes(i));
@@ -7751,7 +7853,7 @@ const Scene = (function () {
     const base = [
       zone('fortify', 'Fortify the base', [G, [['mv/f_sandbags', 1.5, 50, 11]]], dark ? noLight : `Walls <b>${a.fort} of ${C.MAX_FORT}</b>. An hour: +${C.DEF.fortScrap} with scrap${pv.build.scrap ? ` (${S.inv.scrap - pv.build.scrap} left after the workbench)` : ''}, +${C.DEF.fortBare} without.${wrecker.length ? ` ${esc(E.nameList(wrecker))}, wrecking bar${wrecker.length > 1 ? 's' : ''}: +${C.WRECK} an hour, no scrap.` : ''}`, !dark),
       zone('repair', 'Repair the car', ['road', [['car', 0.62, 50, 5]]], dark ? noLight : 'An hour: mechanic 14%, others 6%.', !dark),
-      zone('build', 'Workbench', [planks, [['mv/f_workbench', 1.25, 50, 14]]], dark ? noLight : plan.build ? `${esc(pv.build.label)}: ${pv.build.ok ? 'done by tonight.' : `<span class="w">${esc(pv.build.why)}</span>`}` : benching ? '<span class="w">Pick a job under the boxes.</span>' : 'One job a day.', !dark),
+      zone('build', 'Workbench', [planks, [['mv/f_workbench', 1.25, 50, 14]]], dark ? noLight : plan.build ? `${esc(pv.build.label)}: ${pv.build.ok ? 'done by tonight.' : `<span class="w">${esc(pv.build.why)}</span>`}` : benching ? '<button class="pk" data-a="win" data-k="bench" data-v="box">Pick what to build</button>' : 'One job a day.', !dark),
       zone('scout', 'Scout the area', [G, [['mv/p_scout', 1.5, 34, 7], ['map', 1, 68, 16]]], dark ? noLight : points ? `Marks every site, one that may hold ${esc(O.key)}.` : 'Marks every site.', !dark),
       zone('rest', 'Rest', [planks, [['mv/f_bed', 1.5, 50, 9]]], dark ? 'Sleep comes later for those not on watch.' : pv.water ? `Sheds fatigue.${hurtNow ? ' ' + healWords() : ''}` : 'Sheds fatigue. Nobody heals tonight without water.', true, true),
       // a row of its own under Rest, as short as its words: beside Rest it made Rest's names wrap. With the cans full it is one low, dim line
@@ -7770,73 +7872,85 @@ const Scene = (function () {
     const sites = rings.map(({ d, ks }) => { const lit = ks.find((k) => E.hoursAt(S, a.sites[k]) > 0 && !a.sites[k].camp);
       return `<p class="ring"><b>${cap1(E.WORDS.dist[d])}</b>${lit == null ? '' : ` · ${E.sweepLight(S, a.sites[lit])} moves of light`}${d === 3 ? ` · <span class="w">more to find, one more of the dead${S.up.cart ? '' : ', a tiring walk'}</span>` : ''}</p><div class="board">${ks.map(siteBox).join('')}</div>`; }).join('');
     const watchBox = `<div class="zone pc wide${S.first ? frAt('watch') : ''}${picked != null ? ' target' : ''}" data-a="wzone" role="button" tabindex="0" aria-label="Night watch: ${plan.watch.length ? esc(E.nameList(plan.watch.map((i) => S.crew[i].name))) : 'nobody'}" aria-describedby="zd-watch">${scn(G, [['mv/f_sandbags', 1.25, 40, 4], ['mv/p_gunner', 1.25, 52, 12], ['moon', 0.75, 84, 38]], 'zp')}<div class="wrow"><div class="zt">Night watch</div><div class="toks">${plan.watch.length ? plan.watch.map((i) => tok(i, true)).join('') : '<span class="tag">Nobody is on watch.</span>'}</div></div><div class="zd" id="zd-watch">No sleep: they wake more tired.${pv.scoped ? ' Scoped rifle: the first 2 rounds count double.' : ''}${pv.braced ? ' Braced shield: stops the first wound or bite of a break-in.' : ''}</div></div>`;
-    // the person picked: who they are, what they hold, and the hand-overs (each button names the whole trade)
-    let selbar = '';
-    if (picked != null) {
-      const m = S.crew[picked], mine = held(picked), h = [];
-      const give = (to, g, label) => h.push(`<button data-a="give" data-k="${to}" data-n="${g.n}">${esc(label)}</button>`);
-      for (const q of idx) { if (q === picked) continue; const o = S.crew[q], g = held(q);
-        if (mine && g) give(picked, g, `Swap with ${o.name} (${E.pieceName(g)})`);
-        else if (mine) give(q, mine, `Give it to ${o.name}`);
-        else if (g) give(picked, g, `Take the ${E.pieceName(g)} from ${o.name}`); }
-      for (const g of car) give(picked, g, mine ? `Swap it for the ${E.pieceName(g)} in the car` : `Take the ${E.pieceName(g)} from the car`);
-      if (mine) h.push(`<button data-a="stow" data-k="${picked}">Leave it in the car</button>`);
-      const kit = mine ? `<div class="kitrow"><b>Holds the ${esc(E.pieceName(mine))}.</b> <span class="sub">${esc(gearHeld(mine))}</span></div>` : S.gear.length ? '<div class="kitrow sub">Empty hands.</div>' : '';
-      const does = m.own ? `${skillLine(m)} · ${perkLine(m)}` : `${m.role} · ${SKSHORT[m.role] || PERK[m.role] || ''}.`;
-      selbar = `<div class="selbar"><div class="sw">${moreBtn('who:' + picked, 'About ' + m.name)}<b>${esc(m.name)}</b> <span class="sub">${esc(does)}</span></div>${kit}${h.length ? `<div class="seg">${h.join('')}</div>` : ''}</div>`;
-    }
-    // the crew at the top, as in v0.8.1: each card picks that person; health, tiredness, what they hold, and the med buttons of the hurt (where they go and the watch are in the boxes)
+    // the crew at the top, as in v0.8.1: each card picks that person; health, tiredness and what they hold (where they go and the watch are in the boxes, their medicine in the window Who is hurt)
     const card = (i) => { const m = S.crew[i];
       if (m.hp <= 0) return `<div class="man dead ${m.role}"><div class="n"><span>${esc(m.name)}</span><span class="tag">dead</span></div></div>`;
-      const g = held(i), hurt = m.bite || m.hp < C.MAX_HP || did.some((d) => d.i === i);
+      const g = held(i);
       const bt = m.bite ? `<div class="bt">Bitten, ${m.bite} night${m.bite > 1 ? 's' : ''} left</div>` : did.some((d) => d.i === i && d.kind === 'bite') ? '<div class="bt ok">Bite cut out</div>' : '';
-      return `<div class="man ${m.role}${m.bite ? ' bit' : ''}${picked === i ? ' sel' : ''}${S.first ? frCard(i) : ''}"><button class="pick" data-a="sel" data-k="${i}" aria-pressed="${picked === i}" aria-label="${esc(m.name)}: ${esc(jobText(i).toLowerCase())}, ${plan.watch.includes(i) ? 'on watch tonight' : 'sleeps tonight'}${picked === i ? ', picked' : ''}">${sp(manPic(m), 1.5)}<span class="n"><span>${esc(m.name)}</span>${pips(m)}</span><span class="r">${esc(roleWord(m))} · ${fatWord(m.fat)}${g ? ' · ' + esc(E.pieceName(g)) : ''}</span>${S.first && ROLE1[m.role] ? `<span class="r frr">${esc(ROLE1[m.role])}</span>` : ''}</button>${bt}${hurt ? `<div class="wmeds">${medBtns(i)}</div>` : ''}</div>`; };
+      return `<div class="man ${m.role}${m.bite ? ' bit' : ''}${picked === i ? ' sel' : ''}${S.first ? frCard(i) : ''}"><button class="pick" data-a="sel" data-k="${i}" aria-pressed="${picked === i}" aria-label="${esc(m.name)}: ${esc(jobText(i).toLowerCase())}, ${plan.watch.includes(i) ? 'on watch tonight' : 'sleeps tonight'}${picked === i ? ', picked' : ''}">${sp(manPic(m), 1.5)}<span class="n"><span>${esc(m.name)}</span>${pips(m)}</span><span class="r">${esc(roleWord(m))} · ${fatWord(m.fat)}${g ? ' · ' + esc(E.pieceName(g)) : ''}</span>${S.first && ROLE1[m.role] ? `<span class="r frr">${esc(ROLE1[m.role])}</span>` : ''}</button>${bt}</div>`; };
     // the lines of the hint share one spot and a hidden line keeps its room: a third, always hidden, holds the line for the longest name, so a pick or a put-down never changes the hint's height
-    const pickLine = (i) => { const n = esc(S.crew[i].name); return `<b class="f2">${n} is picked.</b> Tap a box, or Night watch. Tap ${n} again to put them down.${S.gear.length ? ' Gear is under the last box.' : ''}`; };
-    const longest = idx.reduce((a, i) => (S.crew[i].name.length > S.crew[a].name.length ? i : a), idx[0]);
+    // what they are good at is said there too, where they are being sent somewhere (until 2026-12-28 in a bar under the boxes); with three skills or more it is
+    // on their card alone (About Jon), and their skills' names are on the cards under the hint
+    const goodAt = (m) => { const k = E.skillsOf(m); return k.length > 2 ? '' : ' ' + esc((k.length === 1 && ROLE1[k[0]]) || perkLine(m)); };
+    const pickLine = (i) => { const n = esc(S.crew[i].name); return `<b class="f2">${n} is picked.</b>${goodAt(S.crew[i])} Tap a box, or Night watch. Tap ${n} again to put them down.`; };
+    const longest = idx.reduce((a, i) => (pickLine(i).length > pickLine(a).length ? i : a), idx[0]);
     // the tips stand in the same spot: how to plan, then, once someone is set to go out, what that means. What this day began with keeps its
     // room till the day is over (slotTips), so the cards under it do not move when a tip comes or goes
     // the first run (2026-12-26): its own bubbles stand in for these, one at a time
     if (slotDay !== screenKey()) { slotDay = screenKey(); slotTips = S.first ? [] : ['plan', 'send'].filter(tipDue); }
     const slot = S.first ? null : tipDue('plan') ? 'plan' : tipDue('send') && idx.some((i) => E.siteOf(plan.jobs[i]) >= 0) ? 'send' : null;
     const frUp = S.first && ['pick', 'place', 'pick2', 'tired', 'rest', 'watch', 'check'].some(frDue);
-    const hint = frUp ? '' : `<div class="hint">${slotTips.map((id) => (id === slot && picked == null ? tipHtml(id, 'down') : `<p class="tip gone" aria-hidden="true">${tipIn(id)}</p>`)).join('')}<p class="sub${picked != null || slot ? ' gone' : ''}">Tap a person, then a box. ${PIPSAY}</p><p class="sub${picked != null ? '' : ' gone'}" aria-live="polite">${picked != null ? pickLine(picked) : ''}</p>${idx.length ? `<p class="sub gone" aria-hidden="true">${pickLine(longest)}</p>` : ''}</div>`;
+    const hl = (off, words, btn, live) => `<div class="hl${off ? ' gone' : ''}"${off === 2 ? ' aria-hidden="true"' : ''}><p class="sub"${live ? ' aria-live="polite"' : ''}>${words}</p>${btn}</div>`, about = (i) => moreBtn('who:' + i, 'About ' + esc(S.crew[i].name));
+    const hint = frUp ? '' : `<div class="hint">${slotTips.map((id) => (id === slot && picked == null ? tipHtml(id, 'down') : `<p class="tip gone" aria-hidden="true">${tipIn(id)}</p>`)).join('')}${hl(picked != null || slot ? 1 : 0, `Tap a person, then a box. ${PIPSAY}`, moreBtn('plan', 'How it works', 'How it works: planning a day'))}${hl(picked != null ? 0 : 1, picked != null ? pickLine(picked) : '', picked != null ? about(picked) : '', true)}${idx.length ? hl(2, pickLine(longest), about(longest)) : ''}</div>`;
     // pieces lying in a place with no box today (too far to reach): the box of a place says what lies there
     const lying = S.gear.filter((g) => g.at && !reach.includes(g.at.k));
-    const gearNote = lying.length ? `<p class="sub">Not with the crew: ${esc(E.nameList(a.sites.flatMap((q, k) => E.theList(lying.filter((g) => g.at.k === k).map(E.pieceName), ' at the ' + q.name))))}. Lost when you drive on.</p>` : ''; // what waits in the car is said over the plan ("In the car: ...", header)
+    const gearNote = lying.length ? `<p class="sub">Not with the crew: ${esc(E.nameList(a.sites.flatMap((q, k) => E.theList(lying.filter((g) => g.at.k === k).map(E.pieceName), ' at the ' + q.name))))}. Lost when you drive on.</p>` : '';
     // the bench: a row for each job, all of it the button: what it costs, its hours and what it does, also when it cannot be done today, then why not
     const benchRow = (r) => `<button class="bj${plan.build === r.ref ? ' on' : ''}" data-a="build" data-k="${r.ref}" ${r.can ? '' : 'disabled'}>${sp(gearPic(r.label), 1.5)}<span><b>${r.label}</b> · ${benchCost(r)}<small>${esc(gear1(r.label, r.text))}${/^Improves/.test(r.note) ? ' ' + esc(r.note.replace(/ It keeps what it does now\.$/, '')) : ''}</small>${r.why ? `<span class="why">${esc(r.why)}</span>` : ''}${r.warn ? `<span class="warn">${esc(r.warn)}</span>` : ''}</span></button>`;
     const kitRows = rows.filter((r) => r.group === 'gear'), crewRows = rows.filter((r) => r.group === 'crew');
     benchHrs = dark || !benching ? 0 : pv.build.id ? pv.build.hrs : rows.length ? E.preview(S, { ...plan, build: rows[0].ref }).build.hrs : 0;
-    const bench = dark || !benching ? '' : `<div class="hr"><h3>Workbench: ${benchHrs} bench hours today</h3>${moreBtn('bench', 'About the bench', 'About the bench and every piece')}</div>
-      <h3>Weapons and kit</h3><div class="stack">${kitRows.map(benchRow).join('')}</div>
-      ${crewRows.length ? `<h3>For the whole crew</h3><div class="stack">${crewRows.map(benchRow).join('')}</div>` : ''}`;
+    const at = idx.filter((i) => plan.jobs[i] === 'build'), nm = (list) => `<b>${esc(E.nameList(list.map((i) => S.crew[i].name)))}</b>`;
+    // with nobody at the bench its window is not lit, and still opens: what could be built, and what it costs, is worth knowing before anyone is put there
+    const benchRowOf = (r) => benchRow(benching && !dark ? r : { ...r, can: false, why: /^Needs \d+ bench hours/.test(r.why) ? '' : r.why, warn: '' });
+    const bench = winHtml('bench', { id: 'benchh', cls: 'bench', off: dark || !benching, ask: !dark && benching && !plan.build, t: 'Workbench', pic: wpic(planks, [['mv/f_workbench', 0.75, 50, 6]]), about: moreBtn('bench', 'About these', 'About the workbench and every piece'),
+      say: dark ? 'No light is left to build anything today.' : !benching ? 'Nobody is at the workbench today.' : !plan.build ? `${nm(at)} ${at.length > 1 ? 'are' : 'is'} there. Pick what to build.` : `<b>${esc(pv.build.label)}:</b> ${pv.build.ok ? 'done by tonight.' : `<span class="f2">${esc(pv.build.why)}</span>`}` },
+      `<p class="sub">${dark ? 'No light is left today, and the workbench needs daylight.' : benching ? `${benchHrs} bench hours today. Pick one job.` : 'To build one of these today, put someone in the box Workbench at the base. One job a day.'}</p>
+      <h3>Weapons and kit</h3><div class="stack">${kitRows.map(benchRowOf).join('')}</div>
+      ${crewRows.length ? `<h3>For the whole crew</h3><div class="stack">${crewRows.map(benchRowOf).join('')}</div>` : ''}`);
+    // the weapons and kit: a row for each piece, with who holds it lit. A tap on another name hands it over (E.gearGive: two people trade), and In the car
+    // leaves it there. Then what was built for the whole crew. No piece and nothing built yet: no window
+    const carry = S.gear.filter((g) => !g.at), ups = Object.keys(S.up), jk = (S.store && S.store.jackets) || 0;
+    const piece = (g) => `<div class="kg">${fact(sp(gearPic(E.pieceName(g)), 1.5), `<b>${esc(cap1(E.pieceName(g)))}.</b> <span class="sub">${esc(gearHeld(g))}</span>`)}<div class="seg" role="group" aria-label="Who holds the ${esc(E.pieceName(g))}">${idx.map((i) => `<button data-a="give" data-k="${i}" data-n="${g.n}" class="${g.who === i ? 'on' : ''}" aria-pressed="${g.who === i}">${esc(S.crew[i].name)}</button>`).join('')}<button data-a="stow" data-k="${g.who == null ? -1 : g.who}" data-n="${g.n}" class="${g.who == null ? 'on' : ''}" aria-pressed="${g.who == null}">In the car</button></div></div>`;
+    const nobody = car.length ? `Nobody holds ${esc(E.nameList(E.theList(car.map(E.pieceName))))}.` : '', hold = carry.filter((g) => g.who != null).sort((x, y) => x.who - y.who);
+    // what lies in a place out there (someone died with it, or it was too much to carry) is named with its place: it is lost when they drive on
+    const lie = {}; for (const g of S.gear) if (g.at && a.sites[g.at.k]) (lie[g.at.k] = lie[g.at.k] || []).push(E.pieceName(g));
+    const lies = Object.keys(lie).map((k) => `${esc(cap1(E.nameList(E.theList(lie[k]))))} ${lie[k].length > 1 ? 'are' : 'is'} lying in the ${esc(a.sites[k].name)}.`).join(' ');
+    const kitSay = [nobody ? `<span class="f2">${nobody}</span>` : '', hold.length === 1 ? `<b>${esc(S.crew[hold[0].who].name)}</b> holds the ${esc(E.pieceName(hold[0]))}.` : hold.length ? `<b>${esc(E.nameList(hold.map((g) => S.crew[g.who].name)))}</b> hold one piece each.` : '', lies].filter(Boolean).join(' ')
+      || (ups.length ? `For the whole crew: ${esc(E.nameList(ups.map((u) => C.UPGRADES[u].label.toLowerCase())))}.` : jk ? `Leather jackets: ${jk} bite${jk > 1 ? 's' : ''}.` : '');
+    const kit = !S.gear.length && !ups.length && !jk ? '' : winHtml('kit', { id: 'kith', cls: 'kit', t: 'Weapons and kit', pic: wpic(planks, [[carry.length ? gearPic(E.pieceName(carry[0])) : 'mv/a_tripwires', 1, 50, 8]]), say: kitSay },
+      `${carry.length ? `<p class="sub">Tap a name to hand a piece over. Each person holds one piece at most, so if they already have one, the two pieces swap places. A piece goes where its holder goes and works for the party they walk with.</p>${carry.map(piece).join('')}` : ''}${gearNote}${ups.length || jk ? `<h3>For the whole crew</h3>${ups.map((u) => fact(sp(gearPic(C.UPGRADES[u].label), 1.25), `<b>${C.UPGRADES[u].label}.</b> <span class="sub">${esc(C.UPGRADES[u].text)}</span>`)).join('')}${jk ? fact(sp('person', 1), `<b>Leather jackets.</b> <span class="sub">They stop the next ${jk > 1 ? jk + ' bites' : 'bite'}.</span>`) : ''}` : ''}`);
     const mid = (pv.lo + pv.hi) / 2;
     const v = pv.def >= pv.hi ? ['good', 'Should hold'] : pv.def >= mid ? ['good', 'Likely to hold'] : pv.def >= pv.lo ? ['warn', 'Could go either way'] : ['bad', 'Will break if they come'];
     const out = idx.filter((i) => E.siteOf(plan.jobs[i]) >= 0).length;
     const tonight = S.first ? '<div class="tonight"><span>Tonight: no attack on the first run.</span></div>'
       : `<div class="tonight"><span>Tonight: ${Math.round(pv.p * 100)}% they come</span><b class="verdict ${v[0]}">${v[1]}</b>${pv.guards ? '' : `<b class="verdict ${v[0] === 'good' ? 'warn' : 'bad'}">Nobody on watch</b>`}${pv.water ? '' : '<b class="verdict bad">No water</b>'}</div>`;
     const goBtn = `<button class="go${S.first ? frAt('check') : ''}" data-a="review">Check the plan, then go<small>${out ? `${out} going out` : 'Nobody going out'} · ${plan.watch.length ? E.nameList(plan.watch.map((i) => S.crew[i].name)) + ' on watch' : 'nobody on watch'}</small></button>`;
-    const crewCardsP = `<div class="crew plan${S.crew.some((m, i) => m.hp > 0 && (m.bite || m.hp < C.MAX_HP || did.some((d) => d.i === i))) ? ' meds' : ''}">${S.crew.map((m, i) => card(i)).join('')}</div>`;
-    const baseP = `<div class="hr"><h3>At the base <span class="sub">${dark ? 'no light left, ' : ''}${['no cover', 'some cover', 'strong cover'][a.cover]}, ${baseWater()}</span></h3>${moreBtn('jobs', 'About jobs', 'About jobs at the base')}</div><div class="board">${baseB}</div>`;
-    const areaP = `<div class="hr"><h3>Out in the area</h3>${moreBtn('places', 'About places', 'About places in the area')}</div>`;
-    // the first run (2026-12-26): what its bubbles point at comes first, in the order they come (the person, the clinic, Check the plan), and
-    // the rest of the plan after it, all of it working as it always does
-    const crewPanel = S.first ? `<div class="panel dayplan"><div class="hr"><h2 id="dayh" tabindex="-1">Who does what today</h2>${moreBtn('plan', 'How it works', 'How it works: planning a day')}</div>
-      ${hint}${frTip('pick', 'down gor')}${frTip('pick2', 'down')}${frTip('tired', 'down')}${crewCardsP}${areaP}${frTip('place', 'down')}${sites}${tooFar}
-      ${selbar}${frTip('check', 'down')}${goBtn}
-      ${frTip('watch', 'down')}<div class="board">${watchBox}</div>${frTip('rest', 'down')}${baseP}${bench}${gearNote}${tonight}</div>` : `<div class="panel dayplan"><div class="hr"><h2 id="dayh" tabindex="-1">Who does what today</h2>${moreBtn('plan', 'How it works', 'How it works: planning a day')}</div>
-      ${hint}
-      <div class="crew plan${S.crew.some((m, i) => m.hp > 0 && (m.bite || m.hp < C.MAX_HP || did.some((d) => d.i === i))) ? ' meds' : ''}">${S.crew.map((m, i) => card(i)).join('')}</div>
-      <div class="board">${watchBox}</div>
-      <div class="hr"><h3>At the base <span class="sub">${dark ? 'no light left, ' : ''}${['no cover', 'some cover', 'strong cover'][a.cover]}, ${baseWater()}</span></h3>${moreBtn('jobs', 'About jobs', 'About jobs at the base')}</div><div class="board">${baseB}</div>
-      <div class="hr"><h3>Out in the area</h3>${moreBtn('places', 'About places', 'About places in the area')}</div>${sites}${tooFar}
-      ${selbar}
-      ${bench}${gearNote}
-      <div class="tonight"><span>Tonight: ${Math.round(pv.p * 100)}% they come</span><b class="verdict ${v[0]}">${v[1]}</b>${pv.guards ? '' : `<b class="verdict ${v[0] === 'good' ? 'warn' : 'bad'}">Nobody on watch</b>`}${pv.water ? '' : '<b class="verdict bad">No water</b>'}</div>
-      <button class="go" data-a="review">Check the plan, then go<small>${out ? `${out} going out` : 'Nobody going out'} · ${plan.watch.length ? E.nameList(plan.watch.map((i) => S.crew[i].name)) + ' on watch' : 'nobody on watch'}</small></button></div>`;
+    const crewCardsP = `<div class="crew plan">${S.crew.map((m, i) => card(i)).join('')}</div>`;
+    // who is in the boxes of a closed window, in the boxes' order: "Jordan repairs the car. Liam and Jeremy rest."
+    const doing = (jobs, words) => jobs.map((j) => { const w = idx.filter((i) => plan.jobs[i] === j); return w.length ? `${nm(w)} ${words(j)[w.length > 1 ? 1 : 0]}.` : ''; }).filter(Boolean).join(' ');
+    const DOES = { fortify: ['fortifies the base', 'fortify the base'], repair: ['repairs the car', 'repair the car'], build: ['works at the bench', 'work at the bench'], scout: ['scouts the area', 'scout the area'], rest: ['rests', 'rest'], water: ['fetches water', 'fetch water'] };
+    const goers = idx.filter((i) => E.siteOf(plan.jobs[i]) >= 0), aim = picked != null ? 'target' : '';
+    // At the base and Out in the area: two windows inside who does what, one open at a time, the base first (short days are spent there)
+    const baseP = winHtml('base', { id: 'baseh', h: 3, cls: aim + (S.first ? frAt('openb') : ''), t: 'At the base', pic: wpic(G, [['fire', 0.75, 28, 5], ['mv/a_tent2', 1, 66, 4]]), say: doing(Object.keys(DOES), (j) => DOES[j]) || 'Nobody stays at the base.', on: `${dark ? 'No light is left. ' : ''}${cap1(['no cover', 'some cover', 'strong cover'][a.cover])}, ${baseWater()}.`, about: moreBtn('jobs', 'About jobs', 'About jobs at the base') },
+      `${frTip('rest', 'down')}<div class="board">${baseB}</div>`);
+    const areaP = winHtml('area', { id: 'areah', h: 3, cls: aim + (S.first ? frAt('opena') : ''), off: !reach.length, t: 'Out in the area', pic: wpic(G, [['mv/pl_town', 0.75, 50, 4]]), about: moreBtn('places', 'About places', 'About places in the area'), say: goers.length ? doing(a.sites.map((q, k) => 'site:' + k), (j) => { const q = a.sites[E.siteOf(j)]; return q.camp ? ['raids the ' + esc(q.name), 'raid the ' + esc(q.name)] : ['searches the ' + esc(q.name), 'search the ' + esc(q.name)]; }) : reach.length ? 'Nobody goes out today.' : 'Nowhere can be reached and left before dark today.' }, `${frTip('place', 'down')}${sites}${tooFar}`);
+    // it waits, in gold, until it is opened that day; not on a morning when they can drive on, for then the roads wait instead (n.ok: a road is
+    // open and there is fuel for one of them. With too little fuel for any, staying is all they can do)
+    const canGo = go && n.ok, first = !canGo && !S.first && !W.seen.people;
+    const people = winHtml('people', { id: 'dayh', cls: 'dayplan' + (S.first ? frAt('openp') : ''), ask: first, t: 'Who does what today', pic: wpic(G, [['mv/p_gunner', 1, 24, 4], ['mv/p_mechanic', 1, 50, 4], ['mv/p_scout', 1, 76, 4]]),
+      say: `${first ? 'Choose what each person does today.' : `${canGo ? 'You can also stay another day. ' : ''}${goers.length ? `${nm(goers)} ${goers.length > 1 ? 'go' : 'goes'} out.` : 'Nobody goes out.'} ${plan.watch.length ? `${nm(plan.watch)} ${plan.watch.length > 1 ? 'are' : 'is'} on watch tonight.` : '<span class="f2">Nobody is on watch tonight.</span>'}`}` },
+      `${hint}${frTip('pick', 'down gor')}${frTip('pick2', 'down')}${frTip('tired', 'down')}${crewCardsP}${frTip('watch', 'down')}<div class="board">${watchBox}</div>${frTip('openb', 'down')}${baseP}${frTip('opena', 'down')}${areaP}`);
+    // who is hurt: a row for each, with what medicine can do for them today; there only while someone is hurt or was treated today
+    const nights = (m) => `${m.bite} night${m.bite > 1 ? 's' : ''} left`, wounded = idx.filter((i) => S.crew[i].bite || S.crew[i].hp < C.MAX_HP), sick = wounded.concat(idx.filter((i) => !wounded.includes(i) && did.some((d) => d.i === i))).sort((x, y) => x - y);
+    const bit = wounded.filter((i) => S.crew[i].bite), cutSet = bit.filter((i) => plan.treat.includes(i)), low = wounded.filter((i) => !S.crew[i].bite);
+    const hurtRow = (i) => { const m = S.crew[i], said = m.bite ? `Bitten, ${nights(m)}` : did.some((d) => d.i === i && d.kind === 'bite') ? 'Bite cut out' : '';
+      return `<div class="man hrt ${m.role}${m.bite ? ' bit' : ''}"><div class="mh"><span class="sq">${sp(manPic(m), 1.25)}</span><div><div class="n"><span>${esc(m.name)}</span>${pips(m)}</div>${said ? `<div class="bt${m.bite ? '' : ' ok'}">${said}</div>` : ''}</div></div><div class="wmeds">${medBtns(i)}</div></div>`; };
+    const hurtW = !sick.length ? '' : winHtml('hurt', { id: 'hurth', cls: 'hurt', ask: bit.length > cutSet.length, t: 'Who is hurt', pic: wpic(planks, [['meds', 1.25, 50, 7]]),
+      say: `${bit.map((i) => `<b>${esc(S.crew[i].name)}</b> is bitten${cutSet.includes(i) ? ', and the bite is cut out tonight' : `: ${nights(S.crew[i])}`}.`).concat(low.length ? [`${nm(low)} ${low.length > 1 ? 'have' : 'has'} lost health.`] : []).join(' ') || 'Everybody is patched up.'}${wounded.length && !S.inv.meds ? ' You have no meds.' : ''}` },
+      `<p class="sub">You have ${S.inv.meds ? E.qty(S.inv.meds, 'meds') : 'no meds'}. A med used here works at once.</p>${sick.map(hurtRow).join('')}`);
     sheetHtml = review ? reviewHtml(idx, v, out, dark) : '';
-    return S.first && a.found ? stopTop(n) + roadsHtml(n) + crewPanel : stopTop(n) + crewPanel + roadsHtml(n); // the first run: its road home first, once the box is found
+    const roads = roadsHtml(n);
+    return `<div class="wins">${stopTop(n)}${roads}${hurtW}${frTip('openp', 'down')}${people}${S.first && !benching ? '' : bench}${kit}<div class="panel gow">${frTip('check', 'down')}${tonight}${goBtn}</div></div>`;
   }
   // the picture of what a person does today, at the right of their line on the check: the place, or the job
   const jobPic = (j) => { const k = E.siteOf(j), t = k >= 0 ? S.area.sites[k] : null; return t ? [t.camp ? 'mv/a_tent2' : placeArt(t.type), 1] : { fortify: ['mv/f_sandbags', 1.25], repair: ['car', 0.45], build: ['mv/f_workbench', 1], scout: ['map', 1.25], water: ['water', 1.25] }[j] || ['mv/f_bed', 1.25]; };
@@ -7921,7 +8035,7 @@ const Scene = (function () {
     if (medsNeeded > S.inv.meds) alerts.push(['warn', `Treatment set for tonight takes ${E.qty(medsNeeded, 'meds')}. You have ${S.inv.meds}, so the rest has to come home today.`]);
     if (pv.fed !== plan.rations) alerts.push(['warn', `Not enough food for ${plan.rations} rations.`]);
     const benchers = idx.filter((i) => plan.jobs[i] === 'build'), job = pv.build && pv.build.label ? pv.build.label.charAt(0).toLowerCase() + pv.build.label.slice(1) : '';
-    if (benchers.length && !dark) alerts.push(!plan.build ? ['warn', `${esc(E.nameList(benchers.map((i) => S.crew[i].name)))} ${benchers.length > 1 ? 'are' : 'is'} at the workbench with no job picked. Pick one under the boxes.`] : pv.build.ok ? ['good', `Workbench today: ${esc(job)}, done by tonight.`] : ['warn', `Workbench today: ${esc(job)} will not get done. ${esc(pv.build.why)}`]);
+    if (benchers.length && !dark) alerts.push(!plan.build ? ['warn', `${esc(E.nameList(benchers.map((i) => S.crew[i].name)))} ${benchers.length > 1 ? 'are' : 'is'} at the workbench with no job picked. Pick one in its window.`] : pv.build.ok ? ['good', `Workbench today: ${esc(job)}, done by tonight.`] : ['warn', `Workbench today: ${esc(job)} will not get done. ${esc(pv.build.why)}`]);
     const seg = (act, k, cur, label) => `<button data-a="${act}" data-k="${k}" class="${cur === k ? 'on' : ''}">${label}</button>`;
     return `<div class="review" role="dialog" aria-modal="true" aria-labelledby="rvh"><div class="rv ck">
       <div class="row"><h2 id="rvh" tabindex="-1">${S.first ? `Day ${S.day}` : `Day ${Math.min(S.day, E.lv(S).MAX_DAY)} of ${E.lv(S).MAX_DAY}`}: ${dark ? 'the night ahead' : 'the plan'}</h2><button class="x" data-a="close" aria-label="Back to the plan">✕</button></div>
@@ -8365,7 +8479,7 @@ const Scene = (function () {
     if (!(S.phase === 'area' && review)) alertsMin = 0;
     else if (typeof document.querySelector === 'function') { const al = document.querySelector('.rv .alerts'); if (al) { const h = al.offsetHeight; if (h < alertsMin) al.style.minHeight = alertsMin + 'px'; else alertsMin = h; } }
     if (rv0 && up) { const rv1 = document.querySelector('.rv'); if (rv1) rv1.scrollTop = keep; }
-    if (!quiet) save();
+    if (!quiet) save(); winKeep();
     // the map is left off the briefing on a short screen (CSS, max-height 740px): when it shows again, it is drawn again at its width. Since
     // the compound (2026-12-23) by which screen is up: the compound and its places hide the map at every size and the board shows it at
     // 390x800, all with brief set, so the board would otherwise get the map at the width it had when hidden (phone.md 4)
@@ -8397,7 +8511,7 @@ const Scene = (function () {
   // minutes, the page asks for that file, past any saved copy. If it says another version, a line at the top offers to load it: never by itself,
   // never in a search (the line waits until the party is out). The game is saved as it is played, so a run goes on in the new page.
   // No file, no answer, or anything that is not a version: nothing is shown.
-  const VERSION = '8b6af7f9f74a', FRESH_EVERY = 600000, FRESH_GAP = 30000;
+  const VERSION = 'b002d2978ad3', FRESH_EVERY = 600000, FRESH_GAP = 30000;
   let freshV = null, freshNo = null, freshAt = -1e9;
   function freshAsk() {
     if (freshV || typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || document.hidden || now() < freshAt + FRESH_GAP) return;
@@ -8437,12 +8551,10 @@ const Scene = (function () {
   // buttons whose tap changes things on the screen but should leave the button itself under the finger
   const ANCHOR = new Set(['fire', 'rations', 'plan', 'sel', 'zone', 'wzone', 'med', 'bite', 'treat', 'heal', 'give', 'stow', 'build']);
   // how long a button that slid under the finger is held off there, by what a mistaken tap on it would cost:
-  // Go, a med and a road cannot be taken back; opening a row or the review changes nothing; the rest can be changed back and the review shows it
-  const HOLD = { night: 1000, med: 1000, bite: 1000, leave: 1000, sel: 450, review: 450, edit: 450, close: 450 }, HOLD_ELSE = 650;
-  // buttons that are one group: if the one tapped is gone, the first of the group is held in place
-  const GROUP = { give: '[data-a="give"],[data-a="stow"]', stow: '[data-a="give"],[data-a="stow"]' };
+  // Go, Start, a med and a road cannot be taken back; opening a row, a window or the review changes nothing; the rest can be changed back and the review shows it
+  const HOLD = { night: 1000, med: 1000, bite: 1000, leave: 1000, pack: 1000, sel: 450, review: 450, edit: 450, close: 450, win: 450 }, HOLD_ELSE = 650;
   // on/off buttons: the same one tapped again this soon is the first tap landing twice
-  const TWICE = { sel: 450, build: 700, treat: 700, heal: 700, lbrow: 450, goals: 450 };
+  const TWICE = { sel: 450, build: 700, treat: 700, heal: 700, lbrow: 450, goals: 450, win: 450 };
   // a person put in a box goes to the end of its names, so the names already there stay where they are; staying in the same box changes nothing
   function put(i, j) { tipDone('plan'); if (plan.jobs[i] === j) return; plan.jobs[i] = j; plan.order = (plan.order || []).filter((q) => q !== i).concat(i); }
   // where each name and box was before the last redraw: for a moment after it, a name or box is only tapped where it was before
@@ -8525,11 +8637,14 @@ const Scene = (function () {
     // a paper tip put away, or all of them asked back from a card: the game does not change either. The page is drawn again (what lay under a
     // tip moves up), so the spot is held for a second; from the keyboard the focus goes to the heading, where a second Enter does nothing
     // a first run's bubble put away (2026-12-26): as a paper tip, for this first run only
-    if (b.dataset.a === 'ftip') { if (!frGone.includes(b.dataset.k)) frGone.push(b.dataset.k); render(); if (S.first && S.phase === 'area' && !review) lbSafe(frShow); /* the next bubble in view */ ptGuard = pointed ? { x: ev.clientX, y: ev.clientY, id: '', at: now(), until: now() + 1000, all: true, sy: window.scrollY } : null; return; }
+    // Got it puts it away, or a key; a tap on its words does not (someone new taps the words "Tap Liam", and the bubble went and took the direction with it):
+    // the ring round what it points at blinks (2026-12-28). The bubble that only tells, on the night watch, goes with a tap anywhere on it
+    if (b.dataset.a === 'ftip') { const gi = pointed && b.dataset.k !== 'watch' && typeof b.querySelector === 'function' ? b.querySelector('b') : null; if (gi && ev.clientX < gi.getBoundingClientRect().left - 14) { frBlink(); return; }
+      if (!frGone.includes(b.dataset.k)) frGone.push(b.dataset.k); render(); if (S.first && S.phase === 'area' && !review) lbSafe(frShow); /* the next bubble in view */ ptGuard = pointed ? { x: ev.clientX, y: ev.clientY, id: '', at: now(), until: now() + 1000, all: true, sy: window.scrollY } : null; return; }
     if (b.dataset.a === 'tip' || b.dataset.a === 'tipsagain') { const again = b.dataset.a === 'tipsagain'; if (again && tipsBack) return;
       if (again) tipsShow(); else { tipDone(b.dataset.k); confirmNew = confirmOut = false; confirmRoad = null; goalsOpen = false; }
       render();
-      const h = again ? document.querySelector && document.querySelector('#sheet [data-a="tipsagain"]') : ev.detail === 0 ? document.getElementById({ pack: 'carh', area: 'dayh', sweep: 'siteh' }[S.phase]) : null; if (h && h.focus) h.focus({ preventScroll: true });
+      const h = again ? document.querySelector && (document.querySelector('#sheet [data-a="tipsagain"]') || document.querySelector('#app [data-a="tipsagain"]')) : ev.detail === 0 ? document.getElementById({ pack: 'carh', area: 'dayh', sweep: 'siteh' }[S.phase]) : null; if (h && h.focus) h.focus({ preventScroll: true });
       ptGuard = pointed ? { x: ev.clientX, y: ev.clientY, id: '', at: now(), until: now() + 1000, all: true, sy: window.scrollY } : null;
       return; }
     // a person's token tapped twice in a row this soon is one tap landing twice
@@ -8544,13 +8659,13 @@ const Scene = (function () {
     if (a !== 'goals') goalsOpen = false; // the goals' rows lie over the page: any other tap on it closes them
     if (shop) { if (a !== 'own') shop.ask = null; shop.full = false; } // the store: any other tap takes "Tap again to buy" back; the full line lasts until the next tap
     if (a !== 'bunk') bunkAsk = false; bunkFull = false; // the bunkhouse's bunks row, the same
-    // (a button whose name changes, such as a swap after the swap or a used med, is found as the first of its kind on the person's card or bar, or else the card is held)
-    const grp = GROUP[a] || `[data-a="${a}"]`, mate = b.closest ? b.closest('.man, .selbar') : null, rowSel = mate && !mate.classList.contains('selbar') ? mate.querySelector('[data-a="sel"]') : null, first = mate ? mate.querySelector(grp) : null;
+    // (a button whose name changes, such as a used med, is found as the first of its kind on the person's card, or else the card is held)
+    const grp = `[data-a="${a}"]`, mate = b.closest ? b.closest('.man') : null, rowSel = mate ? mate.querySelector('[data-a="sel"]') : null, first = mate ? mate.querySelector(grp) : null;
     const alertEl = b.closest ? b.closest('.alert') : null, alertIdx = alertEl ? [...document.querySelectorAll('.rv .alert')].indexOf(alertEl) : -1;
-    const fctx = { row: rowSel ? keyOf(rowSel) : null, alertIdx, inRv: !!(b.closest && b.closest('.review')) };
+    const inWin = b.closest ? b.closest('.win[data-w]') : null, fctx = { row: rowSel ? keyOf(rowSel) : null, alertIdx, inRv: !!(b.closest && b.closest('.review')), win: inWin ? inWin.dataset.w : null };
     let holdAll = false; // a button that has just turned into a question ("Tap again: ..."), or the review sheet that just opened over it, is held off at that spot even for itself
     const before = S.phase === 'area' && typeof document.querySelectorAll === 'function' ? spotsNow() : null, placed = sel; // the names and boxes as the player saw them, and who was picked (if this tap places them, their old spot is free)
-    const anc = S.phase === 'area' && ANCHOR.has(a) && b.getBoundingClientRect ? { top: b.getBoundingClientRect().top, sheet: !!(b.closest && b.closest('.rv')), row: rowSel ? keyOf(rowSel) : null, rowTop: rowSel ? rowSel.getBoundingClientRect().top : 0, first: first ? first.getBoundingClientRect().top : null, bar: !!(mate && mate.classList.contains('selbar')), alertTop: alertEl ? alertEl.getBoundingClientRect().top : null } : null;
+    const anc = S.phase === 'area' && ANCHOR.has(a) && b.getBoundingClientRect ? { top: b.getBoundingClientRect().top, sheet: !!(b.closest && b.closest('.rv')), row: rowSel ? keyOf(rowSel) : null, rowTop: rowSel ? rowSel.getBoundingClientRect().top : 0, first: first ? first.getBoundingClientRect().top : null, alertTop: alertEl ? alertEl.getBoundingClientRect().top : null } : null;
     const med = a === 'med' || a === 'bite', was = screenKey();
     if (wasSweep && !med) did = [];
     lbSafe(() => { LBR.see(S); if (wasSweep) LBR.step(S); }); // Look back: the copy of this morning is taken before anything on it changes
@@ -8558,6 +8673,7 @@ const Scene = (function () {
     const pickTop = a === 'pick' && b.getBoundingClientRect ? b.getBoundingClientRect().top : null; // where the name tapped at Load the car stood
     let top = false;
     const fr0 = S.first ? frStep() : null; // the first run's step before the tap (2026-12-26)
+    let winAt = null; const winTop = a === 'win' && b.closest && b.closest('.wtop, .story') && b.getBoundingClientRect ? b.getBoundingClientRect().top : null; // the window tapped, and where its bar stood
     const tip0 = tipLies, tapTop = wasSweep && b.getBoundingClientRect ? b.getBoundingClientRect().top : null; // the tip on the screen as it was tapped, and where the button stood
     const snd0 = sndSafe(sndSnap), sndAim = snd0 && (a === 'hit' || a === 'shoot') ? sndSafe(() => { const z = S.area.sites[S.sweep.k].map.z[Number(k)]; return z ? z.x - S.sweep.x : null; }) : null; // how far to the side the one hit or shot at stands
     if (a === 'buy') { const next = { ...buy, [k]: Math.max(0, buy[k] + Number(b.dataset.d)) }; if (Number(b.dataset.d) < 0 || E.packCost(next).ok) buy = next; }
@@ -8609,7 +8725,9 @@ const Scene = (function () {
     // what the store sold goes on the run before Look back takes its copy, so both sides of its odds have it
     else if (a === 'pack') { holdAll = true; tipDone('crew'); bankNow(); E.setStore(S, SV.forRun(bank)); lbTake('pack', { buy: { ...buy }, picks: picks.slice() }, () => E.pack(S, buy, picks)); if (S.phase !== 'pack') bankDrove(); if (S.phase !== 'pack' && trimmed.length) { trimmed = []; savePeople(); } if (S.phase !== 'pack') back = []; plan = null; top = true; }
     else if (a === 'leave') { if (leftBehind().length && confirmRoad !== Number(k)) { confirmRoad = Number(k); holdAll = true; } else { confirmRoad = null; lbTake('road', { road: Number(k) }, () => E.leave(S, Number(k))); plan = null; sel = null; review = false; top = true; holdAll = true; } }
-    else if (a === 'build') { plan.build = plan.build === k ? null : k; guardUntil = now() + 400; }
+    // a window's bar: it opens or closes, and nothing in the game changes. A job picked at the workbench closes its window; opened from its box, the page goes back to it
+    else if (a === 'win') { winTap(k, b.dataset.v === 'box'); winAt = k; }
+    else if (a === 'build') { plan.build = plan.build === k ? null : k; guardUntil = now() + 400; if (plan.build && winOn('bench')) { winDone(); winAt = 'bench'; } }
     // hand-over: the buttons change places after each one, so the next tap is held off for a moment (a double tap would swap back)
     else if (a === 'give') { const g0 = JSON.stringify(S.gear); E.gearGive(S, Number(k), Number(b.dataset.n)); if (JSON.stringify(S.gear) !== g0) lbPre(['give', Number(k), Number(b.dataset.n)]); guardUntil = now() + 400; } // Look back keeps a hand-over that was made
     else if (a === 'stow') { const g0 = JSON.stringify(S.gear); E.gearStow(S, Number(k)); if (JSON.stringify(S.gear) !== g0) lbPre(['stow', Number(k)]); guardUntil = now() + 400; }
@@ -8626,7 +8744,7 @@ const Scene = (function () {
       const wbox = !box && b.closest ? b.closest('.zone[data-a="wzone"]') : null, other = sel != null && sel !== i && S.crew[sel] && S.crew[sel].hp > 0;
       if (box && other) { if (zoneOk(box.dataset.k)) { put(sel, box.dataset.k); sel = null; guardUntil = now() + 400; } }
       else if (wbox && other) { toggle(plan.watch, sel); plan.ammo = 99; sel = null; guardUntil = now() + 400; } // a name in Night watch counts as the box, as in the others
-      else if (S.crew[i] && S.crew[i].hp > 0) sel = sel === i ? null : i; } // a pick moves nothing on the page, so no hold: a quick tap on a box is meant (the same name tapped twice this soon is caught by TWICE)
+      else if (S.crew[i] && S.crew[i].hp > 0) { sel = sel === i ? null : i; if (sel != null && !W.sub) W.sub = subFirst(); } } // with both closed, a pick opens the boxes most days need // a pick moves nothing on the page, so no hold: a quick tap on a box is meant (the same name tapped twice this soon is caught by TWICE)
     else if (a === 'zone') { if (sel != null && S.crew[sel] && S.crew[sel].hp > 0 && zoneOk(k)) { put(sel, k); sel = null; guardUntil = now() + 400; } }
     else if (a === 'wzone') { if (sel != null && S.crew[sel] && S.crew[sel].hp > 0) { toggle(plan.watch, sel); plan.ammo = 99; sel = null; guardUntil = now() + 400; } } // the watch gets all the ammo it can use again
     else if (a === 'review') { review = true; sel = null; guardUntil = now() + 400; holdAll = true; }
@@ -8635,12 +8753,12 @@ const Scene = (function () {
     // stays where it is. Go to the roads (in them, once the roads are out) brings the roads' heading up under the pinned block; the roads'
     // buttons come up under the finger, so the spot is held for a second
     else if (a === 'goals') { if (S.phase === 'area') goalsOpen = !goalsOpen; }
-    else if (a === 'goroads') { after = { roads: true }; holdAll = true; guardUntil = now() + 400; }
+    else if (a === 'goroads') { if (S.phase === 'area') { W.main = 'roads'; W.seen.roads = 1; } after = { roads: true }; holdAll = true; guardUntil = now() + 400; }
     // Easy's advice taken: the plan changes as the button says and the check is drawn again; the spot is held for a second, as what comes up there may be the next one
     else if (a === 'adv') { const [w, i, j] = String(k).split(':').map((q, n) => (n ? Number(q) : q)), up = liveIdx(); if (S.phase === 'area' && review && advises()) {
       if (w === 'watch' && up.includes(i)) { if (!plan.watch.includes(i)) plan.watch.push(i); plan.ammo = 99; } else if (w === 'send' && up.includes(i) && zoneOk('site:' + j)) put(i, 'site:' + j);
       else if (w === 'go' && zoneOk('site:' + j)) for (const q of up) if (E.siteOf(plan.jobs[q]) === i) put(q, 'site:' + j); holdAll = true; } }
-    else if (a === 'edit') { review = false; sel = Number(k); guardUntil = now() + 400; after = { pick: Number(k) }; }
+    else if (a === 'edit') { review = false; sel = Number(k); guardUntil = now() + 400; after = { pick: Number(k) }; W.main = 'people'; W.seen.people = 1; W.sub = E.siteOf(plan.jobs[sel]) >= 0 ? 'area' : 'base'; } // with the boxes that person is in
     else if (a === 'fire') plan.fire = k === 'on';
     else if (a === 'rations') plan.rations = k;
     else if (a === 'plan') plan[k] = Math.max(0, plan[k] + Number(b.dataset.d));
@@ -8681,31 +8799,33 @@ const Scene = (function () {
       const r = document.querySelector(`#app .crew [data-a="sel"][data-k="${after.pick}"]`), c = document.getElementById('pin');
       if (r && c) { const rr = r.getBoundingClientRect(), cr = c.getBoundingClientRect(), floor = (rr.left < cr.right ? Math.max(0, cr.bottom) : 0) + 8, h = document.querySelector('#app .hint'), hr = h ? h.getBoundingClientRect() : null;
         const at = hr && rr.bottom - hr.top <= innerHeight - 8 - floor ? hr.top : rr.top; // the words saying who is picked, with the card, when both fit under the map
-        if (at < floor || rr.bottom > innerHeight - 8) window.scrollBy(0, at - floor); }
+        if (at < floor || rr.bottom > innerHeight - 8) pageBy(at - floor); }
     }
     else if (after && after.roads && typeof document.querySelector === 'function') {
       const r = document.getElementById('roadsh'), c = document.getElementById('pin');
-      if (r && c) { const rr = r.getBoundingClientRect(), cr = c.getBoundingClientRect(); window.scrollBy(0, rr.top - (rr.left < cr.right ? cr.height : 0) - 10); }
+      if (r && c) { const rr = r.getBoundingClientRect(), cr = c.getBoundingClientRect(); pageBy(rr.top - (rr.left < cr.right ? cr.height : 0) - 10); }
     }
+    else if (winAt != null && S.phase === 'area') winShow(winAt, winTop); // a window opened or closed: what came up at the spot is held as after any tap on the plan (HOLD)
     // anything else tapped on the plan or the review stays under the finger, whatever came or went above it
     else if (anc && S.phase === 'area' && typeof document.querySelectorAll === 'function') {
       const box = anc.sheet ? document.querySelector('.rv') : document.getElementById('app'), all = box ? [...box.querySelectorAll('[data-a]')] : [];
-      const el = all.find((e) => keyOf(e) === id), row = el ? null : all.find((e) => anc.row && keyOf(e) === anc.row), f2 = row && anc.first != null ? row.closest('.man').querySelector(grp) : !el && anc.bar && anc.first != null && document.querySelector('#app .selbar') ? document.querySelector('#app .selbar').querySelector(grp) : null; // a hand-over: the bar of the person picked keeps its first button where it was
+      const el = all.find((e) => keyOf(e) === id), row = el ? null : all.find((e) => anc.row && keyOf(e) === anc.row), f2 = row && anc.first != null ? row.closest('.man').querySelector(grp) : null;
       const al2 = !el && anc.alertTop != null && alertIdx >= 0 ? document.querySelectorAll('.rv .alert')[alertIdx] : null;
       const dy = el ? el.getBoundingClientRect().top - anc.top : f2 ? f2.getBoundingClientRect().top - anc.first : row ? row.getBoundingClientRect().top - anc.rowTop : al2 ? al2.getBoundingClientRect().top - anc.alertTop : 0;
       if (Math.abs(dy) > 0.5) { if (anc.sheet) box.scrollTop += dy; else holdBy(dy); }
     }
     after = null;
+    if (winAt != null && S.phase === 'pack') winShow(winAt, winTop);
     if (lbOn() && (a === 'lbrow' || a === 'lbjump') && typeof document.querySelector === 'function') {
       const el = document.getElementById('lbr-' + k), rv = document.querySelector('.rv');
       if (el && rv) { const at = el.getBoundingClientRect().top, dy = a === 'lbrow' ? (lbAt == null ? 0 : at - lbAt) : at - rv.getBoundingClientRect().top - 8; if (Math.abs(dy) > 0.5) rv.scrollTop += dy; if (a === 'lbjump' && el.focus) el.focus({ preventScroll: true }); }
     }
-    moved = before && S.phase === 'area' ? { at: now(), spots: before, who: placed, sy: window.scrollY } : null;
+    moved = before && S.phase === 'area' && winAt == null ? { at: now(), spots: before, who: placed, sy: window.scrollY } : null; // (not after a window: the player asked for what stands there now)
     // Abandon run's first tap only asks: "Tap again to abandon" stays under the finger. In a search the page went back to the map, as after
     // every move there, and the question was off the screen (Jon, 2026-12-24: "Yeah fix it")
     const asks = a === 'new' && confirmNew && newTop != null && typeof document.querySelector === 'function' ? document.querySelector('footer [data-a="new"]') : null;
-    if (asks) { const dy = asks.getBoundingClientRect().top - newTop; if (Math.abs(dy) > 0.5) window.scrollBy(0, dy); }
-    else if (pickTop != null && S.phase === 'pack' && typeof document.querySelector === 'function') { const e = document.querySelector(`#app [data-a="pick"][data-k="${k}"]`), dy = e ? e.getBoundingClientRect().top - pickTop : 0; if (Math.abs(dy) > 0.5) window.scrollBy(0, dy); } // the line over the names grows or shrinks with what it says
+    if (asks) { const dy = asks.getBoundingClientRect().top - newTop; if (Math.abs(dy) > 0.5) pageBy(dy); }
+    else if (pickTop != null && S.phase === 'pack' && typeof document.querySelector === 'function') { const e = document.querySelector(`#app [data-a="pick"][data-k="${k}"]`), dy = e ? e.getBoundingClientRect().top - pickTop : 0; if (Math.abs(dy) > 0.5) pageBy(dy); } // the line over the names grows or shrinks with what it says
     else if (top || (wasSweep && S.phase === 'sweep')) window.scrollTo(0, 0);
     // the first run (2026-12-26): a new bubble at a stop that lies off the screen is brought up under the pinned map, what it points at under it
     if (S.first && S.phase === 'area' && !review) { const f1 = frStep(); if (f1 && f1 !== fr0 && frShow()) holdAll = true; }
@@ -8717,7 +8837,7 @@ const Scene = (function () {
     // in a search a tip that came, went or found another place moved the rows: Hold still can lie where Hit was, so everything at the spot is held
     if (pointed && tapTop != null && S.phase === 'sweep' && tipLies !== tip0 && typeof document.querySelectorAll === 'function') { const e = [...document.querySelectorAll('#app [data-a]')].find((q) => keyOf(q) === id); if (!e || Math.abs(e.getBoundingClientRect().top - tapTop) > 0.5) holdAll = true; }
     if (holdAll && pointed) ptGuard = { x: ev.clientX, y: ev.clientY, id, at: now(), until: now() + 1000, all: true, sy: window.scrollY };
-    else if (fromPlan && pointed && typeof document.elementFromPoint === 'function') { const t = document.elementFromPoint(ev.clientX, ev.clientY), nb = t && t.closest ? t.closest('[data-a]') : null; if (!nb || keyOf(nb) !== id) ptGuard = { x: ev.clientX, y: ev.clientY, id, at: now() }; }
+    else if ((fromPlan || winAt != null) && pointed && typeof document.elementFromPoint === 'function') { const t = document.elementFromPoint(ev.clientX, ev.clientY), nb = t && t.closest ? t.closest('[data-a]') : null; if (!nb || keyOf(nb) !== id) ptGuard = { x: ev.clientX, y: ev.clientY, id, at: now(), sy: winAt != null ? window.scrollY : null }; }
   });
   // the player scrolling the page or the review means the next tap is meant: the spot guard is dropped (the page's own scrolling right after a tap does not count)
   // on a slow phone the event for the page's own scrolling comes later than that: the page then still stands where the tap left it, and the hold stays
@@ -8765,11 +8885,11 @@ const Scene = (function () {
     else if (a === 'brief' && brief && !board) el = q('#briefh') || q('#app [data-a="diff"][aria-pressed="true"]');
     else if (a === 'accept' && S.phase === 'pack' && !brief) el = q('#carh');
     if (!el && b) {
-      const box = review || lbOn() ? q('#sheet') : q('#app'), all = box ? [...box.querySelectorAll('[data-a]')].filter((e) => !e.disabled) : [];
+      const box = review || lbOn() ? q('#sheet') : q('#app'), all = box ? [...box.querySelectorAll('[data-a]')].filter((e) => !e.disabled && !(e.closest && e.closest('[hidden]'))) : [], w = c && c.win && !review ? q(`#app [data-w="${c.win}"]`) : null; // nothing in a closed window takes the focus
       const row = c && c.row ? all.find((e) => keyOf(e) === c.row) : null, mate = row ? row.closest('.man') : null;
       el = all.find((e) => keyOf(e) === keyOf(b)) || all.find((e) => e.dataset.a === b.dataset.a && (e.dataset.k || '') === (b.dataset.k || ''))
-        || (mate && [...mate.querySelectorAll(GROUP[a] || `[data-a="${a}"]`)].find((e) => !e.disabled)) || row
-        || (GROUP[a] && q('#app .selbar') ? [...q('#app .selbar').querySelectorAll(GROUP[a])].find((e) => !e.disabled) : null)
+        || (mate && [...mate.querySelectorAll(`[data-a="${a}"]`)].find((e) => !e.disabled)) || row
+        || (w && a !== 'win' ? (winOn(c.win) && [...w.querySelectorAll('.wi button.med:not([disabled])')][0]) || w.querySelector('.wb') : null) // a used med, or a window that closed: the next one to treat, or the window's bar
         || (c && c.alertIdx >= 0 && review ? [...(document.querySelectorAll('.rv .alert')[c.alertIdx] || { querySelectorAll: () => [] }).querySelectorAll('[data-a]')].find((e) => !e.disabled) : null) || null;
     }
     if (!el) el = review ? q('#rvh') : lbOn() ? q('#lbh') : (q('#app [data-a]:not([disabled])') || null);
@@ -8778,9 +8898,11 @@ const Scene = (function () {
   // the page scrolled by dy, so what was tapped stays under the finger. At the page's end there may be no room left to scroll down (the plan is
   // the last thing on it until the roads are out): the page is made that much longer until it is drawn again (render)
   function holdBy(dy) {
-    const y0 = window.scrollY; window.scrollBy(0, dy);
+    const y0 = window.scrollY; pageBy(dy);
     const left = dy - (window.scrollY - y0), app = document.getElementById('app'); if (!(dy > 0 && left > 0.5) || !app || !app.style) return;
-    app.style.minHeight = Math.ceil(app.offsetHeight + left) + 'px'; window.scrollBy(0, left);
+    // made far too long first, then cut to what is needed: a page shorter than the screen has blank room under it that has to be filled before it can scroll
+    const h = app.offsetHeight + innerHeight; app.style.minHeight = h + 'px';
+    app.style.minHeight = Math.ceil(h - (document.documentElement.scrollHeight - (y0 + dy + innerHeight))) + 'px'; window.scrollTo(0, y0 + dy);
   }
   const STEP = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
   document.addEventListener('input', (ev) => {
@@ -8812,8 +8934,9 @@ const Scene = (function () {
   // tab's run is not written: see quiet)
   if (typeof addEventListener === 'function') addEventListener('storage', (ev) => { if (ev.key != null && ev.key !== BKEY) return; if (!S || !(S.phase === 'pack' && brief && place) || bankHow) return; bankNow(); try { applyPeople(); quiet = true; render(); } catch (e) {} quiet = false; }); // (bunks bought there: the run's pool takes them)
   const getState = () => ({ S, buy, plan, pv, view: S.phase === 'sweep' ? E.sweepView(S, true) : null, areas: E.lv(S).AREAS, look: lbSafe(() => lookNow(bank)) || null });
-  // a save that cannot be drawn is dropped for a new run, whether the page or the map trips on it first
-  try { render(); getState(); } catch (e) { if (S && S.first) lbSafe(() => frExit(false)); if (!S || S.first) fresh(); render(); }
+  // a save that cannot be drawn is dropped for a new run, whether the page or the map trips on it first. A first run that cannot is left for the run
+  // saved before it, and that one is dropped too if it cannot be drawn either (tools/recheck.cjs)
+  try { render(); getState(); } catch (e) { const f1 = !!(S && S.first); if (f1) lbSafe(() => frExit(false)); if (!f1 || !S || S.first) fresh(); try { render(); getState(); } catch (e2) { fresh(); render(); } }
   try { Scene.init(document.getElementById('scene'), getState); } catch (e) { fresh(); render(); try { Scene.init(document.getElementById('scene'), getState); } catch (e2) {} }
   lbSafe(() => { if (S.first && S.phase === 'area' && !review) frShow(); }); // the first run opened again at a stop: its bubble in view (2026-12-26)
   // the countries' pictures behind the job board's cards and the briefing (2026-12-23): each country's road picture (Scene.countryPic) as
