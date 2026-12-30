@@ -6624,7 +6624,8 @@ const Scene = (function () {
   }
   // the joke noises' switch (the store's sound packs; Jon, 2026-12-24: "needs an option to turn off"): beside the sound's, on every screen,
   // once a pack is owned. Off: a blow and a fall sound as they always did. It is kept on the phone with the savings, as the store's Use is
-  const jokesOn = () => soundUse() !== SV.USUAL.sound, jokeWord = () => `Joke noises: ${jokesOn() ? 'on' : 'off'}`;
+  // the switch says what it turns on: where the spoken word is the only noise owned (everyone on the test page) it is "Trump voice" (2026-12-29)
+  const jokesOn = () => soundUse() !== SV.USUAL.sound, jokeWord = () => { const p = SV.packs(bank); return `${p.length === 1 && p[0] === 'sound:china' ? 'Trump voice' : 'Joke noises'}: ${jokesOn() ? 'on' : 'off'}`; };
   const jokeBtn = () => (SND.can() && SV.packs(bank).length ? `<button data-a="jokes" aria-pressed="${jokesOn()}">${jokeWord()}</button>` : '');
   // a new run opens at the compound (2026-12-23; on the job board from 2026-12-22): its job is drawn by the seed until one is picked on the
   // board (E.setJob). The run exists while the player is at the compound, as it did on the board; its seed is made here, from the clock
@@ -8556,7 +8557,7 @@ const Scene = (function () {
   // minutes, the page asks for that file, past any saved copy. If it says another version, a line at the top offers to load it: never by itself,
   // never in a search (the line waits until the party is out). The game is saved as it is played, so a run goes on in the new page.
   // No file, no answer, or anything that is not a version: nothing is shown.
-  const VERSION = 'aec36a08ce5e', FRESH_EVERY = 600000, FRESH_GAP = 30000;
+  const VERSION = 'b86576055e84', FRESH_EVERY = 600000, FRESH_GAP = 30000;
   let freshV = null, freshNo = null, freshAt = -1e9;
   function freshAsk() {
     if (freshV || typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || document.hidden || now() < freshAt + FRESH_GAP) return;
@@ -8671,6 +8672,7 @@ const Scene = (function () {
       if (ev.isTrusted === true && now() < jokeAt + 400) return;
       jokeAt = now(); bankJokes(!jokesOn());
       sndSafe(() => { b.textContent = jokeWord(); if (typeof b.setAttribute === 'function') b.setAttribute('aria-pressed', String(jokesOn())); });
+      if (jokesOn() && soundUse() === 'sound:china') sndSafe(() => SND.listen('china')); // turned on, the word is said once: this is what it is, and the sound works
       switched(ev, 'jokes');
       return;
     }
