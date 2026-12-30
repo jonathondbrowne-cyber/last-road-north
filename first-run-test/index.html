@@ -1154,7 +1154,10 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
       buy: { food: 24, fuel: 20, ammo: 10, meds: 2, parts: 1, scrap: 5 }, crew: [0, 1, 2, 3],
       road: 'backroads', deck: ['bridge'], // only the bridge (2026-12-26): the stranger could join ("5 of 5 came home" when 4 set out) or leave with food and ammo, a muddle on a first run
       place: { type: 'field clinic', name: 'clinic', bias: 'meds' },
-      tired: 'medic', // starts exhausted (Liam): the first run teaches Rest by moving them there
+      // starts exhausted (Jon, the gunner), set to go out today and to stand watch tonight: the first run teaches Rest by moving the gunner there. A
+      // gunner is never sent out by it (2026-12-29, docs/firstrun-2026-12-26/SPEC.md, the last change): the gunner sleeps by day and guards by night.
+      // It was the medic until then, and the gunner went to the clinic
+      tired: 'gunner',
     },
   };
   // each contract's job is an obstacle of its own: only at its job stop (never drawn), no hard way (someone has to bring the item out)
@@ -1615,7 +1618,7 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
     const F = CFG.FIRST, s = newGame(F.seed, { diff: 'easy' });
     s.first = 1; s.diff = 'first'; delete s.job;
     s.crew = F.crew.map((i) => s.pool[i]);
-    for (const m of s.crew) if (m.role === F.tired) m.fat = CFG.MAX_FAT; // the medic exhausted: the plan has them set to go, and the player moves them to Rest (2026-12-26)
+    for (const m of s.crew) if (m.role === F.tired) m.fat = CFG.MAX_FAT; // the gunner exhausted: the plan has them set to go, and the player moves them to Rest (2026-12-26; the medic until 2026-12-29)
     for (const k of Object.keys(CFG.ITEMS)) s.inv[k] = F.buy[k] || 0;
     const t = { type: F.place.type, name: F.place.name, bias: F.place.bias, dist: 1, known: true, landmark: true, work: 0, key: true, keyKnown: true, camp: null, loot: 1, danger: 0, water: false };
     s.area = { n: 0, road: 'towns', obstacle: 'first', sites: [t], fort: 0, heat: 0, days: 0, found: false, cover: 1, src: 'clean' };
@@ -6634,7 +6637,7 @@ const Scene = (function () {
     for (const i of liveIdx()) {
       const m = S.crew[i];
       jobs[i] = E.skilled(m, 'mechanic') && S.car < C.CAR_NEED && S.daylight > 0 && m.fat < 3 ? 'repair' : 'rest';
-      if (E.skilled(m, 'gunner') && m.fat < 3) watch.push(i);
+      if (E.skilled(m, 'gunner') && (m.fat < 3 || S.first)) watch.push(i); // the first run's exhausted gunner too: a day of rest, which it teaches, has them fresh by night
     }
     if (S.first && !S.area.found) { const ex = liveIdx().find((i) => S.crew[i].fat >= C.MAX_FAT); if (ex != null && S.area.sites[0]) jobs[ex] = 'site:0'; } // the first run: the exhausted one is set to go, for the player to move to Rest
     return { jobs, watch, build: null, fire: false, rations: 'full', ammo: 99, raidAmmo: 0, treat: [], heal: [] };
@@ -6815,7 +6818,7 @@ const Scene = (function () {
       if (!a.found) {
         if (S.daylight <= 0 || !plan) return null;
         if (review) return 'go';
-        // two go to the clinic, the scout first, then a second (the gunner); the exhausted one set to go too is moved to Rest
+        // two go to the clinic, the scout first, then a second (the medic); the exhausted gunner, set to go too, is moved to Rest
         // (2026-12-26, Jon: "The example game should make you move more than one person. And it should also move someone in and out of rest and explain rest")
         const ex = frTired(), sc = frScout(), at = idx.filter((i) => plan.jobs[i] === 'site:0' && i !== ex);
         if (sel != null && idx.includes(sel)) {
@@ -6840,8 +6843,9 @@ const Scene = (function () {
   }
   const frScout = () => { const i = liveIdx().find((q) => E.skilled(S.crew[q], 'scout')); return i == null ? null : i; };
   const frTired = () => { const i = liveIdx().find((q) => S.crew[q].fat >= C.MAX_FAT); return i == null ? null : i; }; // the first run's exhausted one (E.CFG.FIRST.tired)
-  // the second to send: the gunner, or anyone else neither the scout nor the exhausted one
-  const frSecond = () => { const sc = frScout(), ex = frTired(), ok = liveIdx().filter((q) => q !== sc && q !== ex && plan.jobs[q] !== 'site:0'); const g = ok.find((q) => E.skilled(S.crew[q], 'gunner')); return g != null ? g : ok.length ? ok[0] : null; };
+  // the second to send, never the scout or the exhausted one: the medic, whose work is done at night; then anyone but a gunner, who guards at night
+  // and rests by day (2026-12-29); a gunner only with nobody else left (a first run saved before then has the medic exhausted: it gets the mechanic)
+  const frSecond = () => { const sc = frScout(), ex = frTired(), ok = liveIdx().filter((q) => q !== sc && q !== ex && plan.jobs[q] !== 'site:0'); const is = (r) => ok.find((q) => E.skilled(S.crew[q], r)), g = [is('medic'), ok.find((q) => !E.skilled(S.crew[q], 'gunner')), ok[0]].find((q) => q != null); return g == null ? null : g; };
   const frCard = (i) => (frDue('pick') && i === frScout()) || (frDue('pick2') && i === frSecond()) || (frDue('tired') && i === frTired()) ? ' frat' : '';
   const FRTIP = {
     pick: () => { const i = frScout(); return i == null ? 'Tap a person to pick them.' : `Tap ${S.crew[i].name}. A scout wakes fewer of the dead and hears which rooms they are in.`; },
@@ -6849,12 +6853,15 @@ const Scene = (function () {
     opena: () => 'The clinic is out in the area. Tap the bar marked Out in the area.',
     openb: () => 'Rest is one of the jobs at the base. Tap the bar marked At the base.',
     place: () => `Now tap the clinic. ${S.crew[sel].name} spends the day searching it.`,
-    pick2: () => { const i = frSecond(); return i == null ? 'Send a second person: tap one. Two people carry more than one.' : `Send a second person: tap ${S.crew[i].name}. Two people carry more than one${E.skilled(S.crew[i], 'gunner') ? ', and a gunner almost never misses a shot' : ''}.`; },
-    tired: () => { const n = S.crew[frTired()].name; return `${n} is exhausted but set to go to the clinic. Tap ${n}.`; },
-    rest: () => { const n = S.crew[sel].name; return `Now tap Rest. Someone exhausted works and guards at half strength, and can collapse and lose health. A day of rest has ${n} fresh by morning.`; },
-    // engine: a night on watch is +1 tiredness and no sleep (finishDay); the default plan puts each gunner not exhausted on watch (defaultPlan);
-    // a far place without the cart is +1; walls and guards both add to the defense
-    watch: () => { const n = E.nameList(plan.watch.map((i) => S.crew[i].name)); return `${n} is on night watch: no sleep tonight, so ${n} wakes up more tired. The plan puts a gunner on watch every night until the gunner is exhausted. On longer runs, take turns on watch, rest whoever is worn out, and build walls so fewer need to guard.`; },
+    pick2: () => { const i = frSecond(); return i == null ? 'Send a second person: tap one. Two people carry more than one.' : `Send a second person: tap ${S.crew[i].name}. Two people carry more than one.${E.skilled(S.crew[i], 'medic') ? ` A medic heals people at night, so ${S.crew[i].name} is free to go by day.` : ''}`; },
+    tired: () => { const i = frTired(), n = S.crew[i].name; return plan.watch.includes(i) ? `${n} is exhausted, but is set to go to the clinic today and to stand watch tonight. Tap ${n}.` : `${n} is exhausted but set to go to the clinic. Tap ${n}.`; },
+    // engine: a day of rest takes off as much tiredness as it has hours of light, 4 on the first run, and is over before the night (finishDay)
+    rest: () => { const n = S.crew[sel].name; return `Now tap Rest. A day of rest has ${n} fresh by ${plan.watch.includes(sel) ? 'tonight' : 'morning'}. Someone exhausted works and guards at half strength, and can collapse and lose health.`; },
+    // the gunner sleeps by day and guards by night, and the others go out (2026-12-29). Engine: a night on watch is +1 tiredness and no sleep
+    // (finishDay), and a day of rest takes off more than that, so a gunner who rests every day is fresh every night; a gunner adds 2.6 to the defense
+    // on watch, anyone else 1.2; walls and guards both add to it. "To start": on Easy, where a new player starts, it wins a beginner more runs
+    // and costs a careful player none; on Medium and Hard a careful player wins more by sending the gunner out some days (SPEC.md, the last change)
+    watch: () => { const n = E.nameList(plan.watch.map((i) => S.crew[i].name)); return `${n} ${plan.watch.length > 1 ? 'stand' : 'stands'} watch tonight, and a gunner counts double there. To start, let the gunner rest every day and guard every night while the others go out. On longer runs, put a second person on watch too, and build up the walls.`; },
     check: () => 'The others stay at the base. Tap Check the plan.',
     go: () => 'Tap Go to start the day.',
     box: () => 'The medicine is in the drawers marked ? in this room. Tap them to open them.',
@@ -8511,7 +8518,7 @@ const Scene = (function () {
   // minutes, the page asks for that file, past any saved copy. If it says another version, a line at the top offers to load it: never by itself,
   // never in a search (the line waits until the party is out). The game is saved as it is played, so a run goes on in the new page.
   // No file, no answer, or anything that is not a version: nothing is shown.
-  const VERSION = 'b002d2978ad3', FRESH_EVERY = 600000, FRESH_GAP = 30000;
+  const VERSION = '22af54dffc8c', FRESH_EVERY = 600000, FRESH_GAP = 30000;
   let freshV = null, freshNo = null, freshAt = -1e9;
   function freshAsk() {
     if (freshV || typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || document.hidden || now() < freshAt + FRESH_GAP) return;
@@ -8639,8 +8646,10 @@ const Scene = (function () {
     // a first run's bubble put away (2026-12-26): as a paper tip, for this first run only
     // Got it puts it away, or a key; a tap on its words does not (someone new taps the words "Tap Liam", and the bubble went and took the direction with it):
     // the ring round what it points at blinks (2026-12-28). The bubble that only tells, on the night watch, goes with a tap anywhere on it
-    if (b.dataset.a === 'ftip') { const gi = pointed && b.dataset.k !== 'watch' && typeof b.querySelector === 'function' ? b.querySelector('b') : null; if (gi && ev.clientX < gi.getBoundingClientRect().left - 14) { frBlink(); return; }
-      if (!frGone.includes(b.dataset.k)) frGone.push(b.dataset.k); render(); if (S.first && S.phase === 'area' && !review) lbSafe(frShow); /* the next bubble in view */ ptGuard = pointed ? { x: ev.clientX, y: ev.clientY, id: '', at: now(), until: now() + 1000, all: true, sy: window.scrollY } : null; return; }
+    // and so does the lit box itself or a name in it, with nobody picked: it is what the ring is round, and there is nothing to do there (2026-12-29; until then such a tap did nothing)
+    const wlit = S.first && S.phase === 'area' && !review && sel == null && !!b.closest && !!b.closest('.zone[data-a="wzone"]') && frDue('watch');
+    if (b.dataset.a === 'ftip' || wlit) { const gi = !wlit && pointed && b.dataset.k !== 'watch' && typeof b.querySelector === 'function' ? b.querySelector('b') : null; if (gi && ev.clientX < gi.getBoundingClientRect().left - 14) { frBlink(); return; }
+      const fk = wlit ? 'watch' : b.dataset.k; if (!frGone.includes(fk)) frGone.push(fk); render(); if (S.first && S.phase === 'area' && !review) lbSafe(frShow); /* the next bubble in view */ ptGuard = pointed ? { x: ev.clientX, y: ev.clientY, id: '', at: now(), until: now() + 1000, all: true, sy: window.scrollY } : null; return; }
     if (b.dataset.a === 'tip' || b.dataset.a === 'tipsagain') { const again = b.dataset.a === 'tipsagain'; if (again && tipsBack) return;
       if (again) tipsShow(); else { tipDone(b.dataset.k); confirmNew = confirmOut = false; confirmRoad = null; goalsOpen = false; }
       render();
