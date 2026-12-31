@@ -23,7 +23,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-padding-top: var(--pinh, 0px); }
+html { scroll-padding-top: var(--pinh, 0px); scroll-padding-bottom: var(--nxh, 0px); } /* --nxh: Easy's next step at the foot, so that what the Tab key goes to is never behind it */
 html, body { margin: 0; background: var(--ground); color: var(--bone); font-family: var(--body); font-size: 16px; line-height: 1.45; }
 main { max-width: 620px; margin: 0 auto; padding: 16px 16px 48px; display: flex; flex-direction: column; gap: 14px; }
 #app { display: flex; flex-direction: column; gap: 14px; }
@@ -208,6 +208,7 @@ button.job { display: grid; grid-template-columns: 58px minmax(0, 1fr); column-g
 button.job .pic { grid-row: 1 / span 3; display: flex; justify-content: center; align-items: center; }
 button.job img { width: 57px; height: auto; image-rendering: pixelated; display: block; }
 button.job .jt { font-weight: 600; }
+button.job.here { position: relative; border-color: var(--hazard); } .job .jn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); padding: 3px 9px; border-radius: 4px; background: var(--hazard); color: #1c1a17; font-size: 0.82rem; font-weight: 600; line-height: 1.3; }
 button.job .jw { font-size: 0.82rem; color: var(--dust); }
 button.job .jk { font-size: 0.82rem; color: var(--hazard); }
 /* each job's country (2026-12-23, Jon: "For each country there should be art/scenery to match"): its road picture (the road screen's, set
@@ -222,7 +223,9 @@ button.job[data-c] { background-color: #332f28; background-image: linear-gradien
   .jobs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
   button.job { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; padding: 6px 8px; }
   button.job .pic { grid-row: auto; justify-content: flex-start; min-height: 57px; align-items: flex-end; }
+  .job .jn { right: 6px; top: 6px; transform: none; }
 }
+@media (max-width: 345px) { .job .jn { padding: 0 5px; font-size: 0.82rem; line-height: 1.2; } } /* the height of the country's line, between the job's name and its catch */
 @media (orientation: landscape) and (max-height: 400px) { #app:has(.panel.jobboard) { gap: 8px; } .panel.jobboard { padding: 10px 14px; } }
 @media (max-height: 740px) { main:has(.panel.jobboard) #pin { display: none; } }
 @media (orientation: landscape) and (max-height: 400px) { button.job .jt { font-size: 0.94rem; line-height: 1.2; } button.job { line-height: 1.22; } }
@@ -697,6 +700,16 @@ button.ans { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10p
 .tip.down::after { bottom: -15px; border-top-color: #e6ddc7; } .tip.gor::after { left: auto; right: 28%; } .rvf > .tip { grid-column: 1 / -1; margin-bottom: 6px; } .tip.up::after { top: -15px; border-bottom-color: #e6ddc7; } .tip.bare::after { display: none; }
 .panel.sweep > .tip.down { margin-bottom: 4px; } .panel.sweep > .tip.up { margin-top: 3px; }
 @media (orientation: landscape) and (max-height: 760px) { .panel.sweep > .tip.map { margin-top: 0; } .panel.sweep > .tip.map::after { display: block; left: -15px; top: calc(50% - 8px); bottom: auto; border-color: transparent #e6ddc7 transparent transparent; } } /* sideways the map is at the left */
+/* Easy's next step (2026-12-30): the last thing in #app, held at the foot of the screen, so it takes its own room at the page's end and covers
+   nothing there; a page shorter than the screen is made as tall as it, so the button is always at the same spot. One line of words or three, it
+   keeps one height as far as it can */
+.nx { position: sticky; bottom: 0; z-index: 4; margin-top: auto; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); background: var(--ground); }
+.nx::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 14px; background: linear-gradient(180deg, rgba(28,26,23,0), var(--ground)); pointer-events: none; }
+.nx > button.go { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; min-height: 58px; padding: 6px 12px; line-height: 1.25; } .nx > button.go small { margin-top: 1px; line-height: 1.25; }
+.nx > .tip { margin-bottom: 12px; }
+/* while it is up, orange means the next step and nothing else: a name picked or a switch that is on is outlined in orange, not filled */
+body:has(#app > .nx) button.on { background: rgba(232,163,61,0.13); color: var(--hazard); } body:has(#app > .nx) :is(button.on small, button.on .why) { color: var(--dust); } body:has(#app > .nx) button.on .warn { color: var(--hazard); }
+main:has(#app > .nx) { padding-bottom: 0; } main:has(#app > .nx) #app { padding-bottom: 0; min-height: calc(100vh - var(--apptop, 0px)); min-height: calc(100dvh - var(--apptop, 0px)); }
 button.again { text-align: center; min-height: 44px; } button.again[aria-disabled="true"] { color: var(--dust); border-color: var(--line); cursor: default; }
 /* the end screens (SPEC 4.9): the result right under the picture and the supplies, then the news, then the crew */
 #app:has(.panel.endp) { gap: 10px; } .panel.endp { padding: 12px 14px; gap: 10px; } .rcrew .k.none { color: var(--dust); }
@@ -3293,6 +3306,123 @@ button.again { text-align: center; min-height: 44px; } button.again[aria-disable
   }
 
   return { PACKS, liveIdx, firstOk, smartChoice, meds, legsLeft, shortOf, nextBuild, hands, waterWay, smartDay, roadLook, roadWorth, WORTH, smartRoute, fixedRoute, stocked, D, CAREFUL, CAREFUL_PICKS, patientNow, decide, run };
+});
+
+</script>
+<script>
+// Easy's next step (2026-12-30, docs/easy-2026-12-30/README.md): for someone who does not know what to do, the game sets the day's plan and
+// names one next step at every moment of a run, and the page puts it on one button at the foot of the screen (web/template.html, nextStep).
+//   day(s)     the plan each day starts with { plan, to, why, who }: plan as E.endDay takes it, to the place they go to (-1: nobody goes out),
+//              why: 'item' (its marked place), 'look' (the item is not found and no place in reach is marked), 'fuel', 'food' or 'supplies'
+//   home(s)    the gunner who stays home; short(s, pv, plan) true while one more person on watch is called for tonight, and guards(s, pv, plan) who
+//              could be, the best first: the check before the day (advice) asks by the same three
+//   stop(s)    the next step while planning: { a: 'bite' | 'med', i }, { a: 'road', k } (drive on by road k) or { a: 'day' } (the plan, then go)
+//   answer(s)  which answer to trouble on the road
+//   search(s)  the next step in a search: { a: 'take', from }, { a: 'med' | 'hit' | 'shoot', i }, { a: 'wait' }, { a: 'out' } or
+//              { a: 'walk', x, y, c, why } (c: the container it goes to, seen or not; no c: to the way out, why: 'item', 'full', 'light', 'done')
+// Nothing here draws on chance, keeps anything between two calls or changes the game: a step depends on the state alone, so the button is the
+// same after a reload. No rule of the game is here: every step is one the player can take by hand. sim/nextbot.js plays whole runs by it alone.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./engine.js'), require('./planner.js'));
+  else root.Guide = factory(root.Engine, root.Planner);
+})(typeof self !== 'undefined' ? self : this, function (E, P) {
+  const C = E.CFG, W = C.SWEEP.W, N4 = [[0, 1], [1, 0], [-1, 0], [0, -1]];
+  // the numbers, each measured (docs/easy-2026-12-30/README.md): REACH: shoots an awake one this near; STILL: with no shot, holds still for one this
+  // near; SPARE: moves of light kept over the way out; TIRED: as tired as this, they stay home and off the watch
+  const T = { REACH: 4, STILL: 3, SPARE: 4, TIRED: C.MAX_FAT };
+  const live = (s) => s.crew.map((m, i) => i).filter((i) => s.crew[i].hp > 0), is = (s, i, r) => E.skilled(s.crew[i], r);
+  const by = (...keys) => (x, y) => { for (const k of keys) { const d = k(x) - k(y); if (d) return d; } return 0; };
+
+  // ----- the day -----
+  // a place opened to its last container, with nothing left in it that can be got at
+  const emptied = (t) => !!(t.map && t.map.cont.every((c) => c.locked || (c.open && !c.piece && Object.keys(c.items).every((k) => !(c.items[k] > 0)))));
+  // where they go: the item's marked place first; else the place worth most by what is known of it, as the careful plan scores one
+  // (sim/planner.js, smartDay): light left there, what it holds, how dangerous it is, and whether it has what the crew is short of
+  function place(s) {
+    const a = s.area, O = C.OBSTACLES[a.obstacle], low = P.shortOf(s), dry = E.waterNeeded(s) && E.cansOf(s) < 1;
+    const can = a.sites.map((t, k) => k).filter((k) => { const t = a.sites[k]; return !t.camp && E.hoursAt(s, t) > 0 && !(emptied(t) && (a.found || !t.key)); });
+    const mark = a.found ? null : can.find((k) => a.sites[k].key && a.sites[k].keyKnown);
+    if (mark != null) return { to: mark, why: 'item' };
+    const score = (k) => { const t = a.sites[k];
+      let v = E.hoursAt(s, t) * (0.4 + (t.known ? t.loot : 1.3) * 0.5) - (t.known ? t.danger : 0.8) * 0.9;
+      if (!a.found && t.dist >= 2) v += O.likely.includes(t.type) ? 3 : 1;
+      if (low[t.bias]) v += t.bias === 'fuel' || t.bias === 'food' ? 3 : 1.2;
+      if (t.dist === 3 && !s.up.cart) v -= 0.8;
+      if (dry && E.waterAt(s, k)) v += 1.5;
+      return v; };
+    let to = -1, best = 0; for (const k of can) { const v = score(k); if (to < 0 || v > best) { to = k; best = v; } }
+    const b = to < 0 ? null : a.sites[to].bias;
+    return { to, why: to < 0 ? null : !a.found ? 'look' : low[b] && (b === 'fuel' || b === 'food') ? b : 'supplies' };
+  }
+  // one more on watch is called for: nobody is, or one person is and the night is not likely to hold (the page's words turn from "Likely to
+  // hold" to "Could go either way" at the same number)
+  const short = (s, pv, plan) => plan.watch.length < 1 || (plan.watch.length < 2 && pv.def < (pv.lo + pv.hi) / 2);
+  // the least tired by morning first, someone home all day before someone out
+  const guards = (s, pv, plan) => live(s).filter((i) => !plan.watch.includes(i) && pv.fat[i] < T.TIRED).sort(by((i) => pv.fat[i], (i) => (E.siteOf(plan.jobs[i]) >= 0 ? 1 : 0)));
+
+  // one gunner stays home and stands watch: the least tired. Any other goes out like anybody, and with nobody else alive the gunner goes too
+  const home = (s) => live(s).filter((i) => is(s, i, 'gunner')).sort(by((i) => s.crew[i].fat))[0];
+
+  function day(s) {
+    const idx = live(s), jobs = {}, plan = { jobs, watch: [], build: null, fire: false, rations: 'full', ammo: 99, raidAmmo: 0, treat: [], heal: [] };
+    const fat = (i) => s.crew[i].fat, up = (i) => fat(i) < T.TIRED, one = (r) => (i) => (is(s, i, r) ? 0 : 1), light = s.daylight > 0;
+    const base = home(s), free = () => idx.filter((i) => jobs[i] === 'rest' && i !== base && up(i));
+    for (const i of idx) jobs[i] = 'rest';
+    let { to, why } = light ? place(s) : { to: -1, why: null }, who = [];
+    if (to >= 0) {
+      const others = idx.filter((i) => i !== base), rank = (i) => (is(s, i, 'scout') ? 0 : is(s, i, 'medic') ? 1 : is(s, i, 'gunner') || is(s, i, 'mechanic') ? 3 : 2);
+      who = (others.length ? others : idx).filter((i) => up(i) && s.crew[i].hp > 1).sort(by(rank, fat)).slice(0, 2);
+      for (const i of who) jobs[i] = 'site:' + to;
+      if (!who.length) { to = -1; why = null; }
+    }
+    const thirsty = () => E.waterNeeded(s) && !E.drinkOf(s, plan).ok;
+    if (light) {
+      if (!s.area.found && !C.OBSTACLES[s.area.obstacle].job && !s.area.sites.some((t) => t.key && t.keyKnown)) { const i = free().sort(by(one('scout'), fat))[0]; if (i != null) jobs[i] = 'scout'; } // no place is marked: someone finds out which could have it
+      if (s.car < C.CAR_NEED) { const i = idx.filter((q) => jobs[q] === 'rest' && up(q)).sort(by(one('mechanic'), (q) => (q === base ? 1 : 0), fat))[0]; if (i != null) jobs[i] = 'repair'; } // the car has to run, whoever is home
+      if (thirsty() && E.fetchFrom(s) != null) { const i = free().sort(by(fat))[0]; if (i != null) jobs[i] = 'water'; }
+      for (const i of free()) if (is(s, i, 'mechanic') && s.car < 90) jobs[i] = 'repair'; else if (fat(i) < 2) jobs[i] = 'fortify';
+    }
+    if (thirsty() && E.srcOf(s.area) === 'dirty' && s.inv.fuel >= C.WATER.boilFuel) plan.fire = true;
+    if (base != null && up(base)) plan.watch.push(base);
+    for (;;) { const pv = E.preview(s, plan), i = short(s, pv, plan) ? guards(s, pv, plan)[0] : null; if (i == null) break; plan.watch.push(i); }
+    plan.ammo = plan.watch.length * C.DEF.ammoPerGuard; // all it can use, of what is there in the morning and of what comes home by night
+    return { plan, to, why, who };
+  }
+
+  // ----- at a stop -----
+  function stop(s) {
+    const n = E.exitNeeds(s), idx = live(s), bit = idx.filter((i) => E.medNow(s, i).bite.ok).sort(by((i) => s.crew[i].bite))[0], weak = idx.find((i) => s.crew[i].hp === 1 && E.medNow(s, i).heal.ok);
+    if (bit != null) return { a: 'bite', i: bit };
+    if (weak != null) return { a: 'med', i: weak };
+    // the road is open: the way the careful plan would drive. The hard way out is never the next step: it spends what they will need
+    if (n.ok && n.found) { const k = P.smartRoute(s); if (s.forks[k] && n.fuelAfterAlt >= E.legFuel(s, s.forks[k].route)) return { a: 'road', k }; }
+    return { a: 'day' };
+  }
+  const answer = (s) => P.smartChoice(s, E.eventChoices(s));
+
+  // ----- a search -----
+  function search(s) {
+    const v = E.sweepView(s, true), sw = v.sw, can = (b) => b.take.some((q) => q.fits) || b.pieces.some((p) => p.ok && !p.worse);
+    if (v.floor && (v.floor.part || can(v.floor))) return { a: 'take', from: 'floor' };
+    if (v.open && can(v)) return { a: 'take', from: '' };
+    // of the ones on the list beside the map, so the number on the button is on the map too
+    const near = v.foes.filter((z) => z.near), up = near.find((z) => z.awake), hurt = sw.team.find((i) => s.crew[i].hp === 1);
+    if (hurt != null && !up && E.medNow(s, hurt).heal.ok) return { a: 'med', i: hurt };
+    if (up) return { a: 'hit', i: up.i };
+    const far = v.foes.filter((z) => z.awake && z.shot && z.dist <= T.REACH).sort(by((z) => z.dist))[0];
+    if (far) return { a: 'shoot', i: far.i };
+    if (v.zs.some((z) => z.awake && z.dist <= T.STILL)) return { a: 'wait' };
+    if (near.length) return { a: 'hit', i: near[0].i }; // asleep
+    const left = v.conts.filter((c) => !c.open && c.canOpen), why = sw.key != null ? 'item' : v.cap - v.load < 0.5 ? 'full' : !left.length ? 'done' : sw.time <= v.toExit + T.SPARE ? 'light' : null;
+    if (why) return v.atExit ? { a: 'out', why } : { a: 'walk', x: 5, y: C.SWEEP.H - 1, why };
+    const off = (x, y) => Math.abs(x - sw.x) + Math.abs(y - sw.y), c = left.sort(by((q) => (q.seen ? 0 : 1), (q) => off(q.x, q.y)))[0];
+    if (c.seen) return { a: 'walk', x: c.x, y: c.y, c: c.i };
+    // in a room nobody has looked into: to the floor beside it
+    const floor = N4.map(([dx, dy]) => [c.x + dx, c.y + dy]).filter(([x, y]) => { const g = v.map.g[y * W + x]; return g && g !== '#' && !v.conts.some((q) => q.x === x && q.y === y); }).sort(by(([x, y]) => off(x, y)))[0];
+    return floor ? { a: 'walk', x: floor[0], y: floor[1], c: c.i } : v.atExit ? { a: 'out', why: 'done' } : { a: 'walk', x: 5, y: C.SWEEP.H - 1, why: 'done' };
+  }
+
+  return { T, day, home, short, guards, stop, answer, search };
 });
 
 </script>
@@ -6644,7 +6774,7 @@ const Scene = (function () {
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(KEY));
-      if (d && d.S && Array.isArray(d.S.crew) && d.S.inv && Array.isArray(d.S.pool) && d.S.up && Array.isArray(d.S.gear) && d.S.area && Array.isArray(d.S.area.sites) && (d.S.phase !== 'sweep' || (d.S.sweep && d.S.pending && Array.isArray(d.S.sweep.haul)))) { S = d.S; for (const m of [...S.pool, ...S.crew]) if (m && !m.own && m.name === 'Julian') m.name = 'Julien'; /* the named person's old spelling; a person you made called Julian keeps the name */ buy = d.buy || { ...PRESETS.Balanced }; plan = d.plan || null; picks = Array.isArray(d.picks) ? d.picks : [0, 1, 2, 3];
+      if (d && d.S && Array.isArray(d.S.crew) && d.S.inv && Array.isArray(d.S.pool) && d.S.up && Array.isArray(d.S.gear) && d.S.area && Array.isArray(d.S.area.sites) && (d.S.phase !== 'sweep' || (d.S.sweep && d.S.pending && Array.isArray(d.S.sweep.haul)))) { S = d.S; for (const m of [...S.pool, ...S.crew]) if (m && !m.own && m.name === 'Julian') m.name = 'Julien'; /* the named person's old spelling; a person you made called Julian keeps the name */ buy = d.buy || { ...PRESETS.Balanced }; plan = d.plan && !lbSafe(() => plain(d.plan)) ? d.plan : null; picks = Array.isArray(d.picks) ? d.picks : [0, 1, 2, 3];
         // the marks: true a briefing, 'board' the job board, and since the compound (2026-12-23) 'home', 'shop', 'bunks' and 'wall' its
         // places (the store reopens on its first tab). A save an earlier page wrote loads as it did there
         brief = S.phase === 'pack' && (d.brief === true || d.brief === 'board' || PLACES.includes(d.brief)); board = brief && d.brief !== true;
@@ -6672,6 +6802,11 @@ const Scene = (function () {
   const zoneOk = (j) => { if (j === 'rest') return true; if (S.daylight <= 0) return false; if (j === 'water') return E.fetchFrom(S) != null && E.cansOf(S) < C.WATER.cans; const k = E.siteOf(j); return k < 0 ? !!JOBS[j] : !!S.area.sites[k] && E.hoursAt(S, S.area.sites[k]) > 0; };
   const liveIdx = () => S.crew.map((m, i) => i).filter((i) => S.crew[i].hp > 0);
   function defaultPlan() {
+    if (advises()) return { ...Guide.day(S).plan, set: 1 }; // Easy: each day starts with its plan set (2026-12-30, sim/guide.js). set: by this page
+    return restPlan();
+  }
+  // everyone at rest, a mechanic on a car that cannot leave, the gunners on watch: what a day starts with but on Easy
+  function restPlan() {
     const jobs = {}, watch = [];
     for (const i of liveIdx()) {
       const m = S.crew[i];
@@ -6681,6 +6816,8 @@ const Scene = (function () {
     if (S.first && !S.area.found) { const ex = liveIdx().find((i) => S.crew[i].fat >= C.MAX_FAT); if (ex != null && S.area.sites[0]) jobs[ex] = 'site:0'; } // the first run: the exhausted one is set to go, for the player to move to Rest
     return { jobs, watch, build: null, fire: false, rations: 'full', ammo: 99, raidAmmo: 0, treat: [], heal: [] };
   }
+  // a run on Easy that a page from before 2026-12-30 saved: its day's plan as nobody touched it. It gives way to the plan Easy sets now; one changed by hand stays
+  const plain = (p) => { if (!advises() || S.phase !== 'area' || p.set || p.order || p.build || p.fire || p.rations !== 'full' || (p.treat || []).length || (p.heal || []).length) return false; const r = restPlan(); return JSON.stringify([p.jobs, p.watch]) === JSON.stringify([r.jobs, r.watch]); };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pips = (m) => '<span class="pips" aria-label="health ' + m.hp + ' of 3">' + [0, 1, 2].map((k) => `<i class="${k < m.hp ? '' : 'off'}"></i>`).join('') + '</span>';
   const fatWord = (f) => `<span class="f${f}">${FAT[f]}</span>`;
@@ -6703,7 +6840,7 @@ const Scene = (function () {
     const trip = !S || !S.job ? `${rds(L.AREAS)} to the city` : L.trip === 'oneway' ? `one way, ${rds(T)} to the job and ${L.AREAS - T} more to the outpost` : `a round trip, ${rds(T)} to the job and ${L.AREAS - T} home`;
     return `${cap1(d)}: ${trip}, ${L.MAX_DAY} days${L.loot < 1 ? ', and less to find in every place' : L.loot > 1 ? ', and more to find in every place' : ''}.`
       + (L.night < 0 ? ` ${L.AREAS > M.AREAS ? `To make up for the ${ORD[L.AREAS]} road, e` : 'E'}ach night attack is a little weaker than the same night on Medium.` : L.night > 0 ? ' Each night attack is a little stronger than the same night on Medium.' : '')
-      + (L.dead < 1 ? ' There are fewer of the dead, the night attacks are weaker, and the game gives you advice before each day.' : '');
+      + (L.dead < 1 ? ' There are fewer of the dead, and the night attacks are weaker. Each day starts with its plan already set, and an orange button always does the next step.' : '');
   }
 
   // ----- lighter reading (2026-12-24, docs/light-2026-12-24/SPEC.md): the pictures. The game's own pieces (Scene.artUri), small ones drawn for
@@ -6790,6 +6927,7 @@ const Scene = (function () {
     sleep: () => 'They are asleep. Noise wakes them, and so does staying close.',
     fight: (rifle) => (rifle ? 'Next to you: Hit. Farther off: Shoot.' : 'Next to you: Hit. Farther off: Shoot, but a shot is loud and wakes sleepers.'),
     keep: () => 'You only keep what you walk out with. The way out is marked OUT.',
+    next: () => 'The orange button always does the next step. Tap it when you are not sure what to do.', // over Easy's next step, at the first stop (2026-12-30)
     first: () => 'New here? Start with the first run, a short job that walks you through how to play.', // over the first run's door, for a new player (the first run, 2026-12-26)
   };
   let tipsGone = lbSafe(() => { const v = JSON.parse(localStorage.getItem(TKEY)); return Array.isArray(v) ? Object.keys(TIPS).filter((k) => v.includes(k)) : null; }) || [];
@@ -6933,7 +7071,7 @@ const Scene = (function () {
   function fitTip() {
     tipLies = tipUp || ''; const tip = S.phase === 'sweep' && tipUp && typeof document.querySelector === 'function' ? document.querySelector('.panel.sweep > .tip') : null; if (!tip) return;
     if (tipSpot && tipSpot.tip === tip && tipSpot.next) { tipSpot.next.before(tip); tip.className = tipSpot.cls; } tipSpot = null;
-    const foot = innerHeight - scrollY, under = [...document.querySelectorAll('.panel.sweep button:not(.tip):not(.mb)')].some((b) => b.getBoundingClientRect().bottom > foot && tip.compareDocumentPosition(b) & 4), end = under && document.querySelector('.panel.sweep > .hr.pl');
+    const foot = viewFoot() - scrollY, under = [...document.querySelectorAll('.panel.sweep button:not(.tip):not(.mb)')].some((b) => b.getBoundingClientRect().bottom > foot && tip.compareDocumentPosition(b) & 4), end = under && document.querySelector('.panel.sweep > .hr.pl');
     if (end && tip.nextElementSibling !== end) { tipSpot = { tip, next: tip.nextElementSibling, cls: tip.className }; end.before(tip); tip.className = tip.className.replace(/\b(up|down)\b/, 'bare'); tipLies += ' low'; }
   }
 
@@ -7167,8 +7305,10 @@ const Scene = (function () {
   // web fonts (tools/jobs-check.cjs, tools/compound-check.cjs); on a phone on its side the cards stand in a row.
   function boardHtml() {
     const d = E.diffOf(S);
-    const card = (jc, c) => { const J = E.jobInfo(c, d), pic = lbSafe(() => Scene.placePic(jc.place)) || '';
-      return `<button class="job" data-a="job" data-k="${J.id}" data-c="${esc(J.country.id)}"><span class="pic">${pic ? `<img src="${pic}" alt="">` : ''}</span><span class="jt">${esc(J.name)}<span class="vh">. </span></span><span class="jw">${esc(J.country.name)}<span class="vh">. </span></span><span class="jk">${esc(J.catch.short)}</span></button>`; };
+    // on Easy one job is marked as the one to take: the first of the board not done on Easy yet, or the first (2026-12-30)
+    const done = bank.done || {}, mark = advises() ? C.CONTRACTS.findIndex((jc) => !((done[jc.id] || {}).easy > 0)) : null, any = Object.keys(done).length > 0;
+    const card = (jc, c) => { const J = E.jobInfo(c, d), pic = lbSafe(() => Scene.placePic(jc.place)) || '', here = mark != null && c === Math.max(0, mark);
+      return `<button class="job${here ? ' here' : ''}" data-a="job" data-k="${J.id}" data-c="${esc(J.country.id)}"><span class="pic">${pic ? `<img src="${pic}" alt="">` : ''}</span><span class="jt">${esc(J.name)}<span class="vh">. </span></span><span class="jw">${esc(J.country.name)}<span class="vh">. </span></span><span class="jk">${esc(J.catch.short)}</span>${here ? `<span class="vh">. </span><span class="jn">${any ? 'Next' : 'Start here'}</span>` : ''}</button>`; };
     return `<div class="panel jobboard"><div class="row"><h2 id="boardh" tabindex="-1">Pick a job</h2><button class="sm" data-a="home">Back to the compound</button></div>
       <div class="jobs">${C.CONTRACTS.map(card).join('')}</div></div>`;
   }
@@ -7217,7 +7357,7 @@ const Scene = (function () {
     const at = () => b.getBoundingClientRect(); if (top0 != null) { const d = at().top - top0; if (Math.abs(d) > 0.5) pageBy(d); }
     const pin = document.getElementById('pin'), pr = pin ? pin.getBoundingClientRect() : null, r = at(), floor = (pr && pr.height && r.left < pr.right && r.right > pr.left ? Math.max(0, pr.bottom) : 0) + 6;
     const box = b.closest('.win, .fold, .story'), crew = box && box.classList.contains('fold') ? document.querySelector('.crew.plan') : null;
-    if (winOn(k) && box) { const foot = box.getBoundingClientRect().bottom, under = foot + 8 - innerHeight, bar = at(), row = crew ? Math.min(bar.bottom + 130, foot) + 8 - innerHeight : 0;
+    if (winOn(k) && box) { const foot = box.getBoundingClientRect().bottom, end = viewFoot(), under = foot + 8 - end, bar = at(), row = crew ? Math.min(bar.bottom + 130, foot) + 8 - end : 0;
       const room = crew ? Math.min(Math.max(crew.getBoundingClientRect().top - floor, row), bar.top - floor) : bar.top - floor, dy = under > 0 ? Math.min(under, Math.max(0, room)) : 0; if (dy > 0.5) pageBy(dy); }
     const over = floor - at().top; if (over > 0.5) pageBy(-over); // never under the pinned block
   }
@@ -7494,7 +7634,7 @@ const Scene = (function () {
     : id === 'dead' ? 'One and a quarter times the usual dead in the yard.' : `${K.cargo.fuel} diesel in drums, no use to the car. Each time trouble stops you, ${K.cargo.spill} spills: ${K.cargo.perFuel[d]} scrip less.`; };
   function diff1(d) {
     const L = C.DIFF[d], T = Math.ceil(L.AREAS / 2);
-    return `<b class="lvw"><span class="trw">${L.trip === 'oneway' ? `One way: ${rds(T)} to the job, ${L.AREAS - T} more to the outpost` : `${rds(T)} to the job, ${L.AREAS - T} home`}, </span>${L.MAX_DAY} days.</b>${L.loot < 1 ? ' Less to find in every place.' : L.loot > 1 ? ' More to find in every place.' : ''}${L.night < 0 ? ' Weaker night attacks.' : L.night > 0 ? ' Stronger night attacks.' : ''}${L.dead < 1 ? ' Fewer of the dead, and advice on your plans.' : ''}`;
+    return `<b class="lvw"><span class="trw">${L.trip === 'oneway' ? `One way: ${rds(T)} to the job, ${L.AREAS - T} more to the outpost` : `${rds(T)} to the job, ${L.AREAS - T} home`}, </span>${L.MAX_DAY} days.</b>${L.loot < 1 ? ' Less to find in every place.' : L.loot > 1 ? ' More to find in every place.' : ''}${L.night < 0 ? ' Weaker night attacks.' : L.night > 0 ? ' Stronger night attacks.' : ''}${L.dead < 1 ? ' Fewer of the dead, and help at every step.' : ''}`;
   }
   // what the briefing's pictures are made of: the job's item and place, the country's ground, and the catch as a scene
   const ITEMPIC = { 'bolt cutters': 'cutters', 'a cutting torch': 'torch', 'a tow chain': 'chain', 'a winch cable': 'mv/f_spool', 'a road map': 'map', 'the medicine chest': 'chest', 'the box of medicine': 'meds', 'the seed grain': 'sack', 'the radio code book': 'book', "the last crew's logbook": 'log', "the tanker's diesel": 'mv/c_drum' }, itemPic = (key) => ITEMPIC[key] || 'mv/c_crate';
@@ -7570,9 +7710,10 @@ const Scene = (function () {
     const most = mostNow(); // your own people the run takes (8, or 10 or 12 with the bunks; SPEC 8.2)
     const made = rest.concat(Array(Math.min(need, Math.max(0, most - people.length))).fill(C.TEAM.person)).sort((x, y) => x - y);
     const short = need > 0 && left >= 0 && (rest.length < need || sum(rest) > left), makeOk = made.length >= need && sum(made) <= left;
-    const shortWords = left < need * C.TEAM.person ? `too little for ${need} more (a person is ${scrip(C.TEAM.person)} at the least), so Start is off. Take someone out.`
+    const noGo = NX ? 'you cannot start' : 'Start is off'; // Easy has no button Start: its orange one says what is missing
+    const shortWords = left < need * C.TEAM.person ? `too little for ${need} more (a person is ${scrip(C.TEAM.person)} at the least), so ${noGo}. Take someone out.`
       : need > 1 && makeOk ? `the cheapest ${need} others cost ${scrip(sum(rest))}: make a person with no skills (${scrip(C.TEAM.person)}) or take someone out.`
-      : `${need > 1 ? `the cheapest ${need} others cost ${scrip(sum(rest))}` : 'nobody else fits'}, so Start is off. ${makeOk ? `Make a person with no skills (${scrip(C.TEAM.person)}) or take someone out.` : 'Take someone out.'}`;
+      : `${need > 1 ? `the cheapest ${need} others cost ${scrip(sum(rest))}` : 'nobody else fits'}, so ${noGo}. ${makeOk ? `Make a person with no skills (${scrip(C.TEAM.person)}) or take someone out.` : 'Take someone out.'}`;
     const canAdd = (i) => !full && tc.cost + E.personCost(S.pool[i]) <= C.TEAM.cap;
     const pickBtn = (i, more) => `<button data-a="pick" data-k="${i}" class="${picks.includes(i) ? 'on' : ''}" aria-pressed="${picks.includes(i)}" ${!picks.includes(i) && !canAdd(i) ? 'disabled' : ''}>${esc(S.pool[i].name)}${more || ''}</button>`;
     const cutHtml = trimmed.length ? `<p class="sub"><b class="f2">Skills taken off to keep each person at ${scrip(C.TEAM.each)} or less: ${esc(trimmed.map((q) => `${q.name} (${q.off.map((k) => SKILLW[k]).join(', ')})`).join('; '))}.</b> Tap Change to pick others.</p>` : '';
@@ -7598,7 +7739,7 @@ const Scene = (function () {
     const over = tc.cost > C.TEAM.cap;
     // two windows (2026-12-28): who goes, and what you carry, which starts with Balanced picked. Both start closed when the car can leave as it stands, so the
     // whole screen is seen at once; who goes is open for a new player, and when something keeps Start off, which its closed bar says too
-    const off = over ? 'Over the cap, so Start is off. Take someone out.' : short ? `${scrip(C.TEAM.cap - tc.cost)} left: ${shortWords}` : need ? `Start is off until ${C.TEAM.min} are picked.` : '', load = Object.keys(C.ITEMS).filter((k) => buy[k]).map((k) => E.qty(buy[k], k));
+    const off = over ? `Over the cap, so ${noGo}. Take someone out.` : short ? `${scrip(C.TEAM.cap - tc.cost)} left: ${shortWords}` : need ? `${cap1(noGo)} until ${C.TEAM.min} are picked.` : '', load = Object.keys(C.ITEMS).filter((k) => buy[k]).map((k) => E.qty(buy[k], k));
     winDay(off || tipDue('crew') ? 'crew' : null);
     const crewW = winHtml('crew', { id: 'crewh', cls: 'who', ask: !!off, t: 'Who is in the car', pic: wpic('road', [['mv/p_gunner', 1, 24, 4], ['mv/p_mechanic', 1, 50, 4], ['mv/p_scout', 1, 76, 4]]), say: `${picks.length ? `<b>${esc(E.nameList(picks.map((i) => S.pool[i].name)))}.</b> ` : 'Nobody yet. '}${off || `${scrip(C.TEAM.cap - tc.cost)} left.`}` },
       `<div class="hr"><p class="sub">Pick ${C.TEAM.min} to ${C.TEAM.max} people.</p>${moreBtn('crew', 'About the crew', 'About the crew and the road')}</div>
@@ -7610,7 +7751,7 @@ const Scene = (function () {
       <div class="loads">${rows}</div>${storeLine()}`);
     return `<div class="panel car"><div class="hr"><h2 id="carh" tabindex="-1">Load the car</h2><button class="sm" data-a="brief" aria-label="${jc ? 'Back to the job and how hard' : 'Back to how hard'}">${jc ? 'Back to the job' : 'How hard'}</button></div>
       <div class="twof">${fact(sp('fuel', 1.5), `Each road${jc ? '' : ' to the city'} burns about 9 fuel.`)}${fact(sp('mv/p_dead', 1.25), `Out after day ${E.lv(S).MAX_DAY}, the herd gets you.`)}</div></div>
-      <div class="wins">${crewW}${loadW}<div class="panel gow"><button class="go" data-a="pack" ${pc.ok && tc.ok ? '' : 'disabled'}>Start</button></div></div>`;
+      <div class="wins">${crewW}${loadW}${NX ? '' : `<div class="panel gow"><button class="go" data-a="pack" ${pc.ok && tc.ok ? '' : 'disabled'}>Start</button></div>`}</div>`;
   }
   // making or changing one of your people: a name, any skills up to a salary of TEAM.each in all, what it costs. No limit on how many skills
   // (Jon, 2026-12-20: "add more than 3 skills to each person too if we want to but it costs more salary cap"): each one adds its salary
@@ -7742,14 +7883,15 @@ const Scene = (function () {
     // J6), as each road's fuel counts the sacks
     const more = carry && KC.id === 'raiders' ? KC.ambush || 0 : 0;
     const any = S.forks.some((f) => n.fuelAfterAlt >= E.legFuel(S, f.route));
+    const g = NX ? Guide.stop(S) : null, ways = S.forks.map((f, i) => i); if (g && g.a === 'road') ways.sort((x, y) => (x === g.k ? 0 : 1) - (y === g.k ? 0 : 1)); // on Easy the road the orange button names stands first
     return winHtml('roads', { id: 'roadsh', cls: 'roads', ask: any && n.found && !W.seen.roads, off: !any, t: last ? (kind === 'round' ? 'The last road, home' : kind === 'oneway' ? 'The last road, to the outpost' : 'The last road, to the city gates') : 'Roads out of here', pic: wpic('road', [['car', 0.5, 50, 3]]),
       say: !any ? 'There is not enough fuel for any of these roads.' : n.found ? 'You can leave today. Pick a road.' : `You can leave today if you pay ${costText(n.alt)}.` },
-    `<div class="hr"><p class="sub">${last ? 'The run ends when you get there.' : cansLine()}</p>${moreBtn('roads', 'More about these roads')}</div>${raiders}${toJob ? fact(sp(placeArt(toJob.place), 1), `Every road here leads to the job: the ${toJob.place}.`) : ''}<div class="stack">${S.forks.map((f, i) => { const R = C.ROUTES[f.route], fuel = E.legFuel(S, f.route), can = n.fuelAfterAlt >= fuel, ev = R.events + more;
+    `<div class="hr"><p class="sub">${last ? 'The run ends when you get there.' : cansLine()}</p>${moreBtn('roads', 'More about these roads')}</div>${raiders}${toJob ? fact(sp(placeArt(toJob.place), 1), `Every road here leads to the job: the ${toJob.place}.`) : ''}<div class="stack">${ways.map((i) => { const f = S.forks[i], R = C.ROUTES[f.route], fuel = E.legFuel(S, f.route), can = n.fuelAfterAlt >= fuel, ev = R.events + more;
       const night = R.night > 0 ? ['w', 'harder nights'] : R.night < 0 ? ['g', 'quieter nights'] : R.danger ? ['', 'dangerous sites'] : ['', 'usual nights'], say = [ROADSAY[f.route] || '', last ? '' : roadTo(R)].filter(Boolean).join(' ');
       return `<div class="place rdc"><div class="rs">${roadScene(f.route, 'rp')}<div class="t">${R.label}</div></div>
         <div class="traits"><span class="${can ? '' : 'b'}">${sp('fuel', 0.75)}${fuel} fuel</span>${last ? '' : `<span class="${night[0]}">${sp('moon', 0.75)}${night[1]}</span>`}${R.wear > 1 ? `<span class="w">${sp('car', 0.31)}rough on the car</span>` : ''}<span class="${ev > 2 ? 'w' : ev < 2 ? 'g' : ''}"><span class="dn">${sp('mv/a_junker', 1).repeat(ev)}</span>${ev} stretch${ev > 1 ? 'es' : ''} of trouble</span>${last ? '' : waterOdds(f.route)}</div>
         ${say ? `<p class="sub">${esc(say)}</p>` : ''}${last || toJob ? '' : `<p class="sub">Rumor: ${esc(f.rumor.text)}.${short(f.rumor.bias) ? ` <b class="f2">You are short on ${f.rumor.bias}.</b>` : ''}</p>`}
-        ${frTip('leave', 'down')}<button class="go${frAt('leave')}" data-a="leave" data-k="${i}" ${can ? '' : 'disabled'}>${can ? (confirmRoad === i ? 'Tap again: leave it behind and go' : n.found ? 'Leave by this road' : 'Pay the hard way and leave') : 'Not enough fuel'}${can && behind.length ? `<small>Leaves behind for good: ${esc(E.nameList(behind))}.</small>` : ''}</button></div>`; }).join('')}</div>`);
+        ${frTip('leave', 'down')}<button class="${NX ? '' : 'go'}${frAt('leave')}" data-a="leave" data-k="${i}" ${can ? '' : 'disabled'}>${can ? (confirmRoad === i ? 'Tap again: leave it behind and go' : n.found ? 'Leave by this road' : 'Pay the hard way and leave') : 'Not enough fuel'}${can && behind.length ? `<small>Leaves behind for good: ${esc(E.nameList(behind))}.</small>` : ''}</button></div>`; }).join('')}</div>`);
   }
 
   // an order for tonight stands only while there is something to treat
@@ -7970,7 +8112,7 @@ const Scene = (function () {
     const out = idx.filter((i) => E.siteOf(plan.jobs[i]) >= 0).length;
     const tonight = S.first ? '<div class="tonight"><span>Tonight: no attack on the first run.</span></div>'
       : `<div class="tonight"><span>Tonight: ${Math.round(pv.p * 100)}% they come</span><b class="verdict ${v[0]}">${v[1]}</b>${pv.guards ? '' : `<b class="verdict ${v[0] === 'good' ? 'warn' : 'bad'}">Nobody on watch</b>`}${pv.water ? '' : '<b class="verdict bad">No water</b>'}</div>`;
-    const goBtn = `<button class="go${S.first ? frAt('check') : ''}" data-a="review">Check the plan, then go<small>${out ? `${out} going out` : 'Nobody going out'} · ${plan.watch.length ? E.nameList(plan.watch.map((i) => S.crew[i].name)) + ' on watch' : 'nobody on watch'}</small></button>`;
+    const goBtn = NX && NX.a === 'review' ? '' : `<button class="${NX ? '' : 'go'}${S.first ? frAt('check') : ''}" data-a="review">${NX && NX.a !== 'bite' && NX.a !== 'med' ? 'Stay another day' : 'Check the plan, then go'}<small>${out ? `${out} going out` : 'Nobody going out'} · ${plan.watch.length ? E.nameList(plan.watch.map((i) => S.crew[i].name)) + ' on watch' : 'nobody on watch'}</small></button>`;
     const crewCardsP = `<div class="crew plan">${S.crew.map((m, i) => card(i)).join('')}</div>`;
     // who is in the boxes of a closed window, in the boxes' order: "Jordan repairs the car. Liam and Jeremy rest."
     const doing = (jobs, words) => jobs.map((j) => { const w = idx.filter((i) => plan.jobs[i] === j); return w.length ? `${nm(w)} ${words(j)[w.length > 1 ? 1 : 0]}.` : ''; }).filter(Boolean).join(' ');
@@ -7982,9 +8124,9 @@ const Scene = (function () {
     const areaP = winHtml('area', { id: 'areah', h: 3, cls: aim + (S.first ? frAt('opena') : ''), off: !reach.length, t: 'Out in the area', pic: wpic(G, [['mv/pl_town', 0.75, 50, 4]]), about: moreBtn('places', 'About places', 'About places in the area'), say: goers.length ? doing(a.sites.map((q, k) => 'site:' + k), (j) => { const q = a.sites[E.siteOf(j)]; return q.camp ? ['raids the ' + esc(q.name), 'raid the ' + esc(q.name)] : ['searches the ' + esc(q.name), 'search the ' + esc(q.name)]; }) : reach.length ? 'Nobody goes out today.' : 'Nowhere can be reached and left before dark today.' }, `${frTip('place', 'down')}${sites}${tooFar}`);
     // it waits, in gold, until it is opened that day; not on a morning when they can drive on, for then the roads wait instead (n.ok: a road is
     // open and there is fuel for one of them. With too little fuel for any, staying is all they can do)
-    const canGo = go && n.ok, first = !canGo && !S.first && !W.seen.people;
+    const canGo = go && n.ok, first = !canGo && !S.first && !NX && !W.seen.people; // (on Easy the plan is set, and the window says it: setSay)
     const people = winHtml('people', { id: 'dayh', cls: 'dayplan' + (S.first ? frAt('openp') : ''), ask: first, t: 'Who does what today', pic: wpic(G, [['mv/p_gunner', 1, 24, 4], ['mv/p_mechanic', 1, 50, 4], ['mv/p_scout', 1, 76, 4]]),
-      say: `${first ? 'Choose what each person does today.' : `${canGo ? 'You can also stay another day. ' : ''}${goers.length ? `${nm(goers)} ${goers.length > 1 ? 'go' : 'goes'} out.` : 'Nobody goes out.'} ${plan.watch.length ? `${nm(plan.watch)} ${plan.watch.length > 1 ? 'are' : 'is'} on watch tonight.` : '<span class="f2">Nobody is on watch tonight.</span>'}`}` },
+      say: `${NX && !canGo ? setSay(idx) : first ? 'Choose what each person does today.' : `${canGo ? 'You can also stay another day. ' : ''}${goers.length ? `${nm(goers)} ${goers.length > 1 ? 'go' : 'goes'} out.` : 'Nobody goes out.'} ${plan.watch.length ? `${nm(plan.watch)} ${plan.watch.length > 1 ? 'are' : 'is'} on watch tonight.` : '<span class="f2">Nobody is on watch tonight.</span>'}`}` },
       `${hint}${frTip('pick', 'down gor')}${frTip('pick2', 'down')}${frTip('tired', 'down')}${crewCardsP}${frTip('watch', 'down')}<div class="board">${watchBox}</div>${frTip('openb', 'down')}${baseP}${frTip('opena', 'down')}${areaP}`);
     // who is hurt: a row for each, with what medicine can do for them today; there only while someone is hurt or was treated today
     const nights = (m) => `${m.bite} night${m.bite > 1 ? 's' : ''} left`, wounded = idx.filter((i) => S.crew[i].bite || S.crew[i].hp < C.MAX_HP), sick = wounded.concat(idx.filter((i) => !wounded.includes(i) && did.some((d) => d.i === i))).sort((x, y) => x - y);
@@ -8028,15 +8170,68 @@ const Scene = (function () {
     // left to rest if anyone else can go (out by day and on watch by night wears a gunner out; it wins as often, measured 2026-12-27);
     // then the least tired, a scout before the others and the medic last
     const is = (i, r) => (E.skilled(S.crew[i], r) ? 1 : 0), on = (i) => (plan.watch.includes(i) ? 1 : 0);
-    const free = idx.filter((i) => plan.jobs[i] === 'rest' && S.crew[i].fat < C.MAX_FAT && S.crew[i].hp > 1)
+    // (never the gunner who stays home, 2026-12-30: with them out by day the stand-in beginner lost more runs, 15% against 9%)
+    const home = Guide.home(S), free = idx.filter((i) => i !== home && plan.jobs[i] === 'rest' && S.crew[i].fat < C.MAX_FAT && S.crew[i].hp > 1)
       .sort((x, y) => on(x) - on(y) || S.crew[x].fat - S.crew[y].fat || is(y, 'scout') - is(x, 'scout') || is(x, 'medic') - is(y, 'medic'));
     const lone = places.find((k) => going.filter((i) => where(i) === k).length === 1);
     if (lone != null && free.length) { const i = going.find((q) => where(q) === lone); out.push(['send', `<div class="hint">${nm(i)} is going out alone. Two people fight better and carry more.</div>${btn('send:' + free[0] + ':' + lone, `Send ${nm(free[0])} too`)}`]); }
-    const rested = idx.filter((i) => !plan.watch.includes(i) && pv.fat[i] < C.MAX_FAT).sort((x, y) => pv.fat[x] - pv.fat[y] || (where(x) >= 0) - (where(y) >= 0)); // the least tired by morning, someone home all day before someone out
-    if (plan.watch.length < 2 && pv.def < pv.hi && rested.length) out.push(['watch', `<div class="hint">${plan.watch.length ? `Only ${nm(plan.watch[0])} is on watch, and that may not be enough if they come tonight.` : 'Put someone on watch. If they get in tonight, nobody is awake to fight.'}</div>${btn('watch:' + rested[0], `Put ${nm(rested[0])} on watch${plan.watch.length ? ' too' : ''}`)}`]);
+    const rested = Guide.guards(S, pv, plan); // the least tired by morning, someone home all day before someone out. One more is asked for by the rule the day's plan is set by
+    if (Guide.short(S, pv, plan) && rested.length) out.push(['watch', `<div class="hint">${plan.watch.length ? `Only ${nm(plan.watch[0])} is on watch, and that may not be enough if they come tonight.` : 'Put someone on watch. If they get in tonight, nobody is awake to fight.'}</div>${btn('watch:' + rested[0], `Put ${nm(rested[0])} on watch${plan.watch.length ? ' too' : ''}`)}`]);
     const mark = a.found ? -1 : a.sites.findIndex((t) => t.keyKnown && t.key && !t.camp && E.hoursAt(S, t) > 0);
     if (mark >= 0 && places.length === 1 && places[0] !== mark) { const t = a.sites[mark]; const it = /^the /.test(O.key) ? 'it' : /^an? /.test(O.key) ? 'one' : 'them'; out.push(['go', `<div class="hint">${t.landmark && O.job ? `Get ${esc(O.key)} first: the ${esc(t.name)} has ${it}.` : `Look for ${esc(O.key)} first: the ${esc(t.name)} could have ${it}.`}</div>${btn('go:' + places[0] + ':' + mark, `Go to the ${esc(t.name)} instead`)}`]); }
     return out.slice(0, 2);
+  }
+  // ----- Easy's next step (2026-12-30, docs/easy-2026-12-30/README.md) -----
+  // On Easy, from Load the car to the end of the run, one orange button stands at the foot of the screen wherever the page is scrolled. It says
+  // "Next:" and the one thing to do now (sim/guide.js), and does it. What it does is always a button of the page too (or a tap on the map), so
+  // that one is left out while the two would say the same, and the page's own buttons are not orange. Never in the first run, whose bubbles
+  // lead, nor over a sheet: the check before the day has its own Go at that spot.
+  // NX: the step, { a, k, f } as the page's buttons carry them, and why (sim/guide.js). From the state alone, so a reload shows the same
+  let NX = null, nxTook = '';
+  function nextStep() {
+    if (!advises()) return null;
+    if (S.phase === 'pack') return brief || maker ? null : { a: 'pack' };
+    if (S.phase === 'event') return { a: 'choose', k: Guide.answer(S) };
+    if (S.phase === 'sweep') { const m = Guide.search(S); return m.a === 'walk' ? { a: 'walk', k: m.x + ',' + m.y, c: m.c, why: m.why } : m.a === 'take' ? { a: 'take', k: '', f: m.from } : { a: m.a, k: m.i, why: m.why }; }
+    if (S.phase !== 'area') return null;
+    const n = Guide.stop(S); // the roads are looked at first; with their window open the next step is to drive
+    return n.a === 'road' ? (W.scr === winScr() && W.main === 'roads' ? { a: 'leave', k: n.k } : { a: 'goroads' }) : n.a === 'day' ? { a: 'review' } : { a: n.a, k: n.i };
+  }
+  const lc1 = (t) => t.charAt(0).toLowerCase() + t.slice(1), them = (w) => (/[^s]s$/.test(w) ? 'them' : 'it');
+  // its words: what to do, and under it what that costs, brings or is for
+  function nextWords() {
+    const a = NX.a, k = NX.k, half = (n) => Math.round(n * 100) + '%', meds = E.qty(S.inv.meds, 'meds'), name = (i) => esc(S.crew[i].name);
+    if (a === 'pack') { const n = C.TEAM.min - picks.length, tc = E.teamCost(S, picks), over = tc.cost > C.TEAM.cap; return [over ? 'take someone out of the car' : n > 0 ? `pick ${n} more ${n > 1 ? 'people' : 'person'} for the car` : 'start with this crew and this load', '', n > 0 || !E.packCost(buy).ok || !tc.ok]; }
+    if (a === 'choose') { const c = E.eventChoices(S)[k]; return [esc(lc1(c.label)), esc(c.hint || '')]; }
+    if (a === 'review') { const out = liveIdx().filter((i) => E.siteOf(plan.jobs[i]) >= 0).length; return ['check the plan, then go', `${out ? `${out} going out` : 'Nobody going out'} · ${plan.watch.length ? esc(E.nameList(plan.watch.map((i) => S.crew[i].name))) + ' on watch' : 'nobody on watch'}`]; }
+    if (a === 'bite') return [`cut out ${name(k)}'s bite`, `Uses ${E.medNow(S, k).bite.cost} of ${meds}. It works at once.`];
+    if (a === 'med') return [`use a med on ${name(k)}`, `+${E.medNow(S, k).heal.gain} health. Uses 1 of ${meds}${S.phase === 'sweep' ? ` and ${C.SWEEP.medMoves} moves` : ''}.`];
+    if (a === 'goroads') return [lastRoad() ? 'look at the last road' : 'look at the roads out of here', 'You can leave today.'];
+    if (a === 'leave') { const R = C.ROUTES[S.forks[k].route], gone = leftBehind(); return [confirmRoad === k ? 'tap again to leave it behind and go' : /^Through /.test(R.label) ? 'leave ' + lc1(R.label) : 'leave by ' + lc1(R.label), gone.length ? `Leaves behind for good: ${esc(E.nameList(gone))}.` : `Burns ${E.legFuel(S, S.forks[k].route)} of your ${S.inv.fuel} fuel.`]; }
+    const v = E.sweepView(S, true), O = C.OBSTACLES[S.area.obstacle];
+    if (a === 'take') return ['take all that fits', nxTook];
+    if (a === 'hit' || a === 'shoot') { const z = v.foes.find((q) => q.i === k); return a === 'hit' ? [`hit number ${z.n}`, `It is ${z.awake ? 'awake and next to you' : 'asleep next to you'}. This works ${half(z.odds.melee)} of the time.`] : [`shoot number ${z.n}`, `It is awake and ${z.dist} steps off. This works ${half(z.odds.shoot)} of the time.`]; }
+    if (a === 'wait') return ['hold still', 'One of them is coming. You get the first swing.'];
+    if (a === 'out') { if (nothingYet(v)) return [confirmOut ? 'tap again to go back with nothing' : 'go back', 'You are carrying nothing.']; return ['leave with what you carry', esc(E.nameList([v.sw.key != null ? O.key : ''].concat(v.haul.map((g) => 'the ' + g.name), Object.keys(v.sw.pack).filter((q) => v.sw.pack[q] > 0).map((q) => E.qty(v.sw.pack[q], q))).filter(Boolean)))]; }
+    if (NX.why) return ['walk to the way out', { item: `You have ${O.key}.`, full: v.cap - v.load < C.ITEMS.ammo.wt ? 'You cannot carry more.' : 'You can carry almost nothing more.', light: v.sw.time ? 'The light is almost gone.' : 'The light is gone.', done: 'There is nothing left here that you can open.' }[NX.why]];
+    const c = v.conts.find((q) => q.i === NX.c); if (!c.seen) return ['walk to the next room', ''];
+    return [`${Math.abs(c.x - v.sw.x) + Math.abs(c.y - v.sw.y) > 1 ? `walk to the ${esc(c.label)} and search ${them(c.label)}` : 'search the ' + esc(c.label)}`, ''];
+  }
+  const nothingYet = (v) => v.sw.key == null && !v.haul.length && !v.got && !Object.keys(v.sw.pack).some((q) => v.sw.pack[q] > 0);
+  function nextHtml() {
+    if (!NX) return '';
+    const [words, why, off] = nextWords(), at = (q, x) => (x == null ? '' : ` data-${q}="${x}"`), tip = (S.phase === 'area' || S.phase === 'event') && tipDue('next') && !(tipUp && winOn('people')) ? tipHtml('next', 'down') : ''; // one tip at a time: not while the open window has one
+    return `<div class="nx">${tip}<button class="go" data-a="${NX.a}"${at('k', NX.k)}${NX.f ? at('f', NX.f) : ''}${off ? ' disabled' : ''}><span>Next: ${words}</span>${why ? `<small>${why}</small>` : ''}</button></div>`;
+  }
+  // how tall it is, and where the part of the screen it leaves free ends: whatever is brought into view on the page ends over it
+  const nextTall = () => { const el = NX && typeof document.querySelector === 'function' ? document.querySelector('#app > .nx') : null; return el ? el.offsetHeight : 0; }, viewFoot = () => innerHeight - nextTall();
+  // the closed window Who does what today on Easy, whose plan is set each morning: who goes where, what for, and who stands watch
+  function setSay(idx) {
+    const a = S.area, nm = (list) => `<b>${esc(E.nameList(list.map((i) => S.crew[i].name)))}</b>`, g = Guide.day(S), out = [];
+    a.sites.forEach((t, k) => { const w = idx.filter((i) => plan.jobs[i] === 'site:' + k); if (!w.length) return;
+      const what = !a.found && t.key && t.keyKnown ? C.OBSTACLES[a.obstacle].key : a.found && g.to === k ? { fuel: 'fuel', food: 'food' }[g.why] : null;
+      out.push(`${nm(w)} ${w.length > 1 ? 'are' : 'is'} set to ${t.camp ? 'raid' : 'search'} the ${esc(t.name)}${what ? ' for ' + esc(what) : ''}.`); });
+    return `${out.join(' ') || (S.daylight > 0 ? 'Nobody goes out today.' : 'No light is left to go out today.')} ${plan.watch.length ? `${nm(plan.watch)} ${plan.watch.length > 1 ? 'are' : 'is'} on watch tonight.` : '<span class="f2">Nobody is on watch tonight.</span>'}`;
   }
   // The sheet before the day starts: who does what, the watch with what it costs them, bites, the fire, food and ammo, and tonight. Every
   // word is on it, and no card opens over it, so no Close can ever stand over Go (lighter reading, 2026-12-24).
@@ -8177,18 +8372,19 @@ const Scene = (function () {
     const lock = v.lock ? `<button data-a="force" data-k="${v.lock.i}" ${v.lock.can ? '' : 'disabled'}>The locked cabinet: shoot the lock<small>${v.lock.can ? `${!v.reserve ? `1 of ${S.inv.ammo} round${s1(S.inv.ammo)}` : v.spare > 0 ? `1 of ${v.spare} to spare` : '1 round from the watch'} and one move. ${v.lock.quiet ? 'Quiet with the .22 rifle.' : 'Loud: an ordinary gunshot.'}` : 'No ammo.'}</small></button><p class="sub">${v.lock.can ? `${v.lock.quiet ? 'With the .22 rifle the shot is heard 3 tiles away and adds nothing to the night.' : `An ordinary gunshot: ${loudShot}.`} After that, tap the cabinet to open it. ` : ''}Nobody in this party holds a pry bar. With one, a locked cabinet is forced in one move heard 6 tiles away.</p>` : '';
     // one box for the open container and one for what your dead carried, if the party stands on it: the same rows in both
     const boxOf = (title, from, part, pieces, take, nameOf, all) => {
-      const f = from ? ` data-f="${from}"` : '', nRows = (part ? 1 : 0) + pieces.length + take.length;
+      const f = from ? ` data-f="${from}"` : '', nRows = (part ? 1 : 0) + pieces.length + take.length, mine = !!NX && NX.a === 'take' && (NX.f || '') === from, gold = NX ? '' : 'class="go" '; // mine: Easy's next step is to take all of this
       const short = take.some((i) => i.fits < i.have) || pieces.some((p) => !p.ok);
-      const one = (i, go) => { const n = i.fits || i.have, w = Math.round(n * C.ITEMS[i.k].wt * 10) / 10; return `<button ${go ? 'class="go" ' : ''}data-a="take" data-k="${i.k}"${f} ${i.fits ? '' : 'disabled'}>Take ${i.fits && i.fits < i.have ? `${i.fits} of ${i.have} ${i.k}` : E.qty(i.have, i.k)}<small>${i.fits ? `${nameOf(i.k) === i.k ? '' : esc(nameOf(i.k)) + ' · '}${w} wt` : 'no room'}</small></button>`; };
-      const piece = (p, go) => `<button ${go ? 'class="go" ' : ''}data-a="take" data-k="${p.ref}"${f} ${p.ok ? '' : 'disabled'}>Take the ${esc(p.name)}<small>${!p.ok ? 'no room: leave something first' : p.who ? (p.worse ? `${esc(p.who)} would shoot: ${pct(v.odds.shoot)} in place of ${pct(v.odds.sharp)}` : `${esc(p.who)} takes it in hand`) : `hands full: carried, weighs ${p.wt}`}</small></button>`;
-      const partRow = part ? `<button class="go" data-a="take" data-k="part"${f}>Take ${esc(O.key)}<small>${O.job ? 'The job.' : 'What the road ahead needs.'} Weighs nothing. It only counts once you walk out with it.</small></button>` : '';
+      const one = (i, go) => { const n = i.fits || i.have, w = Math.round(n * C.ITEMS[i.k].wt * 10) / 10; return `<button ${go ? gold : ''}data-a="take" data-k="${i.k}"${f} ${i.fits ? '' : 'disabled'}>Take ${i.fits && i.fits < i.have ? `${i.fits} of ${i.have} ${i.k}` : E.qty(i.have, i.k)}<small>${i.fits ? `${nameOf(i.k) === i.k ? '' : esc(nameOf(i.k)) + ' · '}${w} wt` : 'no room'}</small></button>`; };
+      const piece = (p, go) => `<button ${go ? gold : ''}data-a="take" data-k="${p.ref}"${f} ${p.ok ? '' : 'disabled'}>Take the ${esc(p.name)}<small>${!p.ok ? 'no room: leave something first' : p.who ? (p.worse ? `${esc(p.who)} would shoot: ${pct(v.odds.shoot)} in place of ${pct(v.odds.sharp)}` : `${esc(p.who)} takes it in hand`) : `hands full: carried, weighs ${p.wt}`}</small></button>`;
+      const partRow = part ? `<button ${gold}data-a="take" data-k="part"${f}>Take ${esc(O.key)}<small>${O.job ? 'The job.' : 'What the road ahead needs.'} Weighs nothing. It only counts once you walk out with it.</small></button>` : '';
       // the words on "take all" come from the engine doing that tap on a copy: what it takes, and what stays
       const took = [part ? O.key : ''].concat(E.theList(all.pieces), all.items.map((i) => E.qty(i.n, i.k))).filter(Boolean);
+      if (mine) nxTook = esc(nRows > 1 ? took.join(', ') : part ? O.key : pieces.length ? 'the ' + pieces[0].name : E.qty(take[0].fits, take[0].k));
       const stay = E.theList(all.stayPieces).concat(all.stays.map((i) => E.qty(i.n, i.k))), nStay = all.stayPieces.length + all.stays.reduce((x, i) => x + i.n, 0);
       const leave = packed.map((k) => `<button data-a="drop" data-k="${k}"${f}>${E.qty(1, k)}</button>`).concat(v.haul.map((g) => `<button data-a="drop" data-k="piece:${g.n}"${f}>the ${esc(g.name)} (weighs ${g.wt})</button>`)).join('');
       const wide = partRow, small = pieces.map((p) => piece(p, nRows === 1)).concat(take.map((i) => one(i, nRows === 1)));
       return (nRows
-        ? (nRows > 1 ? `<button class="go" data-a="take" data-k=""${f} ${took.length ? '' : 'disabled'}>${title}: take all that fits<small>${took.length ? esc(took.join(', ')) + (nStay ? ` (${esc(stay.join(', '))} stay${nStay === 1 ? 's' : ''})` : '') : 'No room. Leave something here first.'}</small></button>` : `<h3>${title}</h3>`)
+        ? (nRows > 1 && !mine ? `<button ${gold}data-a="take" data-k=""${f} ${took.length ? '' : 'disabled'}>${title}: take all that fits<small>${took.length ? esc(took.join(', ')) + (nStay ? ` (${esc(stay.join(', '))} stay${nStay === 1 ? 's' : ''})` : '') : 'No room. Leave something here first.'}</small></button>` : `<h3>${title}</h3>`)
           + (wide ? `<div class="stack">${wide}</div>` : '') + (small.length ? (small.length === 1 ? `<div class="stack">${small[0]}</div>` : `<div class="takes">${small.join('')}</div>`) : '')
         : `<p class="sub">${title}: empty now.</p>`)
         + (leave && short ? `<p class="sub">Leave something here to make room:</p><div class="seg">${leave}</div>` : '');
@@ -8199,7 +8395,7 @@ const Scene = (function () {
     const about = offeredOf(v).map((p) => `<p class="sub kitrow"><b>${esc(cap1(p.name))}.</b> ${esc(p.text)}${worseWords(v, p)}</p>`).join('');
     const kit = v.held.map((g) => `<span class="chip kit">${sp(gearPic(g.name), 0.75)} ${esc(g.who)}: ${esc(g.name)}${g.kind === 'shield' ? (v.shield && v.shield.ready ? ', ready' : ', spent for this trip') : ''}</span>`).join('') + v.haul.map((g) => `<span class="chip">carrying home: ${esc(g.name)} <b>${g.wt}</b></span>`).join('');
     const out = v.atExit
-      ? `<button ${nothing ? '' : `class="go${S.first ? frAt('exit') : ''}" `}data-a="out">${nothing ? `${confirmOut ? 'Tap again: go back with nothing' : 'Leave'}<small>carrying nothing</small>` : 'Leave with what you carry'}</button>`
+      ? NX && NX.a === 'out' ? '' : `<button ${nothing || NX ? '' : `class="go${S.first ? frAt('exit') : ''}" `}data-a="out">${nothing ? `${confirmOut ? 'Tap again: go back with nothing' : 'Leave'}<small>carrying nothing</small>` : 'Leave with what you carry'}</button>`
       : `<p class="way">Way out: the arrow marked OUT, ${v.toExit} step${s1(v.toExit)}.</p>`;
     const hold = `<button data-a="wait">Hold still<small>${dark ? `1 of your last ${left} move${s1(left)}` : '1 move'}; you get the first swing</small></button>`;
     // with the dead in sight Hold still sits right under the fight rows, as one short line so the container below stays close
@@ -8211,7 +8407,7 @@ const Scene = (function () {
     // 740 px tall one with something to do in it stands under Hold still (or under the open container): over the rows it would push that off
     // the screen. Low, the tip about the map points at nothing, but sideways, where the map is beside it. Where a button would still end up
     // under the screen's foot, the tip goes under all of them (fitTip)
-    const awake = v.zs.some((z) => z.awake), near = v.zs.some((z) => z.near), foes = v.foes.length > 0, short = typeof innerHeight === 'number' && innerHeight < 740 && busy;
+    const awake = v.zs.some((z) => z.awake), near = v.zs.some((z) => z.near), foes = v.foes.length > 0, short = typeof innerHeight === 'number' && innerHeight - (NX ? 70 : 0) < 740 && busy;
     const tip0 = tipDue('walk') ? 'walk' : tipDue('sleep') && foes && !awake ? 'sleep' : tipDue('fight') && foes && (awake || near) ? 'fight' : tipDue('keep') && !foes && !boxed && !nothing ? 'keep' : null;
     // the first run (2026-12-26): the box of medicine in sight has its own bubble, under the map it is about; only how to walk and a fight
     // come before it, and the others wait for it
@@ -8222,8 +8418,8 @@ const Scene = (function () {
     const marks = marksHere(v), past = older ? moreBtn('slog', 'What happened here') : '';
     return `<div class="panel sweep" data-sweep="1">
       ${frBox && frSw !== 'exit' ? frTip(frSw, 'up map') : ''}${tipTop}<div class="log" aria-live="polite">${msgs}</div>
-      ${tipMid}${fight}${v.foes.length ? (v.atExit ? `${frOut}<div class="act${dark ? ' dk' : ''}">${out}${hold}</div>` : `<div class="act one">${holdNow}</div>`) + tipLow + medRow : ''}${lock}${box}${floor}
-      ${v.foes.length ? '' : tipLow}${v.foes.length ? (v.atExit ? '' : out) : `${frOut}<div class="act${dark ? ' dk' : ''}">${out}${hold}</div>${medRow}`}
+      ${tipMid}${fight}${v.foes.length ? (v.atExit && out ? `${frOut}<div class="act${dark ? ' dk' : ''}">${out}${hold}</div>` : `<div class="act one">${holdNow}</div>`) + tipLow + medRow : ''}${lock}${box}${floor}
+      ${v.foes.length ? '' : tipLow}${v.foes.length ? (v.atExit ? '' : out) : `${frOut}<div class="act${out ? '' : ' one'}${dark ? ' dk' : ''}">${out ? out + hold : holdNow}</div>${medRow}`}
       ${about}${lamp}
       <div class="hr pl"><h2 id="siteh" tabindex="-1">${esc(cap1(t.name))}</h2>${moreBtn('search', 'How a search works')}</div>
       <div class="keys n${marks.length}">${marks.map((k) => `<div class="key">${keyImg(k)}<span><span class="vh">On the map, ${MARKW[k][1]}: </span>${MARKW[k][0]}</span></div>`).join('')}</div>
@@ -8486,6 +8682,7 @@ const Scene = (function () {
   function pinPad() {
     const pin = document.getElementById('pin'), st = document.documentElement && document.documentElement.style;
     if (pin && st && typeof st.setProperty === 'function') st.setProperty('--pinh', (pin.offsetHeight + 8) + 'px');
+    const app = document.getElementById('app'); if (app && st && typeof st.setProperty === 'function') { if (NX) st.setProperty('--apptop', app.offsetTop + 'px'); const t = nextTall(); st.setProperty('--nxh', (t && t + 12) + 'px'); } // Easy's next step stands at the screen's foot on a short page too
   }
   // quiet: a redraw for a change another tab made (the storage event, review of 2026-12-24): this tab's screen is drawn again and its run is
   // not written. The two tabs share the run's key, so an idle tab at the compound would otherwise put its own new run over the run another
@@ -8502,7 +8699,7 @@ const Scene = (function () {
     if (S.phase !== 'area') { pv = null; sel = null; review = false; } else { if (!plan) { plan = defaultPlan(); sel = null; } tidyMeds(); }
     if (lb && S.phase !== 'won' && S.phase !== 'lost') lb = null;
     if (tipUp === 'sleep' && tipScr !== screenKey()) tipDone('sleep'); // the search it stood in is over
-    sheetHtml = ''; tipUp = null;
+    sheetHtml = ''; tipUp = null; NX = lbSafe(nextStep) || null; nxTook = '';
     const body = S.phase === 'pack' ? packHtml() : S.phase === 'event' ? eventHtml() : S.phase === 'area' ? areaHtml() : S.phase === 'sweep' ? sweepHtml() : endHtml();
     if (lbOn()) sheetHtml = lookHtml();
     else if ((S.phase === 'won' || S.phase === 'lost') && !lbWarmT && LBR.rec && Object.keys(lbWords).length < LBR.rec.rows.length) lbWarmT = lbLater(lbWarm);
@@ -8513,7 +8710,7 @@ const Scene = (function () {
     const rv0 = typeof document.querySelector === 'function' && document.querySelector('.rv'), keep = rv0 ? rv0.scrollTop : 0; // the review keeps its place when it is drawn again
     const jk = sndSafe(jokeBtn) || '', app0 = document.getElementById('app'); if (app0.style && app0.style.minHeight) app0.style.minHeight = ''; // the room holdBy made
     const page = (S.phase === 'sweep' ? '' : header()) + body +
-      `<footer>${S.phase === 'area' || S.phase === 'sweep' || S.phase === 'event' ? '' : '<span class="note">Prototype. Rules will change.</span>'}${S.phase === 'pack' || S.phase === 'won' || S.phase === 'lost' ? `<span class="fb one">${sndSafe(sndBtn) || ''}${jk}</span>` : `<span class="fb${jk ? ' jk' : ''}">${sndSafe(sndBtn) || ''}${jk}<button data-a="new">${confirmNew ? 'Tap again to abandon' : 'Abandon run'}</button></span>`}</footer>`;
+      `<footer>${S.phase === 'area' || S.phase === 'sweep' || S.phase === 'event' ? '' : '<span class="note">Prototype. Rules will change.</span>'}${S.phase === 'pack' || S.phase === 'won' || S.phase === 'lost' ? `<span class="fb one">${sndSafe(sndBtn) || ''}${jk}</span>` : `<span class="fb${jk ? ' jk' : ''}">${sndSafe(sndBtn) || ''}${jk}<button data-a="new">${confirmNew ? 'Tap again to abandon' : 'Abandon run'}</button></span>`}</footer>` + (lbSafe(nextHtml) || '');
     if (!(lbOn() && page === pageWas)) app0.innerHTML = page; pageWas = page; // under Look back the end screen stays as it is: only the sheet is drawn, so a slow phone opens it sooner
     drawHud();
     if (review) goalsOpen = false;
@@ -8544,6 +8741,7 @@ const Scene = (function () {
     else if (S.phase === 'area' && review) ns += '|review';
     else if (lbOn()) ns += '|lb' + (lb.sel == null ? '' : lb.sel) + (lbAllDone() ? '|done' : '');
     if (confirmNew) ns += '|new';
+    if (NX && S.phase !== 'pack') ns += '|nx' + NX.a + ':' + NX.k; // Easy's next step has turned into another one under the finger
     if (S.phase === 'pack' && maker) ns += '|maker' + (confirmDel ? 'd' : '');
     if (S.phase === 'pack' && brief) ns += place ? '|' + place + (shop ? ':' + shop.tab + (shop.ask ? ':ask:' + shop.ask : '') : '') + (place === 'bunks' ? ':' + bunkPage : '') : board ? '|board' : '|brief';
     // the store: its rows move when the savings line takes the full line, and on the Sounds tab when the switch brings Listen or takes it away
@@ -8557,7 +8755,7 @@ const Scene = (function () {
   // minutes, the page asks for that file, past any saved copy. If it says another version, a line at the top offers to load it: never by itself,
   // never in a search (the line waits until the party is out). The game is saved as it is played, so a run goes on in the new page.
   // No file, no answer, or anything that is not a version: nothing is shown.
-  const VERSION = 'b86576055e84', FRESH_EVERY = 600000, FRESH_GAP = 30000;
+  const VERSION = 'c37d18bb43cc', FRESH_EVERY = 600000, FRESH_GAP = 30000;
   let freshV = null, freshNo = null, freshAt = -1e9;
   function freshAsk() {
     if (freshV || typeof fetch !== 'function' || typeof location === 'undefined' || !/^https?:$/.test(location.protocol) || document.hidden || now() < freshAt + FRESH_GAP) return;
@@ -8585,7 +8783,7 @@ const Scene = (function () {
   // Once the day is over (no search left to walk), tidy the plan for tomorrow. Returns true if the day ended.
   function afterDay() {
     if (S.phase === 'sweep') return false;
-    if (S.phase !== 'area' || !plan) { plan = null; return true; }
+    if (S.phase !== 'area' || !plan || advises()) { plan = null; review = false; sel = null; return true; } // on Easy the new day gets a plan of its own (defaultPlan)
     review = false; sel = null;
     plan.build = null; plan.treat = []; plan.heal = []; plan.raidAmmo = 0; plan.ammo = 99; // the watch gets all it can use unless the player lowers it today
     for (const i of Object.keys(plan.jobs)) { const sk = E.siteOf(plan.jobs[i]); if (sk >= 0 && (!S.area.sites[sk] || S.area.sites[sk].type === 'abandoned camp')) plan.jobs[i] = 'rest'; }
@@ -8612,7 +8810,7 @@ const Scene = (function () {
   const spotAt = (spots, x, y) => { const at = spots.filter((q) => x >= q.r.left && x <= q.r.right && y >= q.r.top && y <= q.r.bottom); return at.find((q) => !q.box) || at[0] || null; };
   const stopWalk = () => { if (walking) { clearTimeout(walking); walking = null; } };
   const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
-  function walkTo(x, y, pt) {
+  function walkTo(x, y, pt, key) { // key: Easy's next step pressed from the keyboard, which keeps the focus
     if (S.phase !== 'sweep') return;
     stopWalk(); confirmOut = false; confirmNew = false; did = [];
     let first = true, tx = x, ty = y;
@@ -8628,6 +8826,7 @@ const Scene = (function () {
       first = false;
       if (res.more && S.phase === 'sweep') { Scene.refresh(); drawHud(); walking = setTimeout(go, 85); }
       else { afterDay(); render(); window.scrollTo(0, 0); // the buttons for what just happened sit right under the map
+        if (key) refocus('walk', '', null, { bar: true });
         if (pt && (S.phase === 'won' || S.phase === 'lost')) ptGuard = { ...pt, id: '', at: now(), until: now() + 1000, all: true, sy: window.scrollY }; } // the step that ended the run: the spot is held for a second
     };
     go();
@@ -8677,7 +8876,10 @@ const Scene = (function () {
       return;
     }
     // a button pressed while the party is still walking was drawn before the walk: stop the walk and show the screen as it is now
-    if (walking && S.phase === 'sweep') { stopWalk(); afterDay(); render(); if (b.dataset.a !== 'more') return; }
+    if (walking && S.phase === 'sweep') { if (b.closest && b.closest('.nx > .go')) return; stopWalk(); afterDay(); render(); if (b.dataset.a !== 'more') return; } // Easy's next step tapped again: the walk goes on
+    // Easy's next step: tapped once, what it is for is known. A walk goes as a tap on the map does
+    const inBar = !!(b.closest && b.closest('.nx')) && b.dataset.a !== 'tip'; if (inBar && S.phase !== 'pack') tipDone('next');
+    if (b.dataset.a === 'walk') { if (S.phase === 'sweep') { const [x, y] = b.dataset.k.split(',').map(Number); walkTo(x, y, pointed ? { x: ev.clientX, y: ev.clientY } : null, ev.detail === 0); } return; }
     // words opened or closed: the game does not change, and nothing but the sheet is drawn
     if (b.dataset.a === 'more') { cardTap(b.dataset.k, keyOf(b), ev); return; }
     if (b.dataset.a === 'cardx') { cardTap(null, null, ev); return; }
@@ -8693,7 +8895,7 @@ const Scene = (function () {
     if (b.dataset.a === 'tip' || b.dataset.a === 'tipsagain') { const again = b.dataset.a === 'tipsagain'; if (again && tipsBack) return;
       if (again) tipsShow(); else { tipDone(b.dataset.k); confirmNew = confirmOut = false; confirmRoad = null; goalsOpen = false; }
       render();
-      const h = again ? document.querySelector && (document.querySelector('#sheet [data-a="tipsagain"]') || document.querySelector('#app [data-a="tipsagain"]')) : ev.detail === 0 ? document.getElementById({ pack: 'carh', area: 'dayh', sweep: 'siteh' }[S.phase]) : null; if (h && h.focus) h.focus({ preventScroll: true });
+      const h = again ? document.querySelector && (document.querySelector('#sheet [data-a="tipsagain"]') || document.querySelector('#app [data-a="tipsagain"]')) : ev.detail === 0 ? document.getElementById({ pack: 'carh', area: 'dayh', event: 'evh', sweep: 'siteh' }[S.phase]) : null; if (h && h.focus) h.focus({ preventScroll: true });
       ptGuard = pointed ? { x: ev.clientX, y: ev.clientY, id: '', at: now(), until: now() + 1000, all: true, sy: window.scrollY } : null;
       return; }
     // a person's token tapped twice in a row this soon is one tap landing twice
@@ -8711,10 +8913,10 @@ const Scene = (function () {
     // (a button whose name changes, such as a used med, is found as the first of its kind on the person's card, or else the card is held)
     const grp = `[data-a="${a}"]`, mate = b.closest ? b.closest('.man') : null, rowSel = mate ? mate.querySelector('[data-a="sel"]') : null, first = mate ? mate.querySelector(grp) : null;
     const alertEl = b.closest ? b.closest('.alert') : null, alertIdx = alertEl ? [...document.querySelectorAll('.rv .alert')].indexOf(alertEl) : -1;
-    const inWin = b.closest ? b.closest('.win[data-w]') : null, fctx = { row: rowSel ? keyOf(rowSel) : null, alertIdx, inRv: !!(b.closest && b.closest('.review')), win: inWin ? inWin.dataset.w : null };
+    const inWin = b.closest ? b.closest('.win[data-w]') : null, fctx = { bar: inBar, row: rowSel ? keyOf(rowSel) : null, alertIdx, inRv: !!(b.closest && b.closest('.review')), win: inWin ? inWin.dataset.w : null };
     let holdAll = false; // a button that has just turned into a question ("Tap again: ..."), or the review sheet that just opened over it, is held off at that spot even for itself
     const before = S.phase === 'area' && typeof document.querySelectorAll === 'function' ? spotsNow() : null, placed = sel; // the names and boxes as the player saw them, and who was picked (if this tap places them, their old spot is free)
-    const anc = S.phase === 'area' && ANCHOR.has(a) && b.getBoundingClientRect ? { top: b.getBoundingClientRect().top, sheet: !!(b.closest && b.closest('.rv')), row: rowSel ? keyOf(rowSel) : null, rowTop: rowSel ? rowSel.getBoundingClientRect().top : 0, first: first ? first.getBoundingClientRect().top : null, alertTop: alertEl ? alertEl.getBoundingClientRect().top : null } : null;
+    const anc = S.phase === 'area' && ANCHOR.has(a) && !inBar && b.getBoundingClientRect ? { top: b.getBoundingClientRect().top, sheet: !!(b.closest && b.closest('.rv')), row: rowSel ? keyOf(rowSel) : null, rowTop: rowSel ? rowSel.getBoundingClientRect().top : 0, first: first ? first.getBoundingClientRect().top : null, alertTop: alertEl ? alertEl.getBoundingClientRect().top : null } : null;
     const med = a === 'med' || a === 'bite', was = screenKey();
     if (wasSweep && !med) did = [];
     lbSafe(() => { LBR.see(S); if (wasSweep) LBR.step(S); }); // Look back: the copy of this morning is taken before anything on it changes
@@ -8815,7 +9017,9 @@ const Scene = (function () {
     // (on the plan the spot hold covers a second tap, so the screen-wide hold is short; a search has no spot hold)
     else if (med) { const r = a === 'med' ? E.useMed(S, Number(k)) : E.treatBite(S, Number(k)); if (r.ok) { if (wasSweep) did = []; else lbPre([a, Number(k)]); did.push({ i: Number(k), kind: a }); } guardUntil = now() + (wasSweep ? 700 : 400); if (wasSweep) top = afterDay(); else if (review && advises()) holdAll = true; /* the next advice comes up under the finger */ }
     else if (a === 'treat' || a === 'heal') { toggle(plan[a], Number(k)); guardUntil = now() + 400; }
-    else if (a === 'night') { review = false; holdAll = true; if (Object.values(plan.jobs).some((j) => E.siteOf(j) >= 0)) tipDone('send'); lbTake('day', { plan: JSON.parse(JSON.stringify(plan)) }, () => E.endDay(S, plan, { play: true })); sel = null; top = true; afterDay(); }
+    else if (a === 'night') { review = false; holdAll = true;
+      // on Easy a watch that has all the ammo there is also gets what comes home today, up to its 2 each (2026-12-30): with none in the morning it stood without any beside the rounds found that day
+      if (advises() && pv && plan.ammo >= Math.min(S.inv.ammo - pv.raidAmmo, pv.guards * C.DEF.ammoPerGuard)) plan.ammo = plan.watch.length * C.DEF.ammoPerGuard; if (Object.values(plan.jobs).some((j) => E.siteOf(j) >= 0)) tipDone('send'); lbTake('day', { plan: JSON.parse(JSON.stringify(plan)) }, () => E.endDay(S, plan, { play: true })); sel = null; top = true; afterDay(); }
     else if (a === 'take') E.sweepTake(S, k || null, b.dataset.f || undefined);
     else if (a === 'drop') E.sweepDrop(S, k, b.dataset.f || undefined);
     else if (a === 'force') { E.sweepForce(S, Number(k)); top = afterDay(); }
@@ -8847,8 +9051,8 @@ const Scene = (function () {
     if (after && after.pick != null && S.phase === 'area' && typeof document.querySelector === 'function') {
       const r = document.querySelector(`#app .crew [data-a="sel"][data-k="${after.pick}"]`), c = document.getElementById('pin');
       if (r && c) { const rr = r.getBoundingClientRect(), cr = c.getBoundingClientRect(), floor = (rr.left < cr.right ? Math.max(0, cr.bottom) : 0) + 8, h = document.querySelector('#app .hint'), hr = h ? h.getBoundingClientRect() : null;
-        const at = hr && rr.bottom - hr.top <= innerHeight - 8 - floor ? hr.top : rr.top; // the words saying who is picked, with the card, when both fit under the map
-        if (at < floor || rr.bottom > innerHeight - 8) pageBy(at - floor); }
+        const at = hr && rr.bottom - hr.top <= viewFoot() - 8 - floor ? hr.top : rr.top; // the words saying who is picked, with the card, when both fit under the map
+        if (at < floor || rr.bottom > viewFoot() - 8) pageBy(at - floor); }
     }
     else if (after && after.roads && typeof document.querySelector === 'function') {
       const r = document.getElementById('roadsh'), c = document.getElementById('pin');
@@ -8884,7 +9088,8 @@ const Scene = (function () {
     // (phones also snap a tap that lands just beside a button onto it, so an empty spot next to a new button counts too)
     ptGuard = null;
     // in a search a tip that came, went or found another place moved the rows: Hold still can lie where Hit was, so everything at the spot is held
-    if (pointed && tapTop != null && S.phase === 'sweep' && tipLies !== tip0 && typeof document.querySelectorAll === 'function') { const e = [...document.querySelectorAll('#app [data-a]')].find((q) => keyOf(q) === id); if (!e || Math.abs(e.getBoundingClientRect().top - tapTop) > 0.5) holdAll = true; }
+    // (never for Easy's next step, which stays where it is)
+    if (pointed && !inBar && tapTop != null && S.phase === 'sweep' && tipLies !== tip0 && typeof document.querySelectorAll === 'function') { const e = [...document.querySelectorAll('#app [data-a]')].find((q) => keyOf(q) === id); if (!e || Math.abs(e.getBoundingClientRect().top - tapTop) > 0.5) holdAll = true; }
     if (holdAll && pointed) ptGuard = { x: ev.clientX, y: ev.clientY, id, at: now(), until: now() + 1000, all: true, sy: window.scrollY };
     else if ((fromPlan || winAt != null) && pointed && typeof document.elementFromPoint === 'function') { const t = document.elementFromPoint(ev.clientX, ev.clientY), nb = t && t.closest ? t.closest('[data-a]') : null; if (!nb || keyOf(nb) !== id) ptGuard = { x: ev.clientX, y: ev.clientY, id, at: now(), sy: winAt != null ? window.scrollY : null }; }
   });
@@ -8899,6 +9104,7 @@ const Scene = (function () {
     const q = (s2) => document.querySelector(s2);
     let el = null;
     if (a === 'review' && review) el = q('#rvh');
+    else if (c && c.bar && (S.phase === 'sweep' || (S.phase === 'area' && (a === 'med' || a === 'bite')))) el = q('#app > .nx button.go'); // Easy's next step: on to the one after it
     else if ((S.phase === 'won' || S.phase === 'lost') && !lbOn() && a !== 'lbclose' && a !== 'esc-lb') el = q('#endh'); // the press that ended the run: the result's heading, where a second Enter does nothing
     else if (a === 'lookback' && lbOn()) el = q('#lbh');
     else if (a === 'lbjump' && lbOn()) el = q('#lbr-' + k);
